@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kính Thông Minh V4 Hybrid — Giám Sát & Điều Khiển Từ Xa</title>
+    <title>Kính Thông Minh V4 Hybrid (V21.9) — Giám Sát & Điều Khiển Từ Xa</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
@@ -78,19 +78,9 @@
             overflow-x: hidden;
         }
 
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: var(--border-light);
-            border-radius: 4px;
-        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 4px; }
 
         /* ================= TOP NAVIGATION ================= */
         .top-nav {
@@ -99,7 +89,7 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 12px;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             padding: 12px 18px;
             background: var(--bg-panel);
             backdrop-filter: blur(12px);
@@ -180,59 +170,16 @@
             border-color: var(--border-light);
         }
 
-        .btn-theme {
-            border-color: var(--border-light);
-            color: var(--amber);
-            background: rgba(251, 191, 36, 0.1);
-        }
+        .btn-theme { border-color: var(--border-light); color: var(--amber); background: rgba(251, 191, 36, 0.1); }
+        .btn-lang { border-color: var(--border-light); color: var(--cyan); background: rgba(56, 189, 248, 0.1); }
+        .btn-notif { border-color: var(--indigo); color: var(--indigo); background: rgba(129, 140, 248, 0.12); }
+        .btn-notif.granted { border-color: var(--emerald); color: var(--emerald); background: rgba(52, 211, 153, 0.12); }
+        btn-demo { border-color: #b45309; color: var(--amber); background: rgba(251, 191, 36, 0.1); }
+        .btn-demo.active { background: var(--amber); border-color: var(--amber); color: #0f172a; }
+        .btn-trigger-alert { border-color: var(--rose); color: var(--rose); background: rgba(225, 29, 72, 0.12); }
+        .btn-trigger-alert:hover { background: var(--danger-solid); border-color: var(--danger-solid); color: #fff; }
 
-        .btn-lang {
-            border-color: var(--border-light);
-            color: var(--cyan);
-            background: rgba(56, 189, 248, 0.1);
-        }
-
-        .btn-notif {
-            border-color: var(--indigo);
-            color: var(--indigo);
-            background: rgba(129, 140, 248, 0.12);
-        }
-
-        .btn-notif.granted {
-            border-color: var(--emerald);
-            color: var(--emerald);
-            background: rgba(52, 211, 153, 0.12);
-        }
-
-        .btn-demo {
-            border-color: #b45309;
-            color: var(--amber);
-            background: rgba(251, 191, 36, 0.1);
-        }
-
-        .btn-demo.active {
-            background: var(--amber);
-            border-color: var(--amber);
-            color: #0f172a;
-        }
-
-        .btn-trigger-alert {
-            border-color: var(--rose);
-            color: var(--rose);
-            background: rgba(225, 29, 72, 0.12);
-        }
-
-        .btn-trigger-alert:hover {
-            background: var(--danger-solid);
-            border-color: var(--danger-solid);
-            color: #fff;
-        }
-
-        .alert-test-wrap {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
+        .alert-test-wrap { display: inline-flex; align-items: center; gap: 6px; }
 
         .select-mini {
             background: var(--bg-card);
@@ -258,29 +205,54 @@
             border: 1.5px solid var(--border);
         }
 
-        .dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            flex-shrink: 0;
+        .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .dot-green { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+        .dot-yellow { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+        .dot-red { background: var(--rose); box-shadow: 0 0 8px var(--rose); }
+
+        /* ================= THANH CÂU VỪA NÓI (ĐỒNG BỘ WEB LOCAL) ================= */
+        .last-utterance-banner {
+            background: var(--bg-panel);
+            border: 1.5px solid var(--cyan);
+            border-radius: 16px;
+            padding: 10px 18px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: var(--shadow-card);
         }
 
-        .dot-green {
-            background: var(--emerald);
-            box-shadow: 0 0 8px var(--emerald);
+        .lu-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            overflow: hidden;
+            flex: 1;
         }
 
-        .dot-yellow {
-            background: var(--amber);
-            box-shadow: 0 0 8px var(--amber);
+        .lu-badge {
+            background: rgba(56, 189, 248, 0.16);
+            color: var(--cyan);
+            border: 1px solid var(--cyan);
+            padding: 3px 9px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 900;
+            white-space: nowrap;
         }
 
-        .dot-red {
-            background: var(--rose);
-            box-shadow: 0 0 8px var(--rose);
+        .lu-text {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        /* ================= BÁO ĐỘNG LÂM SÀNG 4-TRONG-1 ================= */
+        /* ================= BÁO ĐỘNG LÂM SÀNG 5-TRONG-1 ================= */
         .clinical-alert-banner {
             display: none;
             background: var(--alert-bg);
@@ -303,92 +275,21 @@
             box-shadow: 0 6px 24px rgba(245, 158, 11, 0.2);
         }
 
-        .alert-left {
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-            flex: 1;
-            min-width: 260px;
-        }
+        .alert-left { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 260px; }
+        .alert-tag { font-size: 11.5px; font-weight: 900; color: var(--rose); text-transform: uppercase; font-family: ui-monospace, monospace; letter-spacing: 0.5px; }
+        .clinical-alert-banner.warn-mode .alert-tag { color: var(--amber); }
+        .alert-msg { font-size: 15px; font-weight: 800; color: var(--alert-text); }
+        .alert-sub { font-size: 12px; color: var(--text-secondary); }
+        .alert-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 
-        .alert-tag {
-            font-size: 11.5px;
-            font-weight: 900;
-            color: var(--rose);
-            text-transform: uppercase;
-            font-family: ui-monospace, monospace;
-            letter-spacing: 0.5px;
-        }
+        .btn-rest-timer { background: var(--danger-solid); color: #fff; border: none; font-weight: 800; padding: 8px 16px; border-radius: 12px; font-size: 12px; cursor: pointer; }
+        .btn-ir-quick { background: var(--emerald); color: #0f172a; border: none; font-weight: 900; padding: 8px 14px; border-radius: 12px; font-size: 12px; cursor: pointer; }
+        .btn-dismiss-alert { background: var(--bg-panel); border: 1.5px solid var(--border-light); color: var(--text-primary); padding: 8px 14px; border-radius: 12px; font-weight: 800; font-size: 12px; cursor: pointer; }
 
-        .clinical-alert-banner.warn-mode .alert-tag {
-            color: var(--amber);
-        }
-
-        .alert-msg {
-            font-size: 15px;
-            font-weight: 800;
-            color: var(--alert-text);
-        }
-
-        .alert-sub {
-            font-size: 12px;
-            color: var(--text-secondary);
-        }
-
-        .alert-actions {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .btn-rest-timer {
-            background: var(--danger-solid);
-            color: #fff;
-            border: none;
-            font-weight: 800;
-            padding: 8px 16px;
-            border-radius: 12px;
-            font-size: 12px;
-            cursor: pointer;
-        }
-
-        .btn-ir-quick {
-            background: var(--emerald);
-            color: #0f172a;
-            border: none;
-            font-weight: 900;
-            padding: 8px 14px;
-            border-radius: 12px;
-            font-size: 12px;
-            cursor: pointer;
-        }
-
-        .btn-dismiss-alert {
-            background: var(--bg-panel);
-            border: 1.5px solid var(--border-light);
-            color: var(--text-primary);
-            padding: 8px 14px;
-            border-radius: 12px;
-            font-weight: 800;
-            font-size: 12px;
-            cursor: pointer;
-        }
-
-        .main-wrapper {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            max-width: 1480px;
-            margin: 0 auto;
-        }
+        .main-wrapper { display: flex; flex-direction: column; gap: 14px; max-width: 1480px; margin: 0 auto; }
 
         /* ================= HÀNG 1: HỒ SƠ & 3 THẺ ĐỒNG BỘ ================= */
-        .row-vitals {
-            display: grid;
-            grid-template-columns: 1.5fr repeat(3, 1fr);
-            gap: 14px;
-        }
+        .row-vitals { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 14px; }
 
         .panel {
             background: var(--bg-panel);
@@ -400,18 +301,8 @@
             box-shadow: var(--shadow-card);
         }
 
-        .patient-card {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .patient-profile {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
+        .patient-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .patient-profile { display: flex; align-items: center; gap: 14px; }
 
         .avatar-initials {
             width: 52px;
@@ -428,106 +319,23 @@
             flex-shrink: 0;
         }
 
-        .patient-info h2 {
-            font-size: 16px;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 4px;
-        }
+        .patient-info h2 { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+        .badge-id { background: var(--bg-card); padding: 3px 9px; border-radius: 8px; font-size: 11px; font-weight: 800; color: var(--cyan); border: 1.5px solid var(--border); cursor: pointer; }
+        .badge-id:hover { border-color: var(--cyan); }
+        .state-chip { padding: 3px 9px; border-radius: 8px; font-size: 10.5px; font-weight: 900; background: rgba(52, 211, 153, 0.16); color: var(--emerald); border: 1px solid var(--emerald); }
+        .patient-details { color: var(--text-secondary); font-size: 12.5px; line-height: 1.45; }
 
-        .badge-id {
-            background: var(--bg-card);
-            padding: 3px 9px;
-            border-radius: 8px;
-            font-size: 11px;
-            font-weight: 800;
-            color: var(--cyan);
-            border: 1.5px solid var(--border);
-            cursor: pointer;
-        }
+        .metric-card { display: flex; flex-direction: column; justify-content: center; }
+        .metric-header { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px; }
+        .metric-val-row { display: flex; align-items: baseline; gap: 6px; margin: 2px 0 8px 0; }
+        .metric-value { font-size: 32px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+        .metric-unit { font-size: 12px; color: var(--text-dim); font-weight: 700; }
+        .metric-sub-hint { font-size: 11px; color: var(--text-dim); margin-top: 6px; }
 
-        .badge-id:hover {
-            border-color: var(--cyan);
-        }
+        .progress-bar-bg { width: 100%; height: 6px; background: var(--bar-empty); border-radius: 4px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; border-radius: 4px; transition: width 0.35s ease; }
 
-        .state-chip {
-            padding: 3px 9px;
-            border-radius: 8px;
-            font-size: 10.5px;
-            font-weight: 900;
-            background: rgba(52, 211, 153, 0.16);
-            color: var(--emerald);
-            border: 1px solid var(--emerald);
-        }
-
-        .patient-details {
-            color: var(--text-secondary);
-            font-size: 12.5px;
-            line-height: 1.45;
-        }
-
-        .metric-card {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .metric-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 11.5px;
-            font-weight: 800;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            margin-bottom: 6px;
-        }
-
-        .metric-val-row {
-            display: flex;
-            align-items: baseline;
-            gap: 6px;
-            margin: 2px 0 8px 0;
-        }
-
-        .metric-value {
-            font-size: 32px;
-            font-weight: 900;
-            line-height: 1;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .metric-unit {
-            font-size: 12px;
-            color: var(--text-dim);
-            font-weight: 700;
-        }
-
-        .metric-sub-hint {
-            font-size: 11px;
-            color: var(--text-dim);
-            margin-top: 6px;
-        }
-
-        .progress-bar-bg {
-            width: 100%;
-            height: 6px;
-            background: var(--bar-empty);
-            border-radius: 4px;
-            overflow: hidden;
-        }
-
-        .progress-bar-fill {
-            height: 100%;
-            border-radius: 4px;
-            transition: width 0.35s ease;
-        }
-
-        /* ================= HÀNG 2: HỆ CHUYÊN GIA Y SINH V4 HYBRID ================= */
+        /* ================= HÀNG 2: HỆ CHUYÊN GIA Y SINH & TINYML V21.9 ================= */
         .biomarkers-container {
             background: var(--bg-panel);
             backdrop-filter: blur(12px);
@@ -548,22 +356,8 @@
             border-bottom: 1.5px solid var(--border);
         }
 
-        .biomarkers-title {
-            font-size: 12.5px;
-            font-weight: 900;
-            color: var(--text-primary);
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .biomarkers-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-        }
+        .biomarkers-title { font-size: 12.5px; font-weight: 900; color: var(--text-primary); letter-spacing: 0.5px; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+        .biomarkers-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 
         .bio-box {
             background: var(--bg-card);
@@ -575,53 +369,14 @@
             justify-content: space-between;
         }
 
-        .bio-box:hover {
-            border-color: var(--border-light);
-        }
+        .bio-box:hover { border-color: var(--border-light); }
+        .bio-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11.5px; margin-bottom: 6px; }
+        .bio-status-badge { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; background: rgba(148, 163, 184, 0.14); white-space: nowrap; }
+        .bio-main-val { font-size: 21px; font-weight: 900; color: var(--text-primary); margin: 2px 0 8px 0; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; }
+        .metric-pct { font-size: 12px; font-weight: 700; color: var(--text-dim); }
+        .bio-desc { font-size: 11px; color: var(--text-dim); margin-top: 7px; }
 
-        .bio-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 6px;
-            font-size: 11.5px;
-            margin-bottom: 6px;
-        }
-
-        .bio-status-badge {
-            font-size: 10px;
-            font-weight: 800;
-            padding: 2px 7px;
-            border-radius: 6px;
-            background: rgba(148, 163, 184, 0.14);
-            white-space: nowrap;
-        }
-
-        .bio-main-val {
-            font-size: 22px;
-            font-weight: 900;
-            color: var(--text-primary);
-            margin: 2px 0 8px 0;
-            font-variant-numeric: tabular-nums;
-            display: flex;
-            align-items: baseline;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-
-        .metric-pct {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--text-dim);
-        }
-
-        .bio-desc {
-            font-size: 11px;
-            color: var(--text-dim);
-            margin-top: 7px;
-        }
-
-        /* ================= THANH ĐIỀU KHIỂN NHANH TỪ XA (CLOUD -> KÍNH S3 -> GATEWAY C3) ================= */
+        /* ================= BẢNG ĐIỀU KHIỂN ĐỒNG BỘ 2 CHIỀU V21.9 ================= */
         .remote-control-bar {
             background: var(--bg-panel);
             backdrop-filter: blur(12px);
@@ -630,117 +385,45 @@
             padding: 14px 18px;
             box-shadow: var(--shadow-card);
             display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .remote-row {
+            display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 14px;
+            gap: 10px;
         }
 
-        .remote-group {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .remote-label {
-            font-size: 11.5px;
-            font-weight: 900;
-            text-transform: uppercase;
-            color: var(--text-secondary);
-            margin-right: 4px;
-        }
+        .remote-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .remote-label { font-size: 11px; font-weight: 900; text-transform: uppercase; color: var(--text-secondary); margin-right: 2px; }
 
         .rc-btn {
-            padding: 8px 13px;
-            border-radius: 12px;
+            padding: 7px 11px;
+            border-radius: 10px;
             border: 1.5px solid var(--border);
             background: var(--bg-card);
             color: var(--text-secondary);
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 800;
             cursor: pointer;
         }
 
-        .rc-btn:hover {
-            border-color: var(--cyan);
-            color: var(--text-primary);
-        }
+        .rc-btn:hover { border-color: var(--cyan); color: var(--text-primary); }
+        .rc-btn.active { background: var(--cyan); color: #0f172a; border-color: transparent; }
+        .rc-btn.relay-on { background: rgba(52, 211, 153, 0.22); color: var(--emerald); border-color: var(--emerald); }
+        .rc-btn.lock-on { background: var(--danger-solid); color: #fff; border-color: transparent; }
+        .rc-btn.suggest-ir { border-color: var(--amber); color: var(--amber); box-shadow: 0 0 12px rgba(251, 191, 36, 0.35); }
 
-        .rc-btn.active {
-            background: var(--cyan);
-            color: #0f172a;
-            border-color: transparent;
-        }
-
-        .rc-btn.relay-on {
-            background: rgba(52, 211, 153, 0.22);
-            color: var(--emerald);
-            border-color: var(--emerald);
-        }
-
-        .rc-btn.lock-on {
-            background: var(--danger-solid);
-            color: #fff;
-            border-color: transparent;
-        }
-
-        .rc-btn.suggest-ir {
-            border-color: var(--amber);
-            color: var(--amber);
-            box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
-        }
-
-        #rc-feedback {
-            font-size: 11.5px;
-            font-family: ui-monospace, monospace;
-            font-weight: 700;
-            color: var(--cyan);
-            margin-left: auto;
-        }
+        #rc-feedback { font-size: 11.5px; font-family: ui-monospace, monospace; font-weight: 700; color: var(--cyan); margin-left: auto; }
 
         /* ================= HÀNG 3: ĐỒ THỊ & RADAR ================= */
-        .row-charts {
-            display: grid;
-            grid-template-columns: 2.8fr 1.2fr;
-            gap: 14px;
-        }
-
-        .chart-panel {
-            background: var(--bg-panel);
-            backdrop-filter: blur(12px);
-            border-radius: 18px;
-            padding: 16px 18px;
-            border: 1.5px solid var(--border);
-            display: flex;
-            flex-direction: column;
-            box-shadow: var(--shadow-card);
-        }
-
-        .section-title {
-            font-size: 12.5px;
-            font-weight: 900;
-            text-transform: uppercase;
-            color: var(--text-secondary);
-            letter-spacing: 0.5px;
-            margin-bottom: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .chart-container-wave {
-            width: 100%;
-            height: 295px;
-            position: relative;
-            background: var(--bg-chart);
-            border-radius: 14px;
-            border: 1.5px solid var(--border);
-            overflow: hidden;
-            padding: 10px;
-        }
+        .row-charts { display: grid; grid-template-columns: 2.8fr 1.2fr; gap: 14px; }
+        .chart-panel { background: var(--bg-panel); backdrop-filter: blur(12px); border-radius: 18px; padding: 16px 18px; border: 1.5px solid var(--border); display: flex; flex-direction: column; box-shadow: var(--shadow-card); }
+        .section-title { font-size: 12.5px; font-weight: 900; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 0.5px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .chart-container-wave { width: 100%; height: 295px; position: relative; background: var(--bg-chart); border-radius: 14px; border: 1.5px solid var(--border); overflow: hidden; padding: 10px; }
 
         #no-signal-overlay {
             position: absolute;
@@ -756,473 +439,83 @@
             gap: 8px;
         }
 
-        .chart-container-radar {
-            height: 195px;
-            width: 100%;
-            background: var(--bg-chart);
-            border-radius: 14px;
-            border: 1.5px solid var(--border);
-            padding: 8px;
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .mini-metric-list {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 6px;
-        }
-
-        .mini-metric-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: var(--bg-card);
-            padding: 7px 11px;
-            border-radius: 10px;
-            font-size: 12px;
-            border: 1px solid var(--border);
-        }
-
-        .metric-lbl {
-            color: var(--text-secondary);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 700;
-        }
-
-        .m-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 2px;
-            display: inline-block;
-        }
-
-        .m-val {
-            font-weight: 800;
-            color: var(--text-primary);
-            font-variant-numeric: tabular-nums;
-            font-family: ui-monospace, monospace;
-        }
+        .chart-container-radar { height: 195px; width: 100%; background: var(--bg-chart); border-radius: 14px; border: 1.5px solid var(--border); padding: 8px; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; }
+        .mini-metric-list { display: grid; grid-template-columns: 1fr; gap: 6px; }
+        .mini-metric-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg-card); padding: 7px 11px; border-radius: 10px; font-size: 12px; border: 1px solid var(--border); }
+        .metric-lbl { color: var(--text-secondary); display: flex; align-items: center; gap: 8px; font-weight: 700; }
+        .m-dot { width: 7px; height: 7px; border-radius: 2px; display: inline-block; }
+        .m-val { font-weight: 800; color: var(--text-primary); font-variant-numeric: tabular-nums; font-family: ui-monospace, monospace; }
 
         /* ================= HÀNG 4: THỐNG KÊ 6 NHÓM AAC & NHẬT KÝ ================= */
-        .row-bottom {
-            display: grid;
-            grid-template-columns: 1.05fr 2.35fr;
-            gap: 14px;
-        }
+        .row-bottom { display: grid; grid-template-columns: 1.05fr 2.35fr; gap: 14px; }
+        .stats-col { display: flex; flex-direction: column; gap: 14px; }
+        .stat-box { background: var(--bg-panel); backdrop-filter: blur(12px); border-radius: 18px; padding: 16px 18px; border: 1.5px solid var(--border); box-shadow: var(--shadow-card); }
+        .dist-item { margin-bottom: 9px; }
+        .dist-item:last-child { margin-bottom: 0; }
+        .dist-info { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--text-secondary); }
+        .dist-count { color: var(--text-primary); font-weight: 800; font-variant-numeric: tabular-nums; }
+        .chart-wrapper { height: 92px; background: var(--bg-chart); border-radius: 12px; border: 1.5px solid var(--border); display: flex; align-items: flex-end; justify-content: space-around; padding: 10px 8px 0 8px; margin-top: 8px; }
+        .bar-col { width: 12%; background: var(--bar-empty); border-radius: 4px 4px 0 0; transition: height 0.35s ease; min-height: 4px; }
+        .bar-col.active { background: var(--cyan); }
+        .x-labels { display: flex; justify-content: space-around; font-size: 11px; font-weight: 700; color: var(--text-dim); margin-top: 6px; }
 
-        .stats-col {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
+        .history-card { background: var(--bg-panel); backdrop-filter: blur(12px); border-radius: 18px; border: 1.5px solid var(--border); display: flex; flex-direction: column; overflow: hidden; min-height: 460px; box-shadow: var(--shadow-card); }
+        .history-header { padding: 14px 18px; border-bottom: 1.5px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .history-title { font-size: 12.5px; font-weight: 900; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
+        .filters-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .select-filter { background: var(--bg-card); border: 1.5px solid var(--border); color: var(--text-primary); padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; outline: none; }
+        .export-group { display: flex; gap: 6px; }
+        .btn-export { padding: 6px 11px; background: var(--bg-card); border: 1.5px solid var(--border); color: var(--text-secondary); font-size: 11.5px; border-radius: 10px; cursor: pointer; font-weight: 800; }
+        .btn-export:hover { border-color: var(--cyan); color: var(--cyan); }
+        .table-container { flex: 1; max-height: 500px; overflow-y: auto; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 640px; }
+        thead { position: sticky; top: 0; background: var(--bg-card); z-index: 2; border-bottom: 1.5px solid var(--border); }
+        th { text-align: left; padding: 11px 14px; color: var(--text-dim); font-size: 11px; text-transform: uppercase; font-weight: 800; letter-spacing: 0.4px; }
+        td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        tr:hover td { background-color: var(--bg-hover); }
+        tr.row-emergency td { background-color: rgba(225, 29, 72, 0.14); }
+        tr.row-warning td { background-color: rgba(245, 158, 11, 0.12); }
 
-        .stat-box {
-            background: var(--bg-panel);
-            backdrop-filter: blur(12px);
-            border-radius: 18px;
-            padding: 16px 18px;
-            border: 1.5px solid var(--border);
-            box-shadow: var(--shadow-card);
-        }
-
-        .dist-item {
-            margin-bottom: 9px;
-        }
-
-        .dist-item:last-child {
-            margin-bottom: 0;
-        }
-
-        .dist-info {
-            display: flex;
-            justify-content: space-between;
-            font-size: 12px;
-            font-weight: 700;
-            margin-bottom: 4px;
-            color: var(--text-secondary);
-        }
-
-        .dist-count {
-            color: var(--text-primary);
-            font-weight: 800;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .chart-wrapper {
-            height: 92px;
-            background: var(--bg-chart);
-            border-radius: 12px;
-            border: 1.5px solid var(--border);
-            display: flex;
-            align-items: flex-end;
-            justify-content: space-around;
-            padding: 10px 8px 0 8px;
-            margin-top: 8px;
-        }
-
-        .bar-col {
-            width: 12%;
-            background: var(--bar-empty);
-            border-radius: 4px 4px 0 0;
-            transition: height 0.35s ease;
-            min-height: 4px;
-        }
-
-        .bar-col.active {
-            background: var(--cyan);
-        }
-
-        .x-labels {
-            display: flex;
-            justify-content: space-around;
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--text-dim);
-            margin-top: 6px;
-        }
-
-        .history-card {
-            background: var(--bg-panel);
-            backdrop-filter: blur(12px);
-            border-radius: 18px;
-            border: 1.5px solid var(--border);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            min-height: 460px;
-            box-shadow: var(--shadow-card);
-        }
-
-        .history-header {
-            padding: 14px 18px;
-            border-bottom: 1.5px solid var(--border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .history-title {
-            font-size: 12.5px;
-            font-weight: 900;
-            text-transform: uppercase;
-            color: var(--text-secondary);
-            letter-spacing: 0.5px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .filters-group {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        .select-filter {
-            background: var(--bg-card);
-            border: 1.5px solid var(--border);
-            color: var(--text-primary);
-            padding: 6px 10px;
-            border-radius: 10px;
-            font-size: 12px;
-            font-weight: 700;
-            outline: none;
-        }
-
-        .export-group {
-            display: flex;
-            gap: 6px;
-        }
-
-        .btn-export {
-            padding: 6px 11px;
-            background: var(--bg-card);
-            border: 1.5px solid var(--border);
-            color: var(--text-secondary);
-            font-size: 11.5px;
-            border-radius: 10px;
-            cursor: pointer;
-            font-weight: 800;
-        }
-
-        .btn-export:hover {
-            border-color: var(--cyan);
-            color: var(--cyan);
-        }
-
-        .table-container {
-            flex: 1;
-            max-height: 500px;
-            overflow-y: auto;
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-            min-width: 640px;
-        }
-
-        thead {
-            position: sticky;
-            top: 0;
-            background: var(--bg-card);
-            z-index: 2;
-            border-bottom: 1.5px solid var(--border);
-        }
-
-        th {
-            text-align: left;
-            padding: 11px 14px;
-            color: var(--text-dim);
-            font-size: 11px;
-            text-transform: uppercase;
-            font-weight: 800;
-            letter-spacing: 0.4px;
-        }
-
-        td {
-            padding: 11px 14px;
-            border-bottom: 1px solid var(--border);
-            vertical-align: middle;
-        }
-
-        tr:hover td {
-            background-color: var(--bg-hover);
-        }
-
-        tr.row-emergency td {
-            background-color: rgba(225, 29, 72, 0.14);
-        }
-
-        tr.row-warning td {
-            background-color: rgba(245, 158, 11, 0.12);
-        }
-
-        .time-hm {
-            font-weight: 800;
-            color: var(--text-primary);
-            font-size: 13px;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .time-date {
-            color: var(--text-dim);
-            font-size: 11px;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .col-sentence {
-            font-weight: 700;
-            color: var(--text-primary);
-            font-size: 14px;
-        }
-
-        .tag {
-            padding: 3px 9px;
-            border-radius: 8px;
-            font-size: 11px;
-            font-weight: 800;
-            display: inline-block;
-            border: 1px solid var(--border);
-            background: var(--bg-card);
-            color: var(--text-secondary);
-        }
-
-        .tag-sos {
-            background: rgba(225, 29, 72, 0.18);
-            color: var(--rose);
-            border-color: var(--rose);
-        }
-
-        .tag-warn {
-            background: rgba(245, 158, 11, 0.18);
-            color: var(--amber);
-            border-color: var(--amber);
-        }
-
-        .tag-cyan {
-            background: rgba(56, 189, 248, 0.15);
-            color: var(--cyan);
-            border-color: var(--cyan);
-        }
-
-        .tag-green {
-            background: rgba(52, 211, 153, 0.15);
-            color: var(--emerald);
-            border-color: var(--emerald);
-        }
-
-        .btn-speak {
-            background: var(--bg-card);
-            border: 1.5px solid var(--border);
-            color: var(--text-secondary);
-            padding: 5px 11px;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 11.5px;
-            font-weight: 800;
-        }
-
-        .btn-speak:hover {
-            border-color: var(--cyan);
-            color: var(--cyan);
-        }
+        .time-hm { font-weight: 800; color: var(--text-primary); font-size: 13px; font-variant-numeric: tabular-nums; }
+        .time-date { color: var(--text-dim); font-size: 11px; font-variant-numeric: tabular-nums; }
+        .col-sentence { font-weight: 700; color: var(--text-primary); font-size: 14px; }
+        .tag { padding: 3px 9px; border-radius: 8px; font-size: 11px; font-weight: 800; display: inline-block; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary); }
+        .tag-sos { background: rgba(225, 29, 72, 0.18); color: var(--rose); border-color: var(--rose); }
+        .tag-warn { background: rgba(245, 158, 11, 0.18); color: var(--amber); border-color: var(--amber); }
+        .tag-cyan { background: rgba(56, 189, 248, 0.15); color: var(--cyan); border-color: var(--cyan); }
+        .tag-green { background: rgba(52, 211, 153, 0.15); color: var(--emerald); border-color: var(--emerald); }
+        .btn-speak { background: var(--bg-card); border: 1.5px solid var(--border); color: var(--text-secondary); padding: 5px 11px; border-radius: 10px; cursor: pointer; font-size: 11.5px; font-weight: 800; }
+        .btn-speak:hover { border-color: var(--cyan); color: var(--cyan); }
 
         /* ================= MODAL HỒ SƠ BỆNH NHÂN ================= */
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(4, 7, 13, 0.72);
-            backdrop-filter: blur(4px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            padding: 16px;
-        }
-
-        .modal-card {
-            background: var(--bg-panel);
-            border: 1.5px solid var(--border-light);
-            border-radius: 18px;
-            width: 100%;
-            max-width: 480px;
-            padding: 22px;
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-            border-bottom: 1.5px solid var(--border);
-            padding-bottom: 10px;
-        }
-
-        .modal-title {
-            font-size: 14px;
-            font-weight: 900;
-            text-transform: uppercase;
-            color: var(--text-primary);
-        }
-
-        .user-list {
-            max-height: 220px;
-            overflow-y: auto;
-            margin: 12px 0;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .user-row {
-            padding: 11px 14px;
-            background: var(--bg-card);
-            border: 1.5px solid var(--border);
-            border-radius: 12px;
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .user-row:hover {
-            border-color: var(--cyan);
-        }
-
-        .form-input {
-            width: 100%;
-            background: var(--bg-card);
-            border: 1.5px solid var(--border);
-            color: var(--text-primary);
-            padding: 9px 12px;
-            border-radius: 10px;
-            font-size: 13px;
-            margin-top: 4px;
-            margin-bottom: 12px;
-            outline: none;
-        }
-
-        .form-input:focus {
-            border-color: var(--cyan);
-        }
-
-        .btn-primary {
-            background: var(--cyan);
-            border: none;
-            color: #fff;
-            font-weight: 800;
-            padding: 8px 16px;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 12.5px;
-        }
-
-        .footer-note {
-            text-align: center;
-            color: var(--text-dim);
-            font-size: 11.5px;
-            font-weight: 700;
-            padding: 8px 0 18px 0;
-        }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(4, 7, 13, 0.72); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
+        .modal-card { background: var(--bg-panel); border: 1.5px solid var(--border-light); border-radius: 18px; width: 100%; max-width: 480px; padding: 22px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1.5px solid var(--border); padding-bottom: 10px; }
+        .modal-title { font-size: 14px; font-weight: 900; text-transform: uppercase; color: var(--text-primary); }
+        .user-list { max-height: 220px; overflow-y: auto; margin: 12px 0; display: flex; flex-direction: column; gap: 8px; }
+        .user-row { padding: 11px 14px; background: var(--bg-card); border: 1.5px solid var(--border); border-radius: 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .user-row:hover { border-color: var(--cyan); }
+        .form-input { width: 100%; background: var(--bg-card); border: 1.5px solid var(--border); color: var(--text-primary); padding: 9px 12px; border-radius: 10px; font-size: 13px; margin-top: 4px; margin-bottom: 12px; outline: none; }
+        .form-input:focus { border-color: var(--cyan); }
+        .btn-primary { background: var(--cyan); border: none; color: #fff; font-weight: 800; padding: 8px 16px; border-radius: 10px; cursor: pointer; font-size: 12.5px; }
+        .footer-note { text-align: center; color: var(--text-dim); font-size: 11.5px; font-weight: 700; padding: 8px 0 18px 0; }
 
         @media (max-width: 1180px) {
-            .row-vitals {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .biomarkers-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .row-charts {
-                grid-template-columns: 1fr;
-            }
-
-            .row-bottom {
-                grid-template-columns: 1fr;
-            }
+            .row-vitals, .biomarkers-grid { grid-template-columns: repeat(2, 1fr); }
+            .row-charts, .row-bottom { grid-template-columns: 1fr; }
         }
-
         @media (max-width: 680px) {
-            body {
-                padding: 10px 12px;
-            }
-
-            .row-vitals {
-                grid-template-columns: 1fr;
-            }
-
-            .biomarkers-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .clock-box {
-                border-right: none;
-                padding-right: 0;
-            }
-
-            .brand-text h1 {
-                font-size: 14px;
-            }
+            body { padding: 10px 12px; }
+            .row-vitals, .biomarkers-grid { grid-template-columns: 1fr; }
+            .clock-box { border-right: none; padding-right: 0; }
+            .brand-text h1 { font-size: 14px; }
         }
     </style>
 </head>
 
 <body>
 
-    <!-- THANH ĐIỀU HƯỚNG TRÊN CÙNG (HIỂN THỊ KIẾN TRÚC 2-NODE KÍNH S3 + GATEWAY C3) -->
+    <!-- THANH ĐIỀU HƯỚNG TRÊN CÙNG -->
     <header class="top-nav">
         <div class="dept-brand">
             <div class="clock-box">
@@ -1231,8 +524,7 @@
             </div>
             <div class="brand-text">
                 <h1 id="txt-brand-title">Kính Thông Minh V4 Hybrid — Giám Sát Từ Xa</h1>
-                <p id="txt-brand-sub">TCRT5000 (IR 200Hz • 60µs) + LSM6DS3 (IMU 6-DOF) • ESP32-S3 + GATEWAY C3 • CLOUD
-                    RENDER</p>
+                <p id="txt-brand-sub">TCRT5000 (200Hz • TinyML 5-6-1) + LSM6DS3 (6-DOF) • ESP32-S3 + GATEWAY C3 MOSFET • CLOUD RENDER</p>
             </div>
         </div>
 
@@ -1264,31 +556,37 @@
                     <option value="SOS" id="opt-test-sos">Gọi cấp cứu (SOS)</option>
                     <option value="SPASM" id="opt-test-spasm">Co giật / Té ngã (≥ 2,5g)</option>
                     <option value="BEDSORE" id="opt-test-bedsore">Chống loét (120 phút)</option>
+                    <option value="OVERHEAT" id="opt-test-overheat">Quá nhiệt Lõi S3 (&gt;70°C)</option>
                 </select>
-                <button class="btn btn-trigger-alert" id="btn-test-alert" onclick="triggerTestScenario()">Thử Cảnh
-                    Báo</button>
+                <button class="btn btn-trigger-alert" id="btn-test-alert" onclick="triggerTestScenario()">Thử Cảnh Báo</button>
             </div>
         </div>
     </header>
 
-    <!-- BANNER BÁO ĐỘNG Y SINH 4-TRONG-1 -->
+    <!-- BANNER BÁO ĐỘNG Y SINH 5-TRONG-1 -->
     <div id="clinical-alert-banner" class="clinical-alert-banner">
         <div class="alert-left">
             <div class="alert-tag" id="txt-alarm-tag">CẢNH BÁO AN TOÀN Y SINH 24/7</div>
             <div class="alert-msg" id="clinical-banner-msg">Hệ thống ghi nhận dấu hiệu bất thường cần hỗ trợ.</div>
-            <div class="alert-sub" id="txt-alarm-nurse">Tín hiệu đã đồng bộ từ Kính V4 Hybrid qua Cloud Render đến điện
-                thoại người thân & điều dưỡng.</div>
+            <div class="alert-sub" id="txt-alarm-nurse">Tín hiệu đã đồng bộ từ Kính V4 Hybrid qua Cloud Render đến điện thoại người thân & điều dưỡng.</div>
         </div>
         <div class="alert-actions">
-            <button class="btn-ir-quick" id="btn-banner-ir" onclick="sendRemoteCommand('INPUT_IR')"
-                style="display:none">CHUYỂN CHỈ MẮT (IR)</button>
+            <button class="btn-ir-quick" id="btn-banner-ir" onclick="sendRemoteCommand('INPUT_IR')" style="display:none">CHUYỂN CHỈ MẮT (IR)</button>
             <button class="btn-rest-timer" id="btn-rest-toggle" onclick="toggleRestBreak()">NGHỈ 30 PHÚT</button>
-            <button class="btn-dismiss-alert" id="btn-dismiss-alert" onclick="dismissClinicalAlert()">XÁC NHẬN ĐÃ XỬ
-                LÝ</button>
+            <button class="btn-dismiss-alert" id="btn-dismiss-alert" onclick="dismissClinicalAlert()">XÁC NHẬN ĐÃ XỬ LÝ</button>
         </div>
     </div>
 
     <div class="main-wrapper">
+        <!-- THANH CÂU VỪA PHÁT NGÔN (ĐỒNG BỘ TRỰC TIẾP VỚI WEB LOCAL) -->
+        <div class="last-utterance-banner">
+            <div class="lu-left">
+                <span class="lu-badge" id="lbl-lu-badge">PHÁT NGÔN MỚI NHẤT</span>
+                <span class="lu-text" id="global-last-sentence">Chưa có câu giao tiếp mới từ Kính thông minh...</span>
+            </div>
+            <button class="btn-primary" id="btn-lu-speak" onclick="replayLatestSentence()">🔊 ĐỌC LẠI CÂU NÀY</button>
+        </div>
+
         <!-- HÀNG 1: HỒ SƠ BỆNH NHÂN + 3 THẺ ĐỒNG BỘ 1-1 VỚI WEB LOCAL -->
         <section class="row-vitals">
             <div class="panel patient-card">
@@ -1297,13 +595,12 @@
                     <div class="patient-info">
                         <h2>
                             <span id="patient-display-name">Nguyễn Văn An</span>
-                            <span class="badge-id" onclick="openProfileModal()" id="patient-code"
-                                title="Nhấn để đổi hồ sơ">ĐỔI HỒ SƠ</span>
+                            <span class="badge-id" onclick="openProfileModal()" id="patient-code" title="Nhấn để đổi hồ sơ">ĐỔI HỒ SƠ</span>
                             <span class="state-chip" id="patient-state-badge">ĐANG MỞ</span>
                         </h2>
                         <div class="patient-details">
-                            <span id="patient-location" style="color:var(--text-primary); font-weight:700;">Phòng Chăm
-                                Sóc 01</span><br>
+                            <span id="patient-location" style="color:var(--text-primary); font-weight:700;">Phòng Chăm Sóc 01</span>
+                            <span id="local-ip-badge" style="font-size:11px; color:var(--cyan); margin-left:6px; font-family:ui-monospace,monospace;">(IP: --)</span><br>
                             <span style="color: var(--text-dim)" id="lbl-patient-diag">Đối tượng:</span>
                             <span id="patient-diag">Suy giảm vận động / Hội chứng khóa trong (LIS)</span>
                         </div>
@@ -1311,20 +608,20 @@
                 </div>
             </div>
 
-            <!-- THẺ 2: LỰC PHẢN HỒI THAO TÁC -->
+            <!-- THẺ 2: LỰC PHẢN HỒI THAO TÁC & TINYML -->
             <div class="panel metric-card">
                 <div class="metric-header">
-                    <span id="lbl-force-title">Lực Phản Hồi Thao Tác</span>
+                    <span id="lbl-force-title">Lực Phản Hồi & TinyML</span>
                     <span id="force-status" style="color:var(--cyan)">SẴN SÀNG</span>
                 </div>
                 <div class="metric-val-row">
                     <span class="metric-value" style="color:var(--cyan)" id="val-force">0%</span>
-                    <span class="metric-unit" id="unit-force">IR / IMU</span>
+                    <span class="metric-unit" id="unit-force">TinyML: 96.5% (32µs)</span>
                 </div>
                 <div class="progress-bar-bg">
                     <div class="progress-bar-fill" id="bar-force" style="width: 0%; background: var(--cyan);"></div>
                 </div>
-                <div class="metric-sub-hint" id="hint-force">Nháy mắt (90–420ms) hoặc Gật đầu (&gt; 12°)</div>
+                <div class="metric-sub-hint" id="hint-force">Đa cử chỉ mắt V21 (AGC) & Gật đầu 6-DOF</div>
             </div>
 
             <!-- THẺ 3: ĐỘ MỎI CƠ CỔ CFI -->
@@ -1340,69 +637,63 @@
                 <div class="progress-bar-bg">
                     <div class="progress-bar-fill" id="bar-cfi" style="width: 12%; background: var(--emerald);"></div>
                 </div>
-                <div class="metric-sub-hint" id="cfi-hint">Tự động cảnh báo & gợi ý chuyển Chỉ Mắt khi ≥ 75%</div>
+                <div class="metric-sub-hint" id="cfi-hint">TinyML tự động bù ngưỡng khi mỏi cơ mắt/cổ</div>
             </div>
 
-            <!-- THẺ 4: NGUỒN HỆ THỐNG (TỰ NHẬN DIỆN USB 5V VS PIN LI-PO) -->
+            <!-- THẺ 4: NGUỒN HỆ THỐNG (TỰ NHẬN DIỆN USB 5V VS PIN LI-PO 600mAh) -->
             <div class="panel metric-card">
                 <div class="metric-header">
-                    <span id="lbl-pwr-title">Nguồn Hệ Thống</span>
+                    <span id="lbl-pwr-title">Nguồn Hệ Thống (600mAh)</span>
                     <span id="pwr-status" style="color:var(--emerald)">ỔN ĐỊNH</span>
                 </div>
                 <div class="metric-val-row">
                     <span class="metric-value" style="color:var(--emerald)" id="val-bat">100%</span>
-                    <span class="metric-unit" id="val-volt"
-                        style="font-size:14px; color:var(--text-secondary); margin-left:6px;">5.00V</span>
+                    <span class="metric-unit" id="val-volt" style="font-size:14px; color:var(--text-secondary); margin-left:6px;">5.00V</span>
                     <span class="metric-unit" id="val-pwr" style="margin-left:auto; font-size:12.5px;">0 mW</span>
                 </div>
                 <div class="progress-bar-bg">
                     <div class="progress-bar-fill" id="bar-bat" style="width: 100%; background: var(--emerald);"></div>
                 </div>
-                <div class="metric-sub-hint" id="hint-pwr">Tự động nhận diện Nguồn USB 5V / Pin Li-Po</div>
+                <div class="metric-sub-hint" id="hint-pwr">Tự động nhận diện Nguồn USB 5V / Pin Li-Po GPIO7</div>
             </div>
         </section>
 
-        <!-- HÀNG 2: HỆ CHUYÊN GIA Y SINH V4 HYBRID (4 KHỐI CẢM BIẾN THỰC) -->
+        <!-- HÀNG 2: HỆ CHUYÊN GIA Y SINH V21.9 (4 KHỐI CẢM BIẾN & TINYML THỰC) -->
         <section class="biomarkers-container">
             <div class="biomarkers-header">
                 <div class="biomarkers-title">
                     <span class="dot dot-green"></span>
-                    <span id="lbl-bio-section-title">HỆ CHUYÊN GIA Y SINH & AN TOÀN 24/7 • V4 HYBRID</span>
+                    <span id="lbl-bio-section-title">HỆ CHUYÊN GIA Y SINH & MẠNG NƠ-RON TINYML 5-6-1 • V21.9</span>
                 </div>
-                <div style="font-size:11.5px; font-family:ui-monospace, monospace; color:var(--text-dim);"
-                    id="lbl-bio-section-sub">
-                    HỢP NHẤT TCRT5000 (VI SAI 60µs • EMA KÉP) + LSM6DS3 (6-DOF • IMU VETO)
+                <div style="font-size:11.5px; font-family:ui-monospace, monospace; color:var(--text-dim);" id="lbl-bio-section-sub">
+                    HỢP NHẤT TCRT5000 (TINYML MLP 32µs • AGC) + LSM6DS3 (6-DOF • UNDO GẬT ĐẦU) + GATEWAY C3 MOSFET
                 </div>
             </div>
 
             <div class="biomarkers-grid">
-                <!-- Ô 1: CỤM CẢM BIẾN KÉP & CỔNG IMU VETO -->
+                <!-- Ô 1: CỤM CẢM BIẾN KÉP & TINYML 5-6-1 -->
                 <div class="bio-box">
                     <div>
                         <div class="bio-top">
-                            <span style="font-weight:800; color:var(--text-primary);" id="lbl-bio-sensor">CẢM BIẾN KÉP
-                                IR + IMU</span>
-                            <span class="bio-status-badge" id="bio-sensor-badge" style="color:var(--emerald)">SẴN
-                                SÀNG</span>
+                            <span style="font-weight:800; color:var(--text-primary);" id="lbl-bio-sensor">CẢM BIẾN & TINYML 5-6-1</span>
+                            <span class="bio-status-badge" id="bio-sensor-badge" style="color:var(--emerald)">SẴN SÀNG</span>
                         </div>
                         <div class="bio-main-val">
                             <span id="bio-sensor-val">Kính IR + IMU</span>
                             <span class="metric-pct" id="bio-sensor-sub">Độ nhạy: Kép</span>
                         </div>
                         <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" id="bar-bio-sensor"
-                                style="width:100%; background:var(--emerald)"></div>
+                            <div class="progress-bar-fill" id="bar-bio-sensor" style="width:100%; background:var(--emerald)"></div>
                         </div>
                     </div>
-                    <div class="bio-desc" id="desc-bio-sensor">Lọc EMA kép khử nắng & cổng IMU Veto (&gt;45°/s)</div>
+                    <div class="bio-desc" id="desc-bio-sensor">Sàn AGC: 30.0 • Undo IMU: Gật 1 Nhịp • Quét: Vừa</div>
                 </div>
 
                 <!-- Ô 2: TƯ THẾ ĐẦU 3D (PITCH / ROLL 6-DOF) -->
                 <div class="bio-box">
                     <div>
                         <div class="bio-top">
-                            <span style="font-weight:800; color:var(--text-primary);" id="lbl-bio-pose">TƯ THẾ ĐẦU
-                                6-DOF</span>
+                            <span style="font-weight:800; color:var(--text-primary);" id="lbl-bio-pose">TƯ THẾ ĐẦU 6-DOF</span>
                             <span class="bio-status-badge" id="bio-pose-badge" style="color:var(--cyan)">CÂN BẰNG</span>
                         </div>
                         <div class="bio-main-val">
@@ -1410,95 +701,123 @@
                             <span class="metric-pct" id="bio-pose-sub">Pitch / Roll</span>
                         </div>
                         <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" id="bar-bio-pose" style="width:15%; background:var(--cyan)">
-                            </div>
+                            <div class="progress-bar-fill" id="bar-bio-pose" style="width:15%; background:var(--cyan)"></div>
                         </div>
                     </div>
-                    <div class="bio-desc" id="desc-bio-pose">Lọc bù 6-DOF LSM6DS3 • Gật &gt;12° chọn ô, giữ 1,2s khóa
-                    </div>
+                    <div class="bio-desc" id="desc-bio-pose">Lọc bù 6-DOF LSM6DS3 • Khử rung bước chân Motion Veto</div>
                 </div>
 
                 <!-- Ô 3: GIÁM SÁT AN TOÀN & CHỐNG LOÉT 120 PHÚT THẬT -->
                 <div class="bio-box">
                     <div>
                         <div class="bio-top">
-                            <span style="font-weight:800; color:var(--text-primary);" id="lbl-bio-safety">AN TOÀN &
-                                CHỐNG LOÉT</span>
-                            <span class="bio-status-badge" id="bio-safety-badge" style="color:var(--emerald)">AN
-                                TOÀN</span>
+                            <span style="font-weight:800; color:var(--text-primary);" id="lbl-bio-safety">AN TOÀN & CHỐNG LOÉT</span>
+                            <span class="bio-status-badge" id="bio-safety-badge" style="color:var(--emerald)">AN TOÀN</span>
                         </div>
                         <div class="bio-main-val">
                             <span id="bio-safety-val">0 / 120p</span>
                             <span class="metric-pct" id="bio-safety-sub">Đang Thức</span>
                         </div>
                         <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" id="bar-bio-safety"
-                                style="width:4%; background:var(--emerald)"></div>
+                            <div class="progress-bar-fill" id="bar-bio-safety" style="width:4%; background:var(--emerald)"></div>
                         </div>
                     </div>
-                    <div class="bio-desc" id="desc-bio-safety">Tiến trình bất động thật từ LSM6DS3 (tự đặt lại khi xoay
-                        &gt;8,5°)</div>
+                    <div class="bio-desc" id="desc-bio-safety">Tiến trình bất động thật từ LSM6DS3 (tự đặt lại khi xoay &gt;8,5°)</div>
                 </div>
 
-                <!-- Ô 4: NHIỆT ĐỘ CẢM BIẾN & GATEWAY NHÀ THÔNG MINH -->
+                <!-- Ô 4: NHIỆT ĐỘ LÕI S3 / IMU & GATEWAY C3 MOSFET -->
                 <div class="bio-box">
                     <div>
                         <div class="bio-top">
-                            <span style="font-weight:800; color:var(--text-primary);" id="lbl-bio-env">NHIỆT ĐỘ &
-                                GATEWAY C3</span>
-                            <span class="bio-status-badge" id="bio-env-badge" style="color:var(--cyan)">BÌNH
-                                THƯỜNG</span>
+                            <span style="font-weight:800; color:var(--text-primary);" id="lbl-bio-env">NHIỆT ĐỘ LÕI S3 & GATEWAY C3</span>
+                            <span class="bio-status-badge" id="bio-env-badge" style="color:var(--cyan)">BÌNH THƯỜNG</span>
                         </div>
                         <div class="bio-main-val">
-                            <span id="bio-env-val">34.5°C</span>
+                            <span id="bio-env-val">46.5°C / 34.5°C</span>
                             <span class="metric-pct" id="bio-env-sub">Đèn: Tắt • Quạt: Tắt</span>
                         </div>
                         <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" id="bar-bio-env" style="width:65%; background:var(--cyan)">
-                            </div>
+                            <div class="progress-bar-fill" id="bar-bio-env" style="width:65%; background:var(--cyan)"></div>
                         </div>
                     </div>
-                    <div class="bio-desc" id="desc-bio-env">Nhiệt độ LSM6DS3 & trạng thái 2 kênh Rơ-le không dây UDP
-                    </div>
+                    <div class="bio-desc" id="desc-bio-env">Bảo vệ quá nhiệt &gt;70°C • Điều xung PWM MOSFET Đèn & Quạt</div>
                 </div>
             </div>
         </section>
 
-        <!-- THANH ĐIỀU KHIỂN NHANH TỪ XA CHO NGƯỜI THÂN / ĐIỀU DƯỠNG -->
+        <!-- BẢNG ĐIỀU KHIỂN ĐỒNG BỘ 2 CHIỀU TOÀN DIỆN (CLOUD -> KÍNH S3 -> GATEWAY C3) -->
         <section class="remote-control-bar">
-            <div class="remote-group">
-                <span class="remote-label" id="lbl-rc-mode">Chế độ cảm biến Kính:</span>
-                <button class="rc-btn active" id="rc-mode-hybrid" onclick="sendRemoteCommand('INPUT_HYBRID')">Kính IR +
-                    IMU</button>
-                <button class="rc-btn" id="rc-mode-ir" onclick="sendRemoteCommand('INPUT_IR')">Chỉ Mắt (IR)</button>
-                <button class="rc-btn" id="rc-mode-nod" onclick="sendRemoteCommand('INPUT_NOD')">Chỉ Đầu (IMU)</button>
+            <!-- Dòng 1: Điều khiển Kính S3 (Chế độ cảm biến, Độ nhạy, Tốc độ quét, Undo, Khóa) -->
+            <div class="remote-row">
+                <div class="remote-group">
+                    <span class="remote-label" id="lbl-rc-mode">Nguồn cảm biến:</span>
+                    <button class="rc-btn active" id="rc-mode-hybrid" onclick="sendRemoteCommand('INPUT_HYBRID')">Kính IR + IMU</button>
+                    <button class="rc-btn" id="rc-mode-ir" onclick="sendRemoteCommand('INPUT_IR')">Chỉ Mắt (IR)</button>
+                    <button class="rc-btn" id="rc-mode-nod" onclick="sendRemoteCommand('INPUT_NOD')">Chỉ Đầu (IMU)</button>
+                </div>
+
+                <div class="remote-group">
+                    <span class="remote-label" id="lbl-rc-sens">Độ nhạy:</span>
+                    <button class="rc-btn" id="rc-sens-light" onclick="sendRemoteCommand('SENS_LIGHT')">Nhẹ</button>
+                    <button class="rc-btn" id="rc-sens-heavy" onclick="sendRemoteCommand('SENS_HEAVY')">Mạnh</button>
+                    <button class="rc-btn active" id="rc-sens-dual" onclick="sendRemoteCommand('SENS_DUAL')">Kép</button>
+                </div>
+
+                <div class="remote-group">
+                    <span class="remote-label" id="lbl-rc-speed">Tốc độ quét:</span>
+                    <button class="rc-btn" id="rc-speed-slow" onclick="sendRemoteCommand('SPEED_SLOW')">Chậm</button>
+                    <button class="rc-btn active" id="rc-speed-medium" onclick="sendRemoteCommand('SPEED_MEDIUM')">Vừa</button>
+                    <button class="rc-btn" id="rc-speed-fast" onclick="sendRemoteCommand('SPEED_FAST')">Nhanh</button>
+                </div>
+
+                <div class="remote-group">
+                    <button class="rc-btn" id="rc-autolock-btn" onclick="toggleRemoteAutoLock()">🛡️ Tự Khóa: Tắt</button>
+                    <button class="rc-btn" id="rc-undo-btn" onclick="cycleRemoteUndoMode()">↩️ Undo: Gật 1 Nhịp</button>
+                    <button class="rc-btn" id="rc-ctrl-lock" onclick="toggleRemoteControlLock()">🔓 Khóa Tạm Nghỉ</button>
+                </div>
             </div>
 
-            <div class="remote-group">
-                <span class="remote-label" id="lbl-rc-iot">Gateway Nhà Thông Minh:</span>
-                <button class="rc-btn" id="rc-relay-1" onclick="toggleRemoteRelay(1)">💡 Đèn (R1): Tắt</button>
-                <button class="rc-btn" id="rc-relay-2" onclick="toggleRemoteRelay(2)">🌀 Quạt (R2): Tắt</button>
-                <button class="rc-btn" id="rc-ctrl-lock" onclick="toggleRemoteControlLock()">🔓 Khóa Tạm Nghỉ</button>
-            </div>
+            <!-- Dòng 2: Điều khiển Hộp Gateway C3 MOSFET (Đèn PWM, Quạt PWM, Hẹn giờ, Reset chống loét) -->
+            <div class="remote-row" style="border-top: 1px solid var(--border); padding-top: 10px;">
+                <div class="remote-group">
+                    <span class="remote-label" id="lbl-rc-iot">Gateway C3 MOSFET:</span>
+                    <button class="rc-btn" id="rc-relay-1" onclick="toggleRemoteRelay(1)">💡 Đèn (R1): Tắt</button>
+                    <button class="rc-btn" onclick="sendRemoteCommand('GW_PWM:1,30')">Đèn 30%</button>
+                    <button class="rc-btn" onclick="sendRemoteCommand('GW_PWM:1,65')">Đèn 65%</button>
+                    <button class="rc-btn" onclick="sendRemoteCommand('GW_PWM:1,100')">Đèn 100%</button>
+                </div>
 
-            <span id="rc-feedback">Sẵn sàng điều khiển từ xa (Cloud → Kính S3 → Gateway C3)</span>
+                <div class="remote-group">
+                    <button class="rc-btn" id="rc-relay-2" onclick="toggleRemoteRelay(2)">🌀 Quạt (R2): Tắt</button>
+                    <button class="rc-btn" onclick="sendRemoteCommand('GW_PWM:2,45')">Gió 45%</button>
+                    <button class="rc-btn" onclick="sendRemoteCommand('GW_PWM:2,70')">Gió 70%</button>
+                    <button class="rc-btn" onclick="sendRemoteCommand('GW_PWM:2,100')">Gió 100%</button>
+                </div>
+
+                <div class="remote-group">
+                    <span class="remote-label">Hẹn giờ:</span>
+                    <button class="rc-btn" onclick="sendRemoteCommand('GW_TIMER:30')">30p</button>
+                    <button class="rc-btn" onclick="sendRemoteCommand('GW_TIMER:60')">60p</button>
+                    <button class="rc-btn" onclick="sendRemoteCommand('GW_TIMER:0')">Tắt hẹn</button>
+                    <button class="rc-btn" onclick="sendRemoteCommand('RESET_BEDSORE')" title="Đặt lại bộ đếm 120 phút khi đã lật người">🔄 Đặt Lại 120p</button>
+                </div>
+
+                <span id="rc-feedback">Sẵn sàng đồng bộ 2 chiều (Global ⇄ Kính S3 ⇄ Gateway C3)</span>
+            </div>
         </section>
 
         <!-- HÀNG 3: ĐỒ THỊ TÍN HIỆU 2 KÊNH (IR DELTA THẬT & PITCH) + RADAR V4 HYBRID -->
         <section class="row-charts">
             <div class="chart-panel">
                 <div class="section-title">
-                    <span id="lbl-chart-title">ĐỒ THỊ TÍN HIỆU VI SAI HỒNG NGOẠI 60µs (irDelta) & GÓC ĐẦU 6-DOF</span>
+                    <span id="lbl-chart-title">ĐỒ THỊ TÍN HIỆU VI SAI HỒNG NGOẠI (irDelta) & GÓC ĐẦU 6-DOF</span>
                     <span id="signal-text" style="color: var(--amber); font-size: 11.5px;">ĐANG CHỜ KÍNH KẾT NỐI</span>
                 </div>
                 <div class="chart-container-wave">
                     <div id="no-signal-overlay">
-                        <div style="color: var(--amber); font-weight: 900; font-size: 16px;" id="lbl-no-sig-title">CHỜ
-                            TÍN HIỆU TỪ KÍNH THÔNG MINH V4 HYBRID</div>
-                        <div style="color: var(--text-secondary); font-size: 12.5px; max-width: 560px;"
-                            id="lbl-no-sig-desc">
-                            Kiểm tra nguồn trên càng kính, kết nối Wi-Fi đồng bộ Cloud hoặc nhấn “Mô Phỏng Dữ Liệu” để
-                            xem tín hiệu mẫu.
+                        <div style="color: var(--amber); font-weight: 900; font-size: 16px;" id="lbl-no-sig-title">CHỜ TÍN HIỆU TỪ KÍNH THÔNG MINH V4 HYBRID</div>
+                        <div style="color: var(--text-secondary); font-size: 12.5px; max-width: 560px;" id="lbl-no-sig-desc">
+                            Kiểm tra nguồn trên càng kính, kết nối Wi-Fi đồng bộ Cloud hoặc nhấn “Mô Phỏng Dữ Liệu” để xem tín hiệu mẫu.
                         </div>
                     </div>
                     <canvas id="sensorChart"></canvas>
@@ -1506,34 +825,29 @@
             </div>
 
             <div class="chart-panel">
-                <div class="section-title"><span id="lbl-radar-title">HỒ SƠ VẬN ĐỘNG & CẢM BIẾN (V4 HYBRID)</span></div>
+                <div class="section-title"><span id="lbl-radar-title">HỒ SƠ VẬN ĐỘNG & TINYML (V21.9)</span></div>
                 <div class="chart-container-radar">
                     <canvas id="radarChart"></canvas>
                 </div>
                 <div class="mini-metric-list">
                     <div class="mini-metric-row">
-                        <div class="metric-lbl"><span class="m-dot" style="background:var(--cyan)"></span><span
-                                id="rl-force">Lực phản hồi thao tác</span></div>
+                        <div class="metric-lbl"><span class="m-dot" style="background:var(--cyan)"></span><span id="rl-force">Lực phản hồi thao tác</span></div>
                         <span class="m-val" id="m-force">0%</span>
                     </div>
                     <div class="mini-metric-row">
-                        <div class="metric-lbl"><span class="m-dot" style="background:var(--emerald)"></span><span
-                                id="rl-stability">Độ ổn định nền cảm biến</span></div>
-                        <span class="m-val" id="m-stability">95%</span>
+                        <div class="metric-lbl"><span class="m-dot" style="background:var(--emerald)"></span><span id="rl-stability">Độ tự tin TinyML (5-6-1)</span></div>
+                        <span class="m-val" id="m-stability">96.5%</span>
                     </div>
                     <div class="mini-metric-row">
-                        <div class="metric-lbl"><span class="m-dot" style="background:var(--indigo)"></span><span
-                                id="rl-neck">Thể lực cơ cổ (100 - CFI)</span></div>
+                        <div class="metric-lbl"><span class="m-dot" style="background:var(--indigo)"></span><span id="rl-neck">Thể lực cơ cổ (100 - CFI)</span></div>
                         <span class="m-val" id="m-neck">88%</span>
                     </div>
                     <div class="mini-metric-row">
-                        <div class="metric-lbl"><span class="m-dot" style="background:var(--amber)"></span><span
-                                id="rl-angle">Biên độ gật đầu (Pitch)</span></div>
+                        <div class="metric-lbl"><span class="m-dot" style="background:var(--amber)"></span><span id="rl-angle">Biên độ gật đầu (Pitch)</span></div>
                         <span class="m-val" id="m-angle">0.0°</span>
                     </div>
                     <div class="mini-metric-row">
-                        <div class="metric-lbl"><span class="m-dot" style="background:var(--rose)"></span><span
-                                id="rl-tkeo">Xung vi sai IR (irDelta)</span></div>
+                        <div class="metric-lbl"><span class="m-dot" style="background:var(--rose)"></span><span id="rl-tkeo">Xung vi sai IR (irDelta)</span></div>
                         <span class="m-val" id="m-tkeo">0.0</span>
                     </div>
                 </div>
@@ -1544,53 +858,30 @@
         <section class="row-bottom">
             <div class="stats-col">
                 <div class="stat-box">
-                    <div class="section-title" style="margin-bottom: 12px;" id="lbl-dist-title">PHÂN BỔ 6 NHÓM NHU CẦU
-                        (ĐỒNG BỘ LOCAL)</div>
+                    <div class="section-title" style="margin-bottom: 12px;" id="lbl-dist-title">PHÂN BỔ 6 NHÓM NHU CẦU (ĐỒNG BỘ LOCAL)</div>
                     <div class="dist-item">
-                        <div class="dist-info"><span id="lbl-dist-pain">Báo Đau & Cấp Cứu</span><span id="txt-pain"
-                                class="dist-count">0 (0%)</span></div>
-                        <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" id="bar-pain" style="width:0%; background:var(--rose)"></div>
-                        </div>
+                        <div class="dist-info"><span id="lbl-dist-pain">Báo Đau & Cấp Cứu</span><span id="txt-pain" class="dist-count">0 (0%)</span></div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill" id="bar-pain" style="width:0%; background:var(--rose)"></div></div>
                     </div>
                     <div class="dist-item">
-                        <div class="dist-info"><span id="lbl-dist-food">Ăn Uống & Thuốc</span><span id="txt-food"
-                                class="dist-count">0 (0%)</span></div>
-                        <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" id="bar-food" style="width:0%; background:var(--cyan)"></div>
-                        </div>
+                        <div class="dist-info"><span id="lbl-dist-food">Ăn Uống & Thuốc</span><span id="txt-food" class="dist-count">0 (0%)</span></div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill" id="bar-food" style="width:0%; background:var(--cyan)"></div></div>
                     </div>
                     <div class="dist-item">
-                        <div class="dist-info"><span id="lbl-dist-hygiene">Vệ Sinh & Tư Thế</span><span id="txt-hygiene"
-                                class="dist-count">0 (0%)</span></div>
-                        <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" id="bar-hygiene" style="width:0%; background:var(--emerald)">
-                            </div>
-                        </div>
+                        <div class="dist-info"><span id="lbl-dist-hygiene">Vệ Sinh & Tư Thế</span><span id="txt-hygiene" class="dist-count">0 (0%)</span></div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill" id="bar-hygiene" style="width:0%; background:var(--emerald)"></div></div>
                     </div>
                     <div class="dist-item">
-                        <div class="dist-info"><span id="lbl-dist-care">Gọi Người & Y Tế</span><span id="txt-care"
-                                class="dist-count">0 (0%)</span></div>
-                        <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" id="bar-care" style="width:0%; background:var(--amber)">
-                            </div>
-                        </div>
+                        <div class="dist-info"><span id="lbl-dist-care">Gọi Người & Y Tế</span><span id="txt-care" class="dist-count">0 (0%)</span></div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill" id="bar-care" style="width:0%; background:var(--amber)"></div></div>
                     </div>
                     <div class="dist-item">
-                        <div class="dist-info"><span id="lbl-dist-iot">Đèn Quạt & Phòng</span><span id="txt-iot"
-                                class="dist-count">0 (0%)</span></div>
-                        <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" id="bar-iot" style="width:0%; background:var(--indigo)">
-                            </div>
-                        </div>
+                        <div class="dist-info"><span id="lbl-dist-iot">Đèn Quạt & Phòng</span><span id="txt-iot" class="dist-count">0 (0%)</span></div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill" id="bar-iot" style="width:0%; background:var(--indigo)"></div></div>
                     </div>
                     <div class="dist-item">
-                        <div class="dist-info"><span id="lbl-dist-feel">Cảm Xúc & Trò Chuyện</span><span id="txt-feel"
-                                class="dist-count">0 (0%)</span></div>
-                        <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" id="bar-feel"
-                                style="width:0%; background:var(--text-secondary)"></div>
-                        </div>
+                        <div class="dist-info"><span id="lbl-dist-feel">Cảm Xúc & Trò Chuyện</span><span id="txt-feel" class="dist-count">0 (0%)</span></div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill" id="bar-feel" style="width:0%; background:var(--text-secondary)"></div></div>
                     </div>
                 </div>
 
@@ -1607,8 +898,7 @@
                     <div class="x-labels">
                         <span>0-4h</span><span>4-8h</span><span>8-12h</span><span>12-16h</span><span>16-20h</span><span>20-24h</span>
                     </div>
-                    <div style="font-size: 11.5px; font-weight: 700; margin-top: 10px; color: var(--text-dim);"
-                        id="peak-text">Khung giờ cao điểm: Chưa ghi nhận</div>
+                    <div style="font-size: 11.5px; font-weight: 700; margin-top: 10px; color: var(--text-dim);" id="peak-text">Khung giờ cao điểm: Chưa ghi nhận</div>
                 </div>
             </div>
 
@@ -1616,14 +906,11 @@
                 <div class="history-header">
                     <div class="history-title">
                         <span id="lbl-history-title">NHẬT KÝ GIAO TIẾP & CẢNH BÁO</span>
-                        <span
-                            style="background:var(--bg-card); border:1px solid var(--border); color:var(--cyan); padding:2px 9px; border-radius:8px; font-size:11px;"
-                            id="count-badge">0 MỤC</span>
+                        <span style="background:var(--bg-card); border:1px solid var(--border); color:var(--cyan); padding:2px 9px; border-radius:8px; font-size:11px;" id="count-badge">0 MỤC</span>
                     </div>
 
                     <div class="filters-group">
-                        <input type="text" id="search-input" class="select-filter" placeholder="Tìm nội dung..."
-                            onkeyup="applyFilters()" style="width:145px;">
+                        <input type="text" id="search-input" class="select-filter" placeholder="Tìm nội dung..." onkeyup="applyFilters()" style="width:145px;">
                         <select id="category-filter" class="select-filter" onchange="applyFilters()">
                             <option value="all" id="opt-cat-all">Tất cả nhóm</option>
                             <option value="pain" id="opt-cat-pain">Báo Đau & Cấp Cứu</option>
@@ -1660,9 +947,7 @@
                         </thead>
                         <tbody id="logs-body">
                             <tr>
-                                <td colspan="6"
-                                    style="text-align:center; padding: 50px; color: var(--text-dim); font-size: 13px;"
-                                    id="lbl-waiting-logs">
+                                <td colspan="6" style="text-align:center; padding: 50px; color: var(--text-dim); font-size: 13px;" id="lbl-waiting-logs">
                                     Hệ thống đang chờ bản tin giao tiếp từ Kính thông minh V4 Hybrid...
                                 </td>
                             </tr>
@@ -1673,54 +958,41 @@
         </section>
 
         <div class="footer-note" id="lbl-footer">
-            HỆ THỐNG HỖ TRỢ GIAO TIẾP DÀNH RIÊNG CHO NGƯỜI SUY GIẢM Ý THỨC – VẬN ĐỘNG • KÍNH THÔNG MINH V4 HYBRID
-            (PRO-CAD V8.2) • THIẾT BỊ HỖ TRỢ, KHÔNG THAY THẾ CHẨN ĐOÁN Y KHOA
+            HỆ THỐNG HỖ TRỢ GIAO TIẾP DÀNH RIÊNG CHO NGƯỜI SUY GIẢM Ý THỨC – VẬN ĐỘNG • KÍNH THÔNG MINH V4 HYBRID (V21.9 TINYML) • THIẾT BỊ HỖ TRỢ, KHÔNG THAY THẾ CHẨN ĐOÁN Y KHOA
         </div>
     </div>
 
-    <!-- MODAL HỒ SƠ BỆNH NHÂN (ĐÃ DỊCH ĐẦY ĐỦ VI / EN) -->
+    <!-- MODAL HỒ SƠ BỆNH NHÂN -->
     <div id="user-modal" class="modal-overlay">
         <div class="modal-card">
             <div class="modal-header">
                 <div class="modal-title" id="modal-title">HỒ SƠ NGƯỜI SỬ DỤNG</div>
-                <button onclick="closeModal()" id="btn-close-modal"
-                    style="background:transparent; border:none; color:var(--text-dim); font-size:13px; font-weight:800; cursor:pointer; display:none;">ĐÓNG</button>
+                <button onclick="closeModal()" id="btn-close-modal" style="background:transparent; border:none; color:var(--text-dim); font-size:13px; font-weight:800; cursor:pointer; display:none;">ĐÓNG</button>
             </div>
             <div id="view-select-user">
                 <div class="user-list" id="saved-user-list"></div>
                 <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px;">
                     <button class="btn" id="btn-modal-create" onclick="showCreateUserView()">THÊM MỚI</button>
-                    <button class="btn-primary" id="btn-modal-confirm" onclick="confirmSelectUser()">XÁC NHẬN
-                        CHỌN</button>
+                    <button class="btn-primary" id="btn-modal-confirm" onclick="confirmSelectUser()">XÁC NHẬN CHỌN</button>
                 </div>
             </div>
             <div id="view-create-user" style="display: none;">
-                <label id="lbl-m-name" style="font-size:11px; color:var(--text-dim); font-weight:800;">HỌ TÊN NGƯỜI
-                    BỆNH</label>
+                <label id="lbl-m-name" style="font-size:11px; color:var(--text-dim); font-weight:800;">HỌ TÊN NGƯỜI BỆNH</label>
                 <input type="text" id="input-new-name" class="form-input" placeholder="VD: Nguyễn Văn An">
-
                 <div style="display: flex; gap: 10px;">
                     <div style="flex:1">
-                        <label id="lbl-m-age"
-                            style="font-size:11px; color:var(--text-dim); font-weight:800;">TUỔI</label>
+                        <label id="lbl-m-age" style="font-size:11px; color:var(--text-dim); font-weight:800;">TUỔI</label>
                         <input type="number" id="input-new-age" class="form-input" placeholder="Tuổi">
                     </div>
                     <div style="flex:1">
-                        <label id="lbl-m-code" style="font-size:11px; color:var(--text-dim); font-weight:800;">MÃ HỒ
-                            SƠ</label>
+                        <label id="lbl-m-code" style="font-size:11px; color:var(--text-dim); font-weight:800;">MÃ HỒ SƠ</label>
                         <input type="text" id="input-new-code" class="form-input" placeholder="VD: SG-01">
                     </div>
                 </div>
-
-                <label id="lbl-m-room" style="font-size:11px; color:var(--text-dim); font-weight:800;">PHÒNG / ĐỊA ĐIỂM
-                    CHĂM SÓC</label>
+                <label id="lbl-m-room" style="font-size:11px; color:var(--text-dim); font-weight:800;">PHÒNG / ĐỊA ĐIỂM CHĂM SÓC</label>
                 <input type="text" id="input-new-room" class="form-input" placeholder="VD: Phòng Chăm Sóc 01 / Tại nhà">
-
-                <label id="lbl-m-diag" style="font-size:11px; color:var(--text-dim); font-weight:800;">TÌNH TRẠNG VẬN
-                    ĐỘNG</label>
-                <input type="text" id="input-new-diag" class="form-input"
-                    placeholder="VD: Hội chứng khóa trong (LIS) / Sau tai biến">
-
+                <label id="lbl-m-diag" style="font-size:11px; color:var(--text-dim); font-weight:800;">TÌNH TRẠNG VẬN ĐỘNG</label>
+                <input type="text" id="input-new-diag" class="form-input" placeholder="VD: Hội chứng khóa trong (LIS) / Sau tai biến">
                 <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px;">
                     <button class="btn" id="btn-cancel-create" onclick="cancelCreateUser()">QUAY LẠI</button>
                     <button class="btn-primary" id="btn-save-patient" onclick="saveNewPatient()">LƯU HỒ SƠ</button>
@@ -1740,11 +1012,9 @@
                 .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
-        // Luôn dùng API_BASE tương đối khi deploy trên Render (không hardcode URL)
         const API_BASE = window.location.protocol.startsWith('http') ? '' : 'https://bci-api-server.onrender.com';
         const CLOUD_COMMAND_URL = `${API_BASE}/api/command`;
 
-        // ================= ĐỒNG HỒ & TUỔI BẢN TIN ĐỒNG BỘ =================
         let lastServerTelemetryAt = 0;
         function updateClock() {
             const now = new Date();
@@ -1763,21 +1033,15 @@
         setInterval(updateClock, 1000);
         updateClock();
 
-        // ================= WEB NOTIFICATION API (CẢNH BÁO RA MÀN HÌNH ĐIỆN THOẠI) =================
         function updateNotifButtonUI() {
             const btn = document.getElementById('btn-notif');
             if (!btn) return;
-            if (!('Notification' in window)) {
-                btn.style.display = 'none';
-                return;
-            }
+            if (!('Notification' in window)) { btn.style.display = 'none'; return; }
             const t = i18n[currentLang];
             if (Notification.permission === 'granted') {
-                btn.classList.add('granted');
-                btn.innerText = t.notif_on;
+                btn.classList.add('granted'); btn.innerText = t.notif_on;
             } else {
-                btn.classList.remove('granted');
-                btn.innerText = t.notif_ask;
+                btn.classList.remove('granted'); btn.innerText = t.notif_ask;
             }
         }
 
@@ -1802,16 +1066,13 @@
             } catch (e) { }
         }
 
-        // ================= ÂM THANH CÒI CẢNH BÁO WEB AUDIO =================
         let audioCtx = null;
         function playAlarmSiren(level = 'HIGH') {
             try {
                 if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
                 if (audioCtx.state === 'suspended') audioCtx.resume();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
+                const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
                 const now = audioCtx.currentTime;
                 if (level === 'HIGH') {
                     osc.type = 'sawtooth';
@@ -1831,14 +1092,13 @@
             } catch (e) { }
         }
 
-        // ================= TỪ ĐIỂN SONG NGỮ HOÀN CHỈNH (VI / EN) =================
         let currentLang = localStorage.getItem('smartglass_lang') || 'vi';
         let currentTheme = localStorage.getItem('smartglass_theme') || 'dark';
 
         const i18n = {
             vi: {
                 brand_title: 'Kính Thông Minh V4 Hybrid — Giám Sát Từ Xa',
-                brand_sub: 'TCRT5000 (IR 200Hz • 60µs) + LSM6DS3 (IMU 6-DOF) • ESP32-S3 + GATEWAY C3 • CLOUD RENDER',
+                brand_sub: 'TCRT5000 (200Hz • TinyML 5-6-1) + LSM6DS3 (6-DOF) • ESP32-S3 + GATEWAY C3 MOSFET • CLOUD RENDER',
                 btn_lang: 'Ngôn ngữ: VI',
                 btn_theme_light: '☀️ Nền: Sáng',
                 btn_theme_dark: '🌙 Nền: Tối',
@@ -1855,43 +1115,38 @@
                 opt_test_sos: 'Gọi cấp cứu (SOS)',
                 opt_test_spasm: 'Co giật / Té ngã (≥ 2,5g)',
                 opt_test_bedsore: 'Chống loét (120 phút)',
+                opt_test_overheat: 'Quá nhiệt Lõi S3 (>70°C)',
                 btn_banner_ir: 'CHUYỂN CHỈ MẮT (IR)',
                 btn_rest: 'NGHỈ 30 PHÚT',
                 btn_dismiss: 'XÁC NHẬN ĐÃ XỬ LÝ',
                 btn_profile: 'ĐỔI HỒ SƠ',
                 lbl_diag: 'Đối tượng:',
-                lbl_force: 'Lực Phản Hồi Thao Tác',
-                hint_force: 'Nháy mắt (90–420ms) hoặc Gật đầu (> 12°)',
+                lbl_force: 'Lực Phản Hồi & TinyML',
+                hint_force: 'Đa cử chỉ mắt V21 (AGC) & Gật đầu 6-DOF',
                 lbl_cfi: 'Độ Mỏi Cơ Cổ (CFI)',
                 unit_cfi: '/ 75% ngưỡng',
-                hint_cfi: 'Tự động cảnh báo & gợi ý chuyển Chỉ Mắt khi ≥ 75%',
+                hint_cfi: 'TinyML tự động bù ngưỡng khi mỏi cơ mắt/cổ',
                 lbl_pwr_usb: 'Nguồn USB 5V / Sạc',
-                lbl_pwr_lipo: 'Dung Lượng Pin Li-Po',
-                hint_pwr_usb: 'Đang cấp nguồn trực tiếp USB 5V (Chế độ không ADC pin)',
-                hint_pwr_lipo: '2×300mAh đối xứng 2 càng kính • Bảo vệ nguồn',
-                bio_title: 'HỆ CHUYÊN GIA Y SINH & AN TOÀN 24/7 • V4 HYBRID',
-                bio_sub: 'HỢP NHẤT TCRT5000 (VI SAI 60µs • EMA KÉP) + LSM6DS3 (6-DOF • IMU VETO)',
-                bio_sensor: 'CẢM BIẾN KÉP IR + IMU',
-                desc_sensor: 'Lọc EMA kép khử nắng & cổng IMU Veto (>45°/s)',
+                lbl_pwr_lipo: 'Dung Lượng Pin (600mAh)',
+                hint_pwr_usb: 'Đang cấp nguồn trực tiếp USB 5V (160MHz)',
+                hint_pwr_lipo: '2×300mAh đối xứng 2 càng kính • Đo áp GPIO7',
+                bio_title: 'HỆ CHUYÊN GIA Y SINH & MẠNG NƠ-RON TINYML 5-6-1 • V21.9',
+                bio_sub: 'HỢP NHẤT TCRT5000 (TINYML MLP 32µs • AGC) + LSM6DS3 (6-DOF • UNDO GẬT ĐẦU) + GATEWAY C3 MOSFET',
+                bio_sensor: 'CẢM BIẾN & TINYML 5-6-1',
                 bio_pose: 'TƯ THẾ ĐẦU 6-DOF',
-                desc_pose: 'Lọc bù 6-DOF LSM6DS3 • Gật >12° chọn ô, giữ 1,2s khóa',
+                desc_pose: 'Lọc bù 6-DOF LSM6DS3 • Khử rung bước chân Motion Veto',
                 bio_safety: 'AN TOÀN & CHỐNG LOÉT',
                 desc_safety: 'Tiến trình bất động thật từ LSM6DS3 (tự đặt lại khi xoay >8,5°)',
-                bio_env: 'NHIỆT ĐỘ & GATEWAY C3',
-                desc_env: 'Nhiệt độ LSM6DS3 & trạng thái 2 kênh Rơ-le không dây UDP',
-                lbl_rc_mode: 'Chế độ cảm biến Kính:',
-                lbl_rc_iot: 'Gateway Nhà Thông Minh:',
-                rc_hybrid: 'Kính IR + IMU',
-                rc_ir: 'Chỉ Mắt (IR)',
-                rc_nod: 'Chỉ Đầu (IMU)',
-                chart_title: 'ĐỒ THỊ TÍN HIỆU VI SAI HỒNG NGOẠI 60µs (irDelta) & GÓC ĐẦU 6-DOF',
-                sig_good: 'TÍN HIỆU ỔN ĐỊNH (IR + IMU)',
+                bio_env: 'NHIỆT ĐỘ LÕI S3 & GATEWAY C3',
+                desc_env: 'Bảo vệ quá nhiệt >70°C • Điều xung PWM MOSFET Đèn & Quạt',
+                chart_title: 'ĐỒ THỊ TÍN HIỆU VI SAI HỒNG NGOẠI (irDelta) & GÓC ĐẦU 6-DOF',
+                sig_good: 'TÍN HIỆU ỔN ĐỊNH (IR + IMU + TINYML)',
                 sig_lost: 'CHỜ TÍN HIỆU CẢM BIẾN',
                 no_sig_title: 'CHỜ TÍN HIỆU TỪ KÍNH THÔNG MINH V4 HYBRID',
                 no_sig_desc: 'Kiểm tra nguồn trên càng kính, kết nối Wi-Fi đồng bộ Cloud hoặc nhấn “Mô Phỏng Dữ Liệu” để xem tín hiệu mẫu.',
-                radar_title: 'HỒ SƠ VẬN ĐỘNG & CẢM BIẾN (V4 HYBRID)',
+                radar_title: 'HỒ SƠ VẬN ĐỘNG & TINYML (V21.9)',
                 rl_force: 'Lực phản hồi thao tác',
-                rl_stability: 'Độ ổn định nền cảm biến',
+                rl_stability: 'Độ tự tin TinyML (5-6-1)',
                 rl_neck: 'Thể lực cơ cổ (100 - CFI)',
                 rl_angle: 'Biên độ gật đầu (Pitch)',
                 rl_tkeo: 'Xung vi sai IR (irDelta)',
@@ -1922,22 +1177,11 @@
                 th_action: 'Giọng Đọc',
                 btn_speak: 'ĐỌC LẠI',
                 waiting_logs: 'Hệ thống đang chờ bản tin giao tiếp từ Kính thông minh V4 Hybrid...',
-                footer: 'HỆ THỐNG HỖ TRỢ GIAO TIẾP DÀNH RIÊNG CHO NGƯỜI SUY GIẢM Ý THỨC – VẬN ĐỘNG • KÍNH THÔNG MINH V4 HYBRID (PRO-CAD V8.2) • THIẾT BỊ HỖ TRỢ, KHÔNG THAY THẾ CHẨN ĐOÁN Y KHOA',
-                modal_title: 'HỒ SƠ NGƯỜI SỬ DỤNG',
-                btn_close: 'ĐÓNG',
-                btn_create: 'THÊM MỚI',
-                btn_confirm: 'XÁC NHẬN CHỌN',
-                btn_back: 'QUAY LẠI',
-                btn_save: 'LƯU HỒ SƠ',
-                m_name: 'HỌ TÊN NGƯỜI BỆNH',
-                m_age: 'TUỔI',
-                m_code: 'MÃ HỒ SƠ',
-                m_room: 'PHÒNG / ĐỊA ĐIỂM CHĂM SÓC',
-                m_diag: 'TÌNH TRẠNG VẬN ĐỘNG'
+                footer: 'HỆ THỐNG HỖ TRỢ GIAO TIẾP DÀNH RIÊNG CHO NGƯỜI SUY GIẢM Ý THỨC – VẬN ĐỘNG • KÍNH THÔNG MINH V4 HYBRID (V21.9 TINYML) • THIẾT BỊ HỖ TRỢ, KHÔNG THAY THẾ CHẨN ĐOÁN Y KHOA'
             },
             en: {
                 brand_title: 'Smart Glasses V4 Hybrid — Remote Care Monitor',
-                brand_sub: 'TCRT5000 (IR 200Hz • 60µs) + LSM6DS3 (6-DOF IMU) • ESP32-S3 + GATEWAY C3 • RENDER',
+                brand_sub: 'TCRT5000 (200Hz • TinyML 5-6-1) + LSM6DS3 (6-DOF) • ESP32-S3 + GATEWAY C3 MOSFET • RENDER',
                 btn_lang: 'Language: EN',
                 btn_theme_light: '☀️ Light Mode',
                 btn_theme_dark: '🌙 Dark Mode',
@@ -1954,43 +1198,38 @@
                 opt_test_sos: 'Emergency Call (SOS)',
                 opt_test_spasm: 'Seizure / Fall (≥ 2.5g)',
                 opt_test_bedsore: 'Repositioning (120 min)',
+                opt_test_overheat: 'Core Overheat (>70°C)',
                 btn_banner_ir: 'SWITCH TO IR-ONLY',
                 btn_rest: 'REST 30 MIN',
                 btn_dismiss: 'ACKNOWLEDGE',
                 btn_profile: 'SWITCH USER',
                 lbl_diag: 'Profile:',
-                lbl_force: 'Gesture Response Force',
-                hint_force: 'Intentional Blink (90–420ms) or Head Nod (> 12°)',
+                lbl_force: 'Gesture Force & TinyML',
+                hint_force: 'Omni-Eye V21 (AGC) & 6-DOF Head Nod',
                 lbl_cfi: 'Cervical Fatigue Index (CFI)',
                 unit_cfi: '/ 75% limit',
-                hint_cfi: 'Auto alert & suggest IR-Only mode at ≥ 75%',
+                hint_cfi: 'TinyML auto-assists weak blinks during fatigue',
                 lbl_pwr_usb: 'USB 5V Power / Charging',
-                lbl_pwr_lipo: 'Li-Po Battery Pack',
-                hint_pwr_usb: 'Direct USB 5V power detected (No Battery ADC)',
-                hint_pwr_lipo: 'Dual symmetric 2×300mAh • Power Protection',
-                bio_title: 'BIOMEDICAL EXPERT SYSTEM & 24/7 SAFETY • V4 HYBRID',
-                bio_sub: 'TCRT5000 (60µs DIFFERENTIAL • DUAL EMA) + LSM6DS3 (6-DOF • IMU VETO)',
-                bio_sensor: 'DUAL SENSOR IR + IMU',
-                desc_sensor: 'Sunlight rejection (60µs) & IMU Veto Gate (>45°/s)',
+                lbl_pwr_lipo: 'Li-Po Battery (600mAh)',
+                hint_pwr_usb: 'Direct USB 5V power detected (160MHz)',
+                hint_pwr_lipo: 'Dual symmetric 2×300mAh • GPIO7 ADC',
+                bio_title: 'BIOMEDICAL EXPERT SYSTEM & TINYML 5-6-1 • V21.9',
+                bio_sub: 'TCRT5000 (TINYML MLP 32µs • AGC) + LSM6DS3 (6-DOF • NOD UNDO) + GATEWAY C3 MOSFET',
+                bio_sensor: 'SENSORS & TINYML 5-6-1',
                 bio_pose: '6-DOF HEAD POSTURE',
-                desc_pose: 'Complementary 6-DOF LSM6DS3 • Nod >12° select, hold 1.2s lock',
+                desc_pose: 'Complementary 6-DOF LSM6DS3 • Walking Motion Veto',
                 bio_safety: 'SAFETY & BEDSORE (120M)',
                 desc_safety: 'Real static timer from LSM6DS3 (resets on >8.5° tilt shift)',
-                bio_env: 'TEMPERATURE & GATEWAY C3',
-                desc_env: 'LSM6DS3 thermal monitor & 2-ch Wireless UDP Relay',
-                lbl_rc_mode: 'Glasses Input Mode:',
-                lbl_rc_iot: 'Smart Home Gateway:',
-                rc_hybrid: 'Hybrid IR + IMU',
-                rc_ir: 'Eye Only (IR)',
-                rc_nod: 'Head Only (IMU)',
-                chart_title: 'REAL-TIME 60µs IR DIFFERENTIAL (irDelta) & 6-DOF HEAD MOTION',
-                sig_good: 'SIGNAL STABLE (IR + IMU)',
+                bio_env: 'S3 CORE TEMP & GATEWAY C3',
+                desc_env: '>70°C Thermal Guard • Dual MOSFET PWM Light & Fan',
+                chart_title: 'REAL-TIME IR DIFFERENTIAL (irDelta) & 6-DOF HEAD MOTION',
+                sig_good: 'SIGNAL STABLE (IR + IMU + TINYML)',
                 sig_lost: 'AWAITING SENSOR SIGNAL',
                 no_sig_title: 'AWAITING V4 HYBRID SMART GLASSES SIGNAL',
                 no_sig_desc: 'Check glasses power, Wi-Fi Cloud sync or click “Simulate Data” to preview live waveforms.',
-                radar_title: 'MULTIMODAL SENSOR PROFILE (V4 HYBRID)',
+                radar_title: 'MULTIMODAL & TINYML PROFILE (V21.9)',
                 rl_force: 'Gesture Response Force',
-                rl_stability: 'Sensor Baseline Stability',
+                rl_stability: 'TinyML Confidence (5-6-1)',
                 rl_neck: 'Neck Endurance (100 - CFI)',
                 rl_angle: 'Head Nod Angle (Pitch)',
                 rl_tkeo: 'IR Differential Pulse (irDelta)',
@@ -2021,22 +1260,10 @@
                 th_action: 'Voice',
                 btn_speak: 'SPEAK',
                 waiting_logs: 'Awaiting telemetry & messages from Smart Glasses V4 Hybrid...',
-                footer: 'ASSISTIVE COMMUNICATION SYSTEM FOR MOTOR-IMPAIRED PATIENTS • SMART GLASSES V4 HYBRID (PRO-CAD V8.2) • ASSISTIVE DEVICE, NOT A MEDICAL DIAGNOSTIC INSTRUMENT',
-                modal_title: 'PATIENT PROFILE',
-                btn_close: 'CLOSE',
-                btn_create: 'ADD NEW',
-                btn_confirm: 'CONFIRM',
-                btn_back: 'BACK',
-                btn_save: 'SAVE PROFILE',
-                m_name: 'FULL NAME',
-                m_age: 'AGE',
-                m_code: 'PROFILE ID',
-                m_room: 'CARE ROOM / LOCATION',
-                m_diag: 'MOTOR CONDITION'
+                footer: 'ASSISTIVE COMMUNICATION SYSTEM FOR MOTOR-IMPAIRED PATIENTS • SMART GLASSES V4 HYBRID (V21.9 TINYML) • ASSISTIVE DEVICE, NOT A MEDICAL DIAGNOSTIC INSTRUMENT'
             }
         };
 
-        // ================= BIỂU ĐỒ 2 KÊNH (PITCH + IR DELTA THẬT) & RADAR =================
         Chart.defaults.font.family = 'Segoe UI, monospace';
 
         const sensorChart = new Chart(document.getElementById('sensorChart').getContext('2d'), {
@@ -2093,9 +1320,9 @@
         const radarChart = new Chart(document.getElementById('radarChart').getContext('2d'), {
             type: 'radar',
             data: {
-                labels: ['Lực chọn', 'Ổn định', 'Thể lực cổ', 'Góc gật', 'Xung IR'],
+                labels: ['Lực chọn', 'TinyML', 'Thể lực cổ', 'Góc gật', 'Xung IR'],
                 datasets: [{
-                    data: [0, 95, 88, 0, 0],
+                    data: [0, 96.5, 88, 0, 0],
                     backgroundColor: 'rgba(56, 189, 248, 0.16)',
                     borderColor: '#38bdf8',
                     borderWidth: 2,
@@ -2126,19 +1353,13 @@
             localStorage.setItem('smartglass_theme', theme);
             const t = i18n[currentLang];
             setText('btn-theme', theme === 'light' ? t.btn_theme_dark : t.btn_theme_light);
-
             const isLight = theme === 'light';
             sensorChart.options.scales.y.grid.color = isLight ? '#cbd5e1' : '#1a2744';
             sensorChart.options.scales.y.ticks.color = isLight ? '#334155' : '#94a3b8';
             sensorChart.options.plugins.legend.labels.color = isLight ? '#334155' : '#94a3b8';
             sensorChart.data.datasets[0].borderColor = isLight ? '#0284c7' : '#38bdf8';
             sensorChart.update('none');
-
             radarChart.options.scales.r.pointLabels.color = isLight ? '#0f172a' : '#94a3b8';
-            radarChart.options.scales.r.angleLines.color = isLight ? 'rgba(15,23,42,0.12)' : 'rgba(148,163,184,0.16)';
-            radarChart.options.scales.r.grid.color = isLight ? 'rgba(15,23,42,0.12)' : 'rgba(148,163,184,0.16)';
-            radarChart.data.datasets[0].borderColor = isLight ? '#0284c7' : '#38bdf8';
-            radarChart.data.datasets[0].pointBackgroundColor = isLight ? '#0284c7' : '#38bdf8';
             radarChart.update('none');
         }
 
@@ -2163,35 +1384,25 @@
             setText('opt-test-sos', t.opt_test_sos);
             setText('opt-test-spasm', t.opt_test_spasm);
             setText('opt-test-bedsore', t.opt_test_bedsore);
+            setText('opt-test-overheat', t.opt_test_overheat);
             setText('btn-banner-ir', t.btn_banner_ir);
-            setText('btn-rest-toggle', isRestBreakActive ? document.getElementById('btn-rest-toggle').innerText : t.btn_rest);
             setText('btn-dismiss-alert', t.btn_dismiss);
             setText('patient-code', t.btn_profile);
             setText('lbl-patient-diag', t.lbl_diag);
-
             setText('lbl-force-title', t.lbl_force);
             setText('hint-force', t.hint_force);
             setText('lbl-cfi-title', t.lbl_cfi);
             setText('unit-cfi', t.unit_cfi);
             setText('cfi-hint', t.hint_cfi);
-
             setText('lbl-bio-section-title', t.bio_title);
             setText('lbl-bio-section-sub', t.bio_sub);
             setText('lbl-bio-sensor', t.bio_sensor);
-            setText('desc-bio-sensor', t.desc_sensor);
             setText('lbl-bio-pose', t.bio_pose);
             setText('desc-bio-pose', t.desc_pose);
             setText('lbl-bio-safety', t.bio_safety);
             setText('desc-bio-safety', t.desc_safety);
             setText('lbl-bio-env', t.bio_env);
             setText('desc-bio-env', t.desc_env);
-
-            setText('lbl-rc-mode', t.lbl_rc_mode);
-            setText('lbl-rc-iot', t.lbl_rc_iot);
-            setText('rc-mode-hybrid', t.rc_hybrid);
-            setText('rc-mode-ir', t.rc_ir);
-            setText('rc-mode-nod', t.rc_nod);
-
             setText('lbl-chart-title', t.chart_title);
             setText('lbl-no-sig-title', t.no_sig_title);
             setText('lbl-no-sig-desc', t.no_sig_desc);
@@ -2201,7 +1412,6 @@
             setText('rl-neck', t.rl_neck);
             setText('rl-angle', t.rl_angle);
             setText('rl-tkeo', t.rl_tkeo);
-
             setText('lbl-dist-title', t.dist_title);
             setText('lbl-dist-pain', t.dist_pain);
             setText('lbl-dist-food', t.dist_food);
@@ -2209,7 +1419,6 @@
             setText('lbl-dist-care', t.dist_care);
             setText('lbl-dist-iot', t.dist_iot);
             setText('lbl-dist-feel', t.dist_feel);
-
             setText('opt-cat-all', t.opt_cat_all);
             setText('opt-cat-pain', t.dist_pain);
             setText('opt-cat-food', t.dist_food);
@@ -2217,17 +1426,12 @@
             setText('opt-cat-care', t.dist_care);
             setText('opt-cat-iot', t.dist_iot);
             setText('opt-cat-feel', t.dist_feel);
-
             setText('opt-time-all', t.opt_time_all);
             setText('opt-time-day', t.opt_time_day);
             setText('opt-time-week', t.opt_time_week);
             setText('opt-time-month', t.opt_time_month);
-
             setText('lbl-hourly-title', t.hourly_title);
             setText('lbl-history-title', t.history_title);
-            const searchEl = document.getElementById('search-input');
-            if (searchEl) searchEl.placeholder = t.search_ph;
-
             setText('btn-export-csv', t.btn_csv);
             setText('btn-export-json', t.btn_json);
             setText('th-time', t.th_time);
@@ -2237,29 +1441,6 @@
             setText('th-status', t.th_status);
             setText('th-action', t.th_action);
             setText('lbl-footer', t.footer);
-
-            // Dịch Modal hồ sơ
-            setText('modal-title', t.modal_title);
-            setText('btn-close-modal', t.btn_close);
-            setText('btn-modal-create', t.btn_create);
-            setText('btn-modal-confirm', t.btn_confirm);
-            setText('btn-cancel-create', t.btn_back);
-            setText('btn-save-patient', t.btn_save);
-            setText('lbl-m-name', t.m_name);
-            setText('lbl-m-age', t.m_age);
-            setText('lbl-m-code', t.m_code);
-            setText('lbl-m-room', t.m_room);
-            setText('lbl-m-diag', t.m_diag);
-
-            radarChart.data.labels = currentLang === 'vi'
-                ? ['Lực chọn', 'Ổn định', 'Thể lực cổ', 'Góc gật', 'Xung IR']
-                : ['Force', 'Stability', 'Neck', 'Pitch', 'IR Pulse'];
-            radarChart.update('none');
-
-            sensorChart.data.datasets[0].label = currentLang === 'vi' ? 'Góc gật đầu Pitch (°)' : 'Head Pitch Angle (°)';
-            sensorChart.data.datasets[1].label = currentLang === 'vi' ? 'Xung vi sai IR (irDelta)' : 'IR Differential Pulse (irDelta)';
-            sensorChart.update('none');
-
             applyFilters();
         }
 
@@ -2320,7 +1501,7 @@
 
         function saveNewPatient() {
             const name = document.getElementById('input-new-name').value.trim();
-            if (!name) return alert(currentLang === 'vi' ? 'Vui lòng nhập họ tên người sử dụng' : 'Please enter patient name');
+            if (!name) return alert('Vui lòng nhập họ tên người sử dụng');
             const newPatient = {
                 id: 'pat-' + Date.now(),
                 name: name,
@@ -2357,7 +1538,7 @@
             setText('patient-initials', initials);
         }
 
-        // ================= PHÂN LOẠI 6 NHÓM AAC KHỚP 100% CẢ 36 CÂU TỪ web_ui.h =================
+        // ================= PHÂN LOẠI 6 NHÓM AAC & NHẬT KÝ =================
         let allLogs = [];
         let lastLatestLogKey = '';
         let lastLogsVersion = -1;
@@ -2368,7 +1549,12 @@
         let restBreakSecondsLeft = 30 * 60;
         let restTimerInterval = null;
         let userDismissedLockUntil = 0;
-        let latestTelemetryState = { relay1: false, relay2: false, isControlLocked: false, inputMode: 'HYBRID' };
+        let latestTelemetryState = {
+            relay1: false, relay2: false, isControlLocked: false,
+            enableAutoLock: false, imuUndoMode: 1,
+            inputMode: 'HYBRID', nodMode: 'DUAL', scanSpeed: 'MEDIUM',
+            gwLightPct: 100, gwFanPct: 100
+        };
 
         function identifyCategory(sentence, serverCategory) {
             if (serverCategory && ['pain', 'food', 'hygiene', 'care', 'iot', 'feel'].includes(serverCategory)) {
@@ -2376,30 +1562,25 @@
             }
             const s = String(sentence || '').toUpperCase();
             if (s.includes('SOS') || s.includes('CẤP CỨU') || s.includes('CO GIẬT') || s.includes('TÉ NGÃ') ||
-                s.includes('ĐAU') || s.includes('NHỨC') || s.includes('KHÓ THỞ') || s.includes('VẾT MỔ') ||
-                s.includes('TÊ MỎI') || s.includes('TAY CHÂN') || s.includes('CHÓNG MẶT') ||
-                s.includes('BUỒN NÔN') || s.includes('NGỨA') || s.includes('PAIN')) {
+                s.includes('QUÁ NHIỆT') || s.includes('ĐAU') || s.includes('NHỨC') || s.includes('KHÓ THỞ') ||
+                s.includes('VẾT MỔ') || s.includes('VẾT THƯƠNG') || s.includes('TÊ MỎI') || s.includes('CHÓNG MẶT') || s.includes('NGỨA')) {
                 return 'pain';
             }
             if (s.includes('NƯỚC') || s.includes('UỐNG') || s.includes('ĂN') || s.includes('CƠM') ||
-                s.includes('CHÁO') || s.includes('SỮA') || s.includes('THUỐC') || s.includes('TRÁI CÂY') ||
-                s.includes('KHÁT') || s.includes('ĐÓI')) {
+                s.includes('CHÁO') || s.includes('SỮA') || s.includes('THUỐC') || s.includes('TRÁI CÂY') || s.includes('KHÁT') || s.includes('ĐÓI')) {
                 return 'food';
             }
             if (s.includes('CHỐNG LOÉT') || s.includes('120 PHÚT') || s.includes('VỆ SINH') ||
                 s.includes('NGỒI') || s.includes('NẰM') || s.includes('NGHIÊNG') || s.includes('LẬT') ||
-                s.includes('TRỞ MÌNH') || s.includes('CHĂN') || s.includes('GỐI') || s.includes('GIƯỜNG') ||
-                s.includes('THAY ÁO') || s.includes('LAU NGƯỜI') || s.includes('QUẦN ÁO') || s.includes('TƯ THẾ')) {
+                s.includes('TRỞ MÌNH') || s.includes('CHĂN') || s.includes('GỐI') || s.includes('GIƯỜNG') || s.includes('THAY ÁO') || s.includes('LAU')) {
                 return 'hygiene';
             }
             if (s.includes('BÁC SĨ') || s.includes('Y TÁ') || s.includes('ĐIỀU DƯỠNG') || s.includes('NGƯỜI NHÀ') ||
-                s.includes('GIA ĐÌNH') || s.includes('HUYẾT ÁP') || s.includes('HÔ HẤP') || s.includes('HÚT ĐỜM') ||
-                s.includes('XOA BÓP') || s.includes('GỌI')) {
+                s.includes('HUYẾT ÁP') || s.includes('HÔ HẤP') || s.includes('ĐỜM') || s.includes('XOA BÓP') || s.includes('GỌI')) {
                 return 'care';
             }
-            if (s.includes('ĐÈN') || s.includes('QUẠT') || s.includes('RƠ-LE') || s.includes('NÓNG') ||
-                s.includes('LẠNH') || s.includes('ĐỌC BÁO') || s.includes('ĐỌC SÁCH') || s.includes('KHÓA') ||
-                s.includes('BẬT') || s.includes('TẮT')) {
+            if (s.includes('ĐÈN') || s.includes('QUẠT') || s.includes('NÓNG') || s.includes('LẠNH') ||
+                s.includes('ĐỌC BÁO') || s.includes('SÁCH BÁO') || s.includes('KHÓA') || s.includes('BẬT') || s.includes('TẮT')) {
                 return 'iot';
             }
             return 'feel';
@@ -2407,7 +1588,7 @@
 
         function getTagHtml(cat, sentence) {
             const s = String(sentence || '').toUpperCase();
-            if (s.includes('SOS') || s.includes('CO GIẬT') || s.includes('TÉ NGÃ')) {
+            if (s.includes('SOS') || s.includes('CO GIẬT') || s.includes('TÉ NGÃ') || s.includes('QUÁ NHIỆT')) {
                 return `<span class="tag tag-sos">${currentLang === 'vi' ? 'KHẨN CẤP' : 'EMERGENCY'}</span>`;
             }
             if (s.includes('120 PHÚT') || s.includes('CHỐNG LOÉT')) {
@@ -2431,9 +1612,14 @@
                 window.speechSynthesis.cancel();
                 const msg = new SpeechSynthesisUtterance(text);
                 msg.lang = currentLang === 'vi' ? 'vi-VN' : 'en-US';
-                msg.rate = 0.96;
+                msg.rate = 0.98;
                 window.speechSynthesis.speak(msg);
             }
+        }
+
+        function replayLatestSentence() {
+            const latest = allLogs.length > 0 ? allLogs[0].sentence : document.getElementById('global-last-sentence')?.innerText;
+            if (latest) speakText(latest);
         }
 
         function formatTime(isoString) {
@@ -2485,6 +1671,10 @@
             const search = (document.getElementById('search-input')?.value || '').toLowerCase();
             const now = new Date();
 
+            if (allLogs.length > 0 && allLogs[0].sentence) {
+                setText('global-last-sentence', allLogs[0].sentence);
+            }
+
             const filtered = allLogs.filter(l => {
                 const sentence = String(l.sentence || '');
                 const cat = identifyCategory(sentence, l.category);
@@ -2516,7 +1706,7 @@
                 const timeObj = formatTime(l.timestamp);
                 const upper = String(l.sentence || '').toUpperCase();
                 let rowCls = '';
-                if (l.severity === 'emergency' || upper.includes('SOS') || upper.includes('CO GIẬT') || upper.includes('TÉ NGÃ')) rowCls = 'row-emergency';
+                if (l.severity === 'emergency' || upper.includes('SOS') || upper.includes('CO GIẬT') || upper.includes('TÉ NGÃ') || upper.includes('QUÁ NHIỆT')) rowCls = 'row-emergency';
                 else if (l.severity === 'warning' || upper.includes('120 PHÚT') || upper.includes('CHỐNG LOÉT')) rowCls = 'row-warning';
 
                 return `<tr class="${rowCls}">
@@ -2525,7 +1715,7 @@
                     <td>${getTagHtml(identifyCategory(l.sentence, l.category), l.sentence)}</td>
                     <td align="center" style="color:var(--cyan); font-weight:800;">${l.attention || 0}%</td>
                     <td align="center" style="color:var(--emerald); font-weight:800;">${l.meditation || 95}%</td>
-                    <td align="center"><button class="btn-speak" data-idx="${idx}" onclick="speakFilteredLog(${idx})">${t.btn_speak}</button></td>
+                    <td align="center"><button class="btn-speak" onclick="speakFilteredLog(${idx})">${t.btn_speak}</button></td>
                 </tr>`;
             }).join('');
 
@@ -2547,20 +1737,17 @@
                 });
                 return res.ok;
             } catch (err) {
-                console.warn('[CLOUD CMD] Lỗi gửi lệnh:', err);
                 return false;
             }
         }
 
         async function sendRemoteCommand(cmd) {
-            setText('rc-feedback', currentLang === 'vi' ? `Đang gửi lệnh ${cmd} xuống kính...` : `Sending ${cmd} to glasses...`);
+            setText('rc-feedback', `Đang đồng bộ lệnh ${cmd} xuống Kính S3...`);
             const ok = await syncRestCommandToCloud(cmd, 0);
             if (ok) {
-                setText('rc-feedback', currentLang === 'vi'
-                    ? `✅ Đã xếp lệnh ${cmd} (đồng bộ xuống kính trong ~3s)`
-                    : `✅ Queued ${cmd} (syncing to glasses in ~3s)`);
+                setText('rc-feedback', `✅ Đã gửi lệnh ${cmd} xuống Kính S3 & Gateway C3`);
             } else {
-                setText('rc-feedback', currentLang === 'vi' ? '❌ Lỗi gửi lệnh lên Cloud' : '❌ Failed to send command');
+                setText('rc-feedback', '❌ Lỗi gửi lệnh lên Cloud');
             }
         }
 
@@ -2574,7 +1761,17 @@
             sendRemoteCommand(latestTelemetryState.isControlLocked ? 'UNLOCK_CONTROL' : 'LOCK_CONTROL');
         }
 
-        // ================= HỆ THỐNG BÁO ĐỘNG 4 KỊCH BẢN =================
+        function toggleRemoteAutoLock() {
+            sendRemoteCommand(latestTelemetryState.enableAutoLock ? 'AUTO_LOCK_OFF' : 'AUTO_LOCK_ON');
+        }
+
+        function cycleRemoteUndoMode() {
+            const cur = latestTelemetryState.imuUndoMode;
+            const next = (cur === 1) ? 2 : (cur === 2) ? 0 : 1;
+            sendRemoteCommand(`UNDO_MODE_${next}`);
+        }
+
+        // ================= HỆ THỐNG BÁO ĐỘNG 5 KỊCH BẢN =================
         function startRestCountdown(secondsLeft) {
             if (restTimerInterval) clearInterval(restTimerInterval);
             isRestBreakActive = true;
@@ -2618,60 +1815,53 @@
             if (irBtn) irBtn.style.display = 'none';
 
             if (type === 'SOS') {
-                const msg = customMsg || (currentLang === 'vi'
-                    ? 'Người bệnh vừa kích hoạt tín hiệu cấp cứu khẩn cấp SOS từ Kính thông minh V4 Hybrid!'
-                    : 'Emergency SOS triggered from Smart Glasses V4 Hybrid!');
-                setText('txt-alarm-tag', currentLang === 'vi' ? '🚨 BÁO ĐỘNG ĐỎ: NGƯỜI BỆNH GỌI CẤP CỨU (SOS)' : '🚨 RED ALERT: PATIENT SOS CALL');
+                const msg = customMsg || 'Người bệnh vừa kích hoạt tín hiệu cấp cứu khẩn cấp SOS từ Kính thông minh V4 Hybrid!';
+                setText('txt-alarm-tag', '🚨 BÁO ĐỘNG ĐỎ: NGƯỜI BỆNH GỌI CẤP CỨU (SOS)');
                 setText('clinical-banner-msg', msg);
-                setText('txt-alarm-nurse', currentLang === 'vi'
-                    ? 'Phản hồi tại chỗ: Còi Buzzer SMD 5020 đã hú 3 hồi dài • Đề nghị người thân kiểm tra ngay lập tức.'
-                    : 'Local buzzer activated (3 long beeps) • Immediate caregiver check required.');
+                setText('txt-alarm-nurse', 'Phản hồi tại chỗ: Còi Buzzer SMD 5020 đã hú 3 hồi dài • Đề nghị người thân kiểm tra ngay lập tức.');
                 if (restBtn) restBtn.style.display = 'none';
                 playAlarmSiren('HIGH');
                 pushBrowserNotification('🚨 SOS KHẨN CẤP', msg);
-                speakText(currentLang === 'vi' ? 'Cảnh báo khẩn cấp! Người bệnh đang gọi cấp cứu S O S!' : 'Emergency! Patient triggered SOS alert!');
+                speakText('Cảnh báo khẩn cấp! Người bệnh đang gọi cấp cứu S O S!');
             } else if (type === 'SPASM') {
-                const msg = customMsg || (currentLang === 'vi'
-                    ? 'Cảm biến LSM6DS3 ghi nhận gia tốc bất thường vượt ngưỡng 2,5g và vận tốc góc ≥ 200°/s!'
-                    : 'LSM6DS3 detected abnormal acceleration ≥ 2.5g and angular velocity ≥ 200°/s!');
-                setText('txt-alarm-tag', currentLang === 'vi' ? '🚨 CẢNH BÁO NGUY HIỂM: RUNG CHẤN CO GIẬT / TÉ NGÃ (≥ 2,5g)' : '🚨 DANGER: SEIZURE / FALL MOTION (≥ 2.5g)');
+                const msg = customMsg || 'Cảm biến LSM6DS3 ghi nhận gia tốc bất thường vượt ngưỡng 2,5g và vận tốc góc ≥ 200°/s!';
+                setText('txt-alarm-tag', '🚨 CẢNH BÁO NGUY HIỂM: RUNG CHẤN CO GIẬT / TÉ NGÃ (≥ 2,5g)');
                 setText('clinical-banner-msg', msg);
-                setText('txt-alarm-nurse', currentLang === 'vi'
-                    ? 'Lưu ý an toàn: Đây là tín hiệu cảnh báo sớm cần kiểm tra ngay, không thay thế chẩn đoán y khoa.'
-                    : 'Safety note: Early warning requiring immediate physical check, not a medical diagnosis.');
+                setText('txt-alarm-nurse', 'Lưu ý an toàn: Đây là tín hiệu cảnh báo sớm cần kiểm tra ngay, không thay thế chẩn đoán y khoa.');
                 if (restBtn) restBtn.style.display = 'none';
                 playAlarmSiren('HIGH');
                 pushBrowserNotification('🚨 CẢNH BÁO CO GIẬT / TÉ NGÃ', msg);
-                speakText(currentLang === 'vi' ? 'Cảnh báo nguy hiểm! Phát hiện rung chấn bất thường nghi co giật hoặc té ngã!' : 'Warning! Abnormal motion detected, possible seizure or fall!');
+                speakText('Cảnh báo nguy hiểm! Phát hiện rung chấn bất thường nghi co giật hoặc té ngã!');
+            } else if (type === 'OVERHEAT') {
+                const msg = customMsg || 'Nhiệt độ lõi ESP32-S3 vượt ngưỡng 70°C! Hệ thống đã tự động hạ xung 80MHz và ngắt tải bảo vệ.';
+                setText('txt-alarm-tag', '🌡️ BẢO VỆ AN TOÀN NHIỆT: LÕI ESP32-S3 VƯỢT 70°C');
+                setText('clinical-banner-msg', msg);
+                setText('txt-alarm-nurse', 'Cơ chế Thermal Guard trên kính đã tự động hạ công suất phát sóng và ngắt Relay để làm mát.');
+                if (restBtn) restBtn.style.display = 'none';
+                playAlarmSiren('HIGH');
+                pushBrowserNotification('🌡️ CẢNH BÁO QUÁ NHIỆT >70°C', msg);
+                speakText('Cảnh báo an toàn nhiệt độ thiết bị vượt bảy mươi độ C.');
             } else if (type === 'BEDSORE') {
                 banner.classList.add('warn-mode');
-                const msg = customMsg || (currentLang === 'vi'
-                    ? 'Người bệnh đã nằm nguyên một tư thế quá 120 phút. Cần hỗ trợ lật trở mình chống loét tì đè.'
-                    : 'Patient remained static for over 120 minutes. Please assist with repositioning.');
-                setText('txt-alarm-tag', currentLang === 'vi' ? '⏰ NHẮC CHĂM SÓC: CHỐNG LOÉT TÌ ĐÈ (120 PHÚT)' : '⏰ CARE REMINDER: REPOSITIONING (120 MIN)');
+                const msg = customMsg || 'Người bệnh đã nằm nguyên một tư thế quá 120 phút. Cần hỗ trợ lật trở mình chống loét tì đè.';
+                setText('txt-alarm-tag', '⏰ NHẮC CHĂM SÓC: CHỐNG LOÉT TÌ ĐÈ (120 PHÚT)');
                 setText('clinical-banner-msg', msg);
-                setText('txt-alarm-nurse', currentLang === 'vi'
-                    ? 'Bộ đếm tư thế LSM6DS3 sẽ tự đặt lại khi góc đầu/thân thay đổi trên 8,5°.'
-                    : 'LSM6DS3 posture timer resets automatically once head orientation shifts over 8.5°.');
+                setText('txt-alarm-nurse', 'Bộ đếm tư thế LSM6DS3 sẽ tự đặt lại khi góc đầu/thân thay đổi trên 8,5°.');
                 if (restBtn) restBtn.style.display = 'none';
                 playAlarmSiren('LOW');
                 pushBrowserNotification('⏰ NHẮC CHỐNG LOÉT 120 PHÚT', msg);
-                speakText(currentLang === 'vi' ? 'Nhắc nhở chăm sóc: Bệnh nhân đã nằm bất động 120 phút, cần hỗ trợ lật trở mình.' : 'Care reminder: 120 minutes static posture, assist repositioning.');
+                speakText('Nhắc nhở chăm sóc: Bệnh nhân đã nằm bất động 120 phút, cần hỗ trợ lật trở mình.');
             } else {
                 banner.classList.add('warn-mode');
-                const msg = customMsg || (currentLang === 'vi'
-                    ? 'Chỉ số mỏi cơ cổ CFI vượt ngưỡng 75%. Gợi ý chuyển sang chế độ “Chỉ dùng Mắt (IR)” hoặc tạm nghỉ 30 phút.'
-                    : 'Cervical Fatigue Index reached 75%. Suggest switching to IR-Only mode or taking a 30-min rest.');
-                setText('txt-alarm-tag', currentLang === 'vi' ? '⚠️ CẢNH BÁO MỎI CƠ CỔ (CFI ≥ 75%)' : '⚠️ NECK MUSCLE FATIGUE ALERT (CFI ≥ 75%)');
+                const msg = customMsg || 'Chỉ số mỏi cơ cổ CFI vượt ngưỡng 75%. Gợi ý chuyển sang chế độ “Chỉ dùng Mắt (IR)” hoặc tạm nghỉ 30 phút.';
+                setText('txt-alarm-tag', '⚠️ CẢNH BÁO MỎI CƠ CỔ (CFI ≥ 75%)');
                 setText('clinical-banner-msg', msg);
-                setText('txt-alarm-nurse', currentLang === 'vi'
-                    ? 'Có thể bấm nút “CHUYỂN CHỈ MẮT (IR)” ngay bên phải để tắt cảm biến gật đầu từ xa trên kính ESP32-S3.'
-                    : 'Click “SWITCH TO IR-ONLY” to disable head-nod input remotely on ESP32-S3.');
+                setText('txt-alarm-nurse', 'Có thể bấm nút “CHUYỂN CHỈ MẮT (IR)” ngay bên phải để tắt cảm biến gật đầu từ xa trên kính ESP32-S3.');
                 if (restBtn) restBtn.style.display = 'inline-block';
                 if (irBtn) irBtn.style.display = 'inline-block';
                 playAlarmSiren('LOW');
                 pushBrowserNotification('⚠️ CẢNH BÁO MỎI CƠ CỔ (CFI ≥ 75%)', msg);
-                speakText(currentLang === 'vi' ? 'Cảnh báo mỏi cơ cổ. Gợi ý chuyển sang chế độ chỉ dùng mắt hoặc nghỉ ngơi.' : 'Neck fatigue alert. Suggest switching to eye-only mode.');
+                speakText('Cảnh báo mỏi cơ cổ. Gợi ý chuyển sang chế độ chỉ dùng mắt hoặc nghỉ ngơi.');
                 if (sendLockToESP) {
                     syncRestCommandToCloud('LOCK_REST', durationSec);
                     startRestCountdown(durationSec);
@@ -2724,43 +1914,61 @@
                 radarChart.data.datasets[0].data = [0, 0, 0, 0, 0];
                 radarChart.update('none');
                 lastChartTimestamp = 0;
-                updateUI({ signalQuality: 200, attention: 0, meditation: 0, cfi: 12, pitch: 0, roll: 0, temperature: 34.5, battery: 0, voltage: 0, current: 0, staticMinutes: 0 });
             }
         }
 
-        // ================= CẬP NHẬT GIAO DIỆN TỪ TELEMETRY THẬT CỦA ESP32-S3 =================
+        // ================= CẬP NHẬT GIAO DIỆN ĐỒNG BỘ 1-1 VỚI WEB LOCAL V21.9 =================
         function updateUI(tData) {
             const t = i18n[currentLang];
             if (!isDemoMode && tData.lastUpdate) lastServerTelemetryAt = Number(tData.lastUpdate);
 
             const sig = isDemoMode ? 0 : (tData.signalQuality !== undefined ? Number(tData.signalQuality) : 200);
-            const isRecent = isDemoMode || (tData.lastUpdate ? (Date.now() - Number(tData.lastUpdate) < 20000) : false);
+            const isRecent = isDemoMode || (tData.lastUpdate ? (Date.now() - Number(tData.lastUpdate) < 25000) : false);
             const hasSignal = isDemoMode || (isRecent && sig === 0);
 
             const force = hasSignal ? Math.min(100, Math.max(0, Number(tData.attention || 0))) : 0;
-            const stability = hasSignal ? Math.min(100, Math.max(0, Number(tData.meditation !== undefined ? tData.meditation : 95))) : 0;
+            const tinymlConf = tData.tinymlConf !== undefined ? Number(tData.tinymlConf) : 96.5;
+            const tinymlUs = tData.tinymlUs !== undefined ? Number(tData.tinymlUs) : 32;
             const cfi = tData.cfi !== undefined ? Math.min(100, Math.max(0, Math.round(Number(tData.cfi)))) : 12;
             const pitch = tData.pitch !== undefined ? Number(tData.pitch) : 0;
             const roll = tData.roll !== undefined ? Number(tData.roll) : 0;
+            const coreTemp = tData.coreTemp !== undefined ? Number(tData.coreTemp) : 46.5;
             const tempC = tData.temperature !== undefined ? Number(tData.temperature) : 34.5;
             const angleDeg = tData.delta ? (Number(tData.delta) / 100.0) : Math.abs(pitch);
             const irDeltaVal = tData.irDelta !== undefined ? Number(tData.irDelta) : 0;
             const staticMin = tData.staticMinutes !== undefined ? Math.max(0, Math.round(Number(tData.staticMinutes))) : 0;
 
-            const bat = tData.battery !== undefined ? Math.min(100, Math.max(0, Math.round(Number(tData.battery)))) : (isDemoMode ? 88 : 0);
-            const voltNum = tData.voltage !== undefined ? Number(tData.voltage) : (isDemoMode ? 3.94 : 0);
+            const bat = tData.battery !== undefined ? Math.min(100, Math.max(0, Math.round(Number(tData.battery)))) : (isDemoMode ? 92 : 0);
+            const voltNum = tData.voltage !== undefined ? Number(tData.voltage) : (isDemoMode ? 4.02 : 0);
             const volt = voltNum.toFixed(2);
             const pwr = tData.power !== undefined ? Math.round(Number(tData.power)) : Math.round(voltNum * Number(tData.current || 0));
-            const isUsb5v = tData.powerSource === 'USB_5V' || voltNum >= 4.6;
+            const isUsb5v = tData.powerSource === 'USB_5V' || voltNum >= 4.55;
+
+            const gwLPct = tData.gwLightPct !== undefined ? Number(tData.gwLightPct) : 100;
+            const gwFPct = tData.gwFanPct !== undefined ? Number(tData.gwFanPct) : 100;
 
             latestTelemetryState = {
                 relay1: Boolean(tData.relay1),
                 relay2: Boolean(tData.relay2),
                 isControlLocked: Boolean(tData.isControlLocked),
-                inputMode: tData.inputMode || 'HYBRID'
+                enableAutoLock: Boolean(tData.enableAutoLock),
+                imuUndoMode: tData.imuUndoMode !== undefined ? Number(tData.imuUndoMode) : 1,
+                inputMode: tData.inputMode || 'HYBRID',
+                nodMode: tData.nodMode || 'DUAL',
+                scanSpeed: tData.scanSpeed || 'MEDIUM',
+                gwLightPct: gwLPct,
+                gwFanPct: gwFPct
             };
 
-            // 1. Huy hiệu Top Nav: Kính Online, Mạng Kính (Router/Local AP), Gateway C3
+            if (tData.lastSentence && tData.lastSentence.trim()) {
+                setText('global-last-sentence', tData.lastSentence);
+            }
+
+            if (tData.localIp && tData.localIp !== '0.0.0.0') {
+                setText('local-ip-badge', `(${tData.localIp})`);
+            }
+
+            // 1. Huy hiệu Top Nav
             const connDot = document.getElementById('conn-dot');
             if (connDot) connDot.className = isRecent ? 'dot dot-green' : 'dot dot-red';
             setText('conn-text', isDemoMode ? t.conn_demo : (isRecent ? t.conn_online : t.conn_offline));
@@ -2773,34 +1981,35 @@
             const gwOnline = Boolean(tData.gatewayOnline) && isRecent;
             const gwDot = document.getElementById('gw-dot');
             if (gwDot) gwDot.className = gwOnline ? 'dot dot-green' : 'dot dot-red';
-            setText('gw-status-text', gwOnline ? 'GW: ONLINE' : 'GW: OFFLINE');
+            setText('gw-status-text', gwOnline ? `GW: ONLINE (${gwLPct}%/${gwFPct}%)` : 'GW: OFFLINE');
 
             // Chip trạng thái bệnh nhân
             const stateChip = document.getElementById('patient-state-badge');
             if (stateChip) {
                 if (tData.isSleeping) {
-                    stateChip.innerText = currentLang === 'vi' ? 'CHẾ ĐỘ NGỦ' : 'SLEEP MODE';
+                    stateChip.innerText = 'CHẾ ĐỘ NGHỈ';
                     stateChip.style.color = 'var(--indigo)';
                     stateChip.style.borderColor = 'var(--indigo)';
                     stateChip.style.background = 'rgba(129, 140, 248, 0.16)';
                 } else if (tData.isControlLocked || tData.isFatigueLocked) {
-                    stateChip.innerText = currentLang === 'vi' ? 'ĐANG TẠM KHÓA' : 'LOCKED';
+                    stateChip.innerText = 'TẠM NGHỈ';
                     stateChip.style.color = 'var(--rose)';
                     stateChip.style.borderColor = 'var(--rose)';
                     stateChip.style.background = 'rgba(251, 113, 133, 0.16)';
                 } else {
-                    stateChip.innerText = currentLang === 'vi' ? 'ĐANG MỞ' : 'ACTIVE';
+                    stateChip.innerText = 'ĐANG MỞ';
                     stateChip.style.color = 'var(--emerald)';
                     stateChip.style.borderColor = 'var(--emerald)';
                     stateChip.style.background = 'rgba(52, 211, 153, 0.16)';
                 }
             }
 
-            // 2. Hàng 1: Lực phản hồi, Độ mỏi cổ CFI, Nguồn USB 5V / Pin Li-Po
+            // 2. Hàng 1: Lực phản hồi & TinyML, CFI, Nguồn
             setText('val-force', `${force}%`);
+            setText('unit-force', `TinyML: ${tinymlConf.toFixed(1)}% (${tinymlUs}µs)`);
             const barForce = document.getElementById('bar-force');
             if (barForce) barForce.style.width = `${force}%`;
-            setText('force-status', force >= 75 ? (currentLang === 'vi' ? 'GẬT / NHÁY MẠNH' : 'STRONG') : (force > 0 ? (currentLang === 'vi' ? 'ĐÃ NHẬN LỆNH' : 'TRIGGERED') : (currentLang === 'vi' ? 'SẴN SÀNG' : 'READY')));
+            setText('force-status', force >= 75 ? 'XUNG MẠNH' : (force > 0 ? 'ĐÃ CHỌN Ô' : 'SẴN SÀNG'));
 
             setText('val-cfi', `${cfi}%`);
             const valCfiEl = document.getElementById('val-cfi');
@@ -2833,22 +2042,22 @@
                 barBat.style.width = isUsb5v ? '100%' : `${bat}%`;
                 barBat.style.background = isUsb5v ? 'var(--cyan)' : (bat < 20 ? 'var(--rose)' : (bat < 45 ? 'var(--amber)' : 'var(--emerald)'));
             }
-            setText('pwr-status', isUsb5v ? (currentLang === 'vi' ? 'NGUỒN TRỰC TIẾP' : 'USB DIRECT') : (bat < 20 ? (currentLang === 'vi' ? 'PIN YẾU' : 'LOW') : (currentLang === 'vi' ? 'ỔN ĐỊNH' : 'GOOD')));
+            setText('pwr-status', isUsb5v ? 'NGUỒN TRỰC TIẾP' : (bat < 20 ? 'PIN YẾU' : 'ỔN ĐỊNH'));
 
-            // 3. Hàng 2: 4 khối Hệ Chuyên Gia Y Sinh
+            // 3. Hàng 2: 4 khối Hệ Chuyên Gia Y Sinh & TinyML
             const inputModeMap = {
-                HYBRID: currentLang === 'vi' ? 'Kính IR + IMU' : 'Hybrid IR + IMU',
-                IR_ONLY: currentLang === 'vi' ? 'Chỉ dùng Mắt (IR)' : 'IR Eye Only',
-                NOD_ONLY: currentLang === 'vi' ? 'Chỉ Gật Đầu (IMU)' : 'Head IMU Only'
+                HYBRID: 'Kính IR + IMU',
+                IR_ONLY: 'Chỉ dùng Mắt (IR)',
+                NOD_ONLY: 'Chỉ Gật Đầu (IMU)'
             };
             const nodModeMap = {
-                LIGHT: currentLang === 'vi' ? 'Độ nhạy: Nhẹ' : 'Sens: Light',
-                HEAVY: currentLang === 'vi' ? 'Độ nhạy: Mạnh' : 'Sens: Heavy',
-                DUAL: currentLang === 'vi' ? 'Độ nhạy: Kép' : 'Sens: Dual'
+                LIGHT: 'Độ nhạy: Nhẹ',
+                HEAVY: 'Độ nhạy: Mạnh',
+                DUAL: 'Độ nhạy: Kép'
             };
             setText('bio-sensor-val', inputModeMap[tData.inputMode] || inputModeMap.HYBRID);
             setText('bio-sensor-sub', nodModeMap[tData.nodMode] || nodModeMap.DUAL);
-            setText('bio-sensor-badge', hasSignal ? (currentLang === 'vi' ? 'SẴN SÀNG' : 'READY') : (currentLang === 'vi' ? 'CHỜ TÍN HIỆU' : 'WAITING'));
+            setText('bio-sensor-badge', hasSignal ? 'SẴN SÀNG' : 'CHỜ TÍN HIỆU');
             const bioSensorBadge = document.getElementById('bio-sensor-badge');
             if (bioSensorBadge) bioSensorBadge.style.color = hasSignal ? 'var(--emerald)' : 'var(--amber)';
             const barBioSensor = document.getElementById('bar-bio-sensor');
@@ -2856,6 +2065,7 @@
                 barBioSensor.style.width = hasSignal ? '100%' : '20%';
                 barBioSensor.style.background = hasSignal ? 'var(--emerald)' : 'var(--amber)';
             }
+            setText('desc-bio-sensor', `Sàn AGC: ${(tData.irThresh || 30).toFixed(1)} • Undo: ${latestTelemetryState.imuUndoMode === 1 ? 'Gật 1 Nhịp' : (latestTelemetryState.imuUndoMode === 2 ? 'Gật Kép' : 'Tắt')} • Quét: ${latestTelemetryState.scanSpeed}`);
 
             // Tư thế đầu 6-DOF
             setText('bio-pose-val', `${pitch.toFixed(1)}° / ${roll.toFixed(1)}°`);
@@ -2865,23 +2075,21 @@
             const poseBadge = document.getElementById('bio-pose-badge');
             if (poseBadge) {
                 if (Math.abs(pitch) > 12) {
-                    poseBadge.innerText = currentLang === 'vi' ? 'GẬT CHỌN (>12°)' : 'NOD (>12°)';
+                    poseBadge.innerText = 'GẬT CHỌN (>12°)';
                     poseBadge.style.color = 'var(--amber)';
                 } else if (Math.abs(roll) > 10) {
-                    poseBadge.innerText = currentLang === 'vi' ? 'NGHIÊNG ĐẦU' : 'TILTED';
+                    poseBadge.innerText = 'NGHIÊNG ĐẦU';
                     poseBadge.style.color = 'var(--cyan)';
                 } else {
-                    poseBadge.innerText = currentLang === 'vi' ? 'CÂN BẰNG' : 'NEUTRAL';
+                    poseBadge.innerText = 'CÂN BẰNG';
                     poseBadge.style.color = 'var(--emerald)';
                 }
             }
 
-            // Tiến trình chống loét thật từ LSM6DS3 (staticMinutes / 120 phút)
+            // Tiến trình chống loét 120 phút thật từ LSM6DS3
             const bedsorePct = Math.min(100, Math.round((staticMin / 120) * 100));
             setText('bio-safety-val', `${staticMin} / 120p`);
-            setText('bio-safety-sub', tData.isSleeping
-                ? (currentLang === 'vi' ? 'Đang Ngủ' : 'Sleeping')
-                : (currentLang === 'vi' ? 'Đang Thức' : 'Awake'));
+            setText('bio-safety-sub', tData.isSleeping ? 'Đang Ngủ' : 'Đang Thức');
             const barSafety = document.getElementById('bar-bio-safety');
             if (barSafety) {
                 barSafety.style.width = `${Math.max(4, bedsorePct)}%`;
@@ -2890,29 +2098,35 @@
             const safetyBadge = document.getElementById('bio-safety-badge');
             if (safetyBadge) {
                 if (staticMin >= 120) {
-                    safetyBadge.innerText = currentLang === 'vi' ? 'CẦN LẬT NGƯỜI' : 'TURN NEEDED';
+                    safetyBadge.innerText = 'CẦN LẬT NGƯỜI';
                     safetyBadge.style.color = 'var(--rose)';
                 } else if (staticMin >= 90) {
-                    safetyBadge.innerText = currentLang === 'vi' ? 'SẮP ĐẾN HẠN' : 'SOON';
+                    safetyBadge.innerText = 'SẮP ĐẾN HẠN';
                     safetyBadge.style.color = 'var(--amber)';
                 } else {
-                    safetyBadge.innerText = currentLang === 'vi' ? 'AN TOÀN' : 'SAFE';
+                    safetyBadge.innerText = 'AN TOÀN';
                     safetyBadge.style.color = 'var(--emerald)';
                 }
             }
 
-            // Nhiệt độ LSM6DS3 & Trạng thái Gateway R1/R2
-            setText('bio-env-val', `${tempC.toFixed(1)}°C`);
-            const r1Txt = latestTelemetryState.relay1 ? (currentLang === 'vi' ? 'Bật' : 'ON') : (currentLang === 'vi' ? 'Tắt' : 'OFF');
-            const r2Txt = latestTelemetryState.relay2 ? (currentLang === 'vi' ? 'Bật' : 'ON') : (currentLang === 'vi' ? 'Tắt' : 'OFF');
-            setText('bio-env-sub', currentLang === 'vi' ? `Đèn: ${r1Txt} • Quạt: ${r2Txt}` : `Light: ${r1Txt} • Fan: ${r2Txt}`);
+            // Nhiệt độ Lõi S3 / IMU & Gateway C3 MOSFET
+            setText('bio-env-val', `${coreTemp.toFixed(1)}°C / ${tempC.toFixed(1)}°C`);
+            const r1Txt = latestTelemetryState.relay1 ? `Bật (${gwLPct}%)` : 'Tắt';
+            const r2Txt = latestTelemetryState.relay2 ? `Bật (${gwFPct}%)` : 'Tắt';
+            setText('bio-env-sub', `Đèn: ${r1Txt} • Quạt: ${r2Txt}`);
             const envBadge = document.getElementById('bio-env-badge');
             if (envBadge) {
-                envBadge.innerText = gwOnline ? 'GW ONLINE' : 'GW OFFLINE';
-                envBadge.style.color = gwOnline ? 'var(--emerald)' : 'var(--rose)';
+                if (coreTemp >= 70.0) {
+                    envBadge.innerText = 'QUÁ NHIỆT >70°C';
+                    envBadge.style.color = 'var(--rose)';
+                    showClinicalAlert('OVERHEAT', `Nhiệt độ lõi chip S3 đạt ${coreTemp.toFixed(1)}°C! Đã hạ xung 80MHz.`);
+                } else {
+                    envBadge.innerText = gwOnline ? 'GW ONLINE' : 'GW OFFLINE';
+                    envBadge.style.color = gwOnline ? 'var(--emerald)' : 'var(--rose)';
+                }
             }
 
-            // 4. Đồng bộ Thanh Điều Khiển Từ Xa
+            // 4. Đồng bộ thanh điều khiển từ xa
             document.getElementById('rc-mode-hybrid')?.classList.toggle('active', latestTelemetryState.inputMode === 'HYBRID');
             const irBtn = document.getElementById('rc-mode-ir');
             if (irBtn) {
@@ -2921,25 +2135,43 @@
             }
             document.getElementById('rc-mode-nod')?.classList.toggle('active', latestTelemetryState.inputMode === 'NOD_ONLY');
 
+            document.getElementById('rc-sens-light')?.classList.toggle('active', latestTelemetryState.nodMode === 'LIGHT');
+            document.getElementById('rc-sens-heavy')?.classList.toggle('active', latestTelemetryState.nodMode === 'HEAVY');
+            document.getElementById('rc-sens-dual')?.classList.toggle('active', latestTelemetryState.nodMode === 'DUAL');
+
+            document.getElementById('rc-speed-slow')?.classList.toggle('active', latestTelemetryState.scanSpeed === 'SLOW');
+            document.getElementById('rc-speed-medium')?.classList.toggle('active', latestTelemetryState.scanSpeed === 'MEDIUM');
+            document.getElementById('rc-speed-fast')?.classList.toggle('active', latestTelemetryState.scanSpeed === 'FAST');
+
+            const autoLockBtn = document.getElementById('rc-autolock-btn');
+            if (autoLockBtn) {
+                autoLockBtn.classList.toggle('active', latestTelemetryState.enableAutoLock);
+                autoLockBtn.innerText = latestTelemetryState.enableAutoLock ? '🛡️ Tự Khóa: BẬT' : '🛡️ Tự Khóa: TẮT';
+            }
+
+            const undoBtn = document.getElementById('rc-undo-btn');
+            if (undoBtn) {
+                const uStr = (latestTelemetryState.imuUndoMode === 1) ? 'Gật 1 Nhịp' : (latestTelemetryState.imuUndoMode === 2 ? 'Gật Kép' : 'Tắt');
+                undoBtn.innerText = `↩️ Undo: ${uStr}`;
+            }
+
             const r1Btn = document.getElementById('rc-relay-1');
             if (r1Btn) {
                 r1Btn.classList.toggle('relay-on', latestTelemetryState.relay1);
-                r1Btn.innerText = (currentLang === 'vi' ? '💡 Đèn (R1): ' : '💡 Light (R1): ') + r1Txt;
+                r1Btn.innerText = `💡 Đèn (R1): ${r1Txt}`;
             }
             const r2Btn = document.getElementById('rc-relay-2');
             if (r2Btn) {
                 r2Btn.classList.toggle('relay-on', latestTelemetryState.relay2);
-                r2Btn.innerText = (currentLang === 'vi' ? '🌀 Quạt (R2): ' : '🌀 Fan (R2): ') + r2Txt;
+                r2Btn.innerText = `🌀 Quạt (R2): ${r2Txt}`;
             }
             const lockBtn = document.getElementById('rc-ctrl-lock');
             if (lockBtn) {
                 lockBtn.classList.toggle('lock-on', latestTelemetryState.isControlLocked);
-                lockBtn.innerText = latestTelemetryState.isControlLocked
-                    ? (currentLang === 'vi' ? '🔒 Đang Khóa (Mở lại)' : '🔒 Locked (Unlock)')
-                    : (currentLang === 'vi' ? '🔓 Khóa Tạm Nghỉ' : '🔓 Lock Control');
+                lockBtn.innerText = latestTelemetryState.isControlLocked ? '🔒 Đang Khóa (Mở)' : '🔓 Khóa Tạm Nghỉ';
             }
 
-            // 5. Banner khóa mỏi cổ tự động từ ESP32-S3
+            // 5. Banner mỏi cơ cổ
             if (tData.isFatigueLocked && Date.now() > userDismissedLockUntil) {
                 const secLeft = parseInt(tData.fatigueSecLeft, 10) || 1800;
                 if (activeAlertType !== 'CFI') showClinicalAlert('CFI', '', false, secLeft);
@@ -2950,7 +2182,7 @@
                 activeAlertType = null;
             }
 
-            // 6. Đồ thị 2 kênh — chỉ đẩy điểm mới khi nhận gói Telemetry mới (lastUpdate thay đổi)
+            // 6. Đồ thị 2 kênh
             const overlay = document.getElementById('no-signal-overlay');
             if (overlay) overlay.style.display = hasSignal ? 'none' : 'flex';
             setText('signal-text', hasSignal ? t.sig_good : t.sig_lost);
@@ -2975,18 +2207,17 @@
             const irScore = Math.min(100, Math.round((irDeltaVal / 100) * 100));
 
             setText('m-force', `${force}%`);
-            setText('m-stability', `${stability}%`);
+            setText('m-stability', `${tinymlConf.toFixed(1)}%`);
             setText('m-neck', `${neckHealth}%`);
             setText('m-angle', `${angleDeg.toFixed(1)}°`);
             setText('m-tkeo', `${irDeltaVal.toFixed(1)}`);
 
             radarChart.data.datasets[0].data = hasSignal
-                ? [force, stability, neckHealth, angleScore, irScore]
+                ? [force, tinymlConf, neckHealth, angleScore, irScore]
                 : [0, 0, 0, 0, 0];
             radarChart.update('none');
         }
 
-        // ================= PHÁT HIỆN CẢNH BÁO MỚI THEO ID BẢN TIN (KHÔNG ĐỨNG HÌNH Ở 200/1000) =================
         function getLogKey(log) {
             if (!log) return '';
             return String(log._id || `${log.timestamp}|${log.sentence}`);
@@ -3000,6 +2231,8 @@
                 const text = String(latest?.sentence || '').toUpperCase();
                 if (text.includes('CO GIẬT') || text.includes('TÉ NGÃ')) {
                     showClinicalAlert('SPASM', latest.sentence, false);
+                } else if (text.includes('QUÁ NHIỆT') || text.includes('70°C')) {
+                    showClinicalAlert('OVERHEAT', latest.sentence, false);
                 } else if (text.includes('SOS') || text.includes('CẤP CỨU')) {
                     showClinicalAlert('SOS', latest.sentence, false);
                 } else if (text.includes('120 PHÚT') || text.includes('CHỐNG LOÉT')) {
@@ -3009,7 +2242,7 @@
             lastLatestLogKey = newestKey;
         }
 
-        // ================= MÔ PHỎNG TÍN HIỆU V4 HYBRID =================
+        // ================= MÔ PHỎNG DỮ LIỆU DEMO =================
         let demoPhase = 0;
         function runDemoTick() {
             if (!isDemoMode) return;
@@ -3025,31 +2258,44 @@
                 cfi: simCfi,
                 pitch: nodWave,
                 roll: Math.cos(demoPhase * 0.6) * 4.2,
+                coreTemp: 47.2 + Math.sin(demoPhase * 0.05) * 1.5,
                 temperature: 34.4 + Math.sin(demoPhase * 0.1) * 0.3,
-                battery: 88,
-                voltage: 3.94,
-                current: 112,
-                power: 441,
+                tinymlConf: 96.8,
+                tinymlUs: 32,
+                irThresh: 30.0,
+                battery: 92,
+                voltage: 4.02,
+                current: 58,
+                power: 233,
                 powerSource: 'LIPO',
                 delta: Math.round(Math.abs(nodWave) * 100),
                 theta: Math.round(blinkPulse * 3.2),
                 irDelta: blinkPulse,
-                inputMode: 'HYBRID',
-                nodMode: 'DUAL',
+                inputMode: latestTelemetryState.inputMode,
+                nodMode: latestTelemetryState.nodMode,
+                scanSpeed: latestTelemetryState.scanSpeed,
                 relay1: latestTelemetryState.relay1,
                 relay2: latestTelemetryState.relay2,
+                gwLightPct: latestTelemetryState.gwLightPct,
+                gwFanPct: latestTelemetryState.gwFanPct,
+                gwTimerSec: 0,
+                gwTemp: 38.5,
+                gwRssi: -52,
                 gatewayOnline: true,
                 netMode: 'ROUTER',
+                localIp: '192.168.1.105',
                 staticMinutes: Math.min(120, Math.floor(demoPhase * 2) % 120),
+                lastSentence: 'Cho tôi uống một chút nước ấm',
                 uptime: Math.floor(performance.now() / 1000) + 900,
                 isSleeping: false,
-                isControlLocked: false
+                isControlLocked: false,
+                enableAutoLock: false,
+                imuUndoMode: 1
             });
         }
 
-        // ================= XUẤT FILE CSV / JSON =================
         function exportCSV() {
-            if (!allLogs.length) return alert(currentLang === 'vi' ? 'Chưa có dữ liệu để xuất' : 'No logs to export');
+            if (!allLogs.length) return alert('Chưa có dữ liệu để xuất');
             const csv = 'Time,Sentence,Category,Severity,ForcePct,StabilityPct\n' + allLogs.map(l =>
                 `"${l.timestamp}","${String(l.sentence || '').replace(/"/g, '""')}","${identifyCategory(l.sentence, l.category)}","${l.severity || 'normal'}",${l.attention || 0},${l.meditation || 95}`
             ).join('\n');
@@ -3060,14 +2306,14 @@
         }
 
         function exportJSON() {
-            if (!allLogs.length) return alert(currentLang === 'vi' ? 'Chưa có dữ liệu để xuất' : 'No logs to export');
+            if (!allLogs.length) return alert('Chưa có dữ liệu để xuất');
             const a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob([JSON.stringify({ device: 'SmartGlass_V4_Hybrid_PRO-CAD_V8.2', patient: currentPatient, logs: allLogs }, null, 2)], { type: 'application/json' }));
+            a.href = URL.createObjectURL(new Blob([JSON.stringify({ device: 'SmartGlass_V4_Hybrid_V21.9', patient: currentPatient, logs: allLogs }, null, 2)], { type: 'application/json' }));
             a.download = 'SmartGlass_V4_Logs.json';
             a.click();
         }
 
-        // ================= POLLING DỮ LIỆU TỪ RENDER (RAM CACHE) =================
+        // ================= POLLING DỮ LIỆU TỪ RENDER RAM CACHE (1,5 GIÂY) =================
         setInterval(async () => {
             if (isDemoMode) {
                 runDemoTick();
@@ -3097,7 +2343,6 @@
             }
         }, 1500);
 
-        // ================= KHỞI CHẠY =================
         applyTheme(currentTheme);
         applyLanguage();
         initUserSystem();

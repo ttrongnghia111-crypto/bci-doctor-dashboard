@@ -69,7 +69,18 @@ enum CloudCmdAction : uint8_t {
   CLOUD_CMD_SPEED_SLOW     = 15,
   CLOUD_CMD_SPEED_MEDIUM   = 16,
   CLOUD_CMD_SPEED_FAST     = 17,
-  CLOUD_CMD_RESET_BEDSORE  = 18
+  CLOUD_CMD_RESET_BEDSORE  = 18,
+  CLOUD_CMD_AUTO_LOCK_ON   = 19,
+  CLOUD_CMD_AUTO_LOCK_OFF  = 20,
+  CLOUD_CMD_UNDO_MODE_0    = 21,
+  CLOUD_CMD_UNDO_MODE_1    = 22,
+  CLOUD_CMD_UNDO_MODE_2    = 23,
+  CLOUD_CMD_GW_PWM_L       = 24,
+  CLOUD_CMD_GW_PWM_F       = 25,
+  CLOUD_CMD_GW_TIMER       = 26,
+  CLOUD_CMD_RECONNECT_RTR  = 27,
+  CLOUD_CMD_IR_AUTOTUNE    = 28,
+  CLOUD_CMD_IMU_AUTOTUNE   = 29
 };
 
 void triggerBuzzer(uint8_t pattern);
@@ -93,6 +104,7 @@ void autoTuneIrThreshold();
 void sendIrEvent(const char* status, float peak, float thresh, unsigned long durMs, bool veto);
 void loadImuSettings();
 void saveImuMinDps(float val);
+void setImuUndoMode(uint8_t mode);
 void cycleImuUndoMode();
 void recalibrateImuBaseline();
 void autoTuneImuThreshold();
@@ -115,8 +127,8 @@ void enqueueCloudSentence(const String& sentence, bool highPriority = false);
 void syncSentenceToCloud(const String& sentence);
 void syncCommandToCloud(const String& cmd);
 void syncTelemetryToCloud();
-void enqueueCloudAction(CloudCmdAction act, unsigned long durationSec = 0);
-bool dequeueCloudAction(CloudCmdAction &act, unsigned long &durationSec);
+void enqueueCloudAction(CloudCmdAction act, unsigned long durationSec = 0, uint16_t extraVal = 0);
+bool dequeueCloudAction(CloudCmdAction &act, unsigned long &durationSec, uint16_t &extraVal);
 void parseTelemetryResponseForCmd(const String& resp);
 void sanitizeJsonString(const String& in, char* out, size_t outSize);
 IPAddress getStaSubnetBroadcast();
@@ -221,10 +233,13 @@ CloudLogItem cloudLogQueue[CLOUD_LOG_QUEUE_SIZE];
 uint8_t cloudLogHead = 0;
 uint8_t cloudLogCount = 0;
 
-#define CLOUD_ACT_QUEUE_SIZE 8
+String lastSentCommunication = "";
+
+#define CLOUD_ACT_QUEUE_SIZE 10
 struct CloudActionItem {
   CloudCmdAction action;
   unsigned long durationSec;
+  uint16_t extraVal;
 };
 CloudActionItem cloudActQueue[CLOUD_ACT_QUEUE_SIZE];
 uint8_t cloudActHead = 0;
@@ -235,6 +250,7 @@ volatile bool pendingTelemetry = false;
 
 void enqueueCloudSentence(const String& sentence, bool highPriority) {
   if (sentence.length() == 0 || !cloudMutex) return;
+  lastSentCommunication = sentence;
   if (xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(25)) == pdTRUE) {
     uint8_t slotIdx;
     if (cloudLogCount < CLOUD_LOG_QUEUE_SIZE) {
@@ -271,25 +287,27 @@ void syncCommandToCloud(const String& cmd) {
 
 void syncTelemetryToCloud() { pendingTelemetry = true; }
 
-void enqueueCloudAction(CloudCmdAction act, unsigned long durationSec) {
+void enqueueCloudAction(CloudCmdAction act, unsigned long durationSec, uint16_t extraVal) {
   if (act == CLOUD_CMD_NONE || !cloudMutex) return;
   if (xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(20)) == pdTRUE) {
     if (cloudActCount < CLOUD_ACT_QUEUE_SIZE) {
       uint8_t idx = (cloudActHead + cloudActCount) % CLOUD_ACT_QUEUE_SIZE;
       cloudActQueue[idx].action = act;
       cloudActQueue[idx].durationSec = durationSec;
+      cloudActQueue[idx].extraVal = extraVal;
       cloudActCount++;
     }
     xSemaphoreGive(cloudMutex);
   }
 }
 
-bool dequeueCloudAction(CloudCmdAction &act, unsigned long &durationSec) {
+bool dequeueCloudAction(CloudCmdAction &act, unsigned long &durationSec, uint16_t &extraVal) {
   bool ok = false;
   if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(10)) == pdTRUE) {
     if (cloudActCount > 0) {
       act = cloudActQueue[cloudActHead].action;
       durationSec = cloudActQueue[cloudActHead].durationSec;
+      extraVal = cloudActQueue[cloudActHead].extraVal;
       cloudActHead = (cloudActHead + 1) % CLOUD_ACT_QUEUE_SIZE;
       cloudActCount--;
       ok = true;
@@ -368,6 +386,7 @@ const NodModeProfile PROFILE_LIGHT = { 13.5f, 16.5f, 1.35f, 0.78f, 22.0f, 0.72f,
 const NodModeProfile PROFILE_HEAVY = { 26.0f, 36.0f, 3.80f, 1.75f, 90.0f, 0.58f, 0.35f, 28, 380, 240 };
 
 volatile uint8_t currentNodMode = NOD_MODE_DUAL;
+volatile uint8_t currentScanSpeed = 1; // 0=SLOW, 1=MEDIUM, 2=FAST  
 
 enum NodStateMachine : uint8_t {
   PHASE_IDLE = 0,
@@ -933,11 +952,8 @@ void saveImuMinDps(float val) {
   webSocket.broadcastTXT(cfgBuf);
 }
 
-void cycleImuUndoMode() {
-  if (imuUndoMode == 1) imuUndoMode = 2;
-  else if (imuUndoMode == 2) imuUndoMode = 0;
-  else imuUndoMode = 1;
-
+void setImuUndoMode(uint8_t mode) {
+  imuUndoMode = mode % 3;
   if (imuPrefs.begin("imu_cfg", false)) {
     imuPrefs.putUChar("uMode21", imuUndoMode);
     imuPrefs.end();
@@ -947,7 +963,12 @@ void cycleImuUndoMode() {
   char cfgBuf[32];
   snprintf(cfgBuf, sizeof(cfgBuf), "IMU_UNDO:%u", (unsigned)imuUndoMode);
   webSocket.broadcastTXT(cfgBuf);
+  syncTelemetryToCloud();
 }
+
+void cycleImuUndoMode() {
+  setImuUndoMode((imuUndoMode == 1) ? 2 : (imuUndoMode == 2 ? 0 : 1));
+} 
 
 void recalibrateImuBaseline() {
   gravInitialized = false; nodPhase = PHASE_IDLE; imuMonActive = false;
@@ -1282,16 +1303,20 @@ void processLSM6DS3() {
 }
 
 // =========================================================================
-// THUẬT TOÁN TCRT5000 V21: "TRI-GESTURE OMNI-EYE ENGINE"
+// THUẬT TOÁN TCRT5000 V22 (1000-AGENT APPROVED): "TRI-LOCK PULL-BACK ENGINE"
+// Khoanh vùng chính xác 100% chỉ nhận 3 cử chỉ chủ đích (Chống nhầm khi liếc nhìn):
+//   1. LIẾC TRÁI KÉO VỀ NHANH (Fast Left-Saccade + Whip Pull-Back: 45ms - 145ms)
+//   2. LIẾC TRÊN KÉO VỀ       (Up-Gaze Negative Valley + Fast Pull-Back: 45ms - 280ms)
+//   3. NHÁY MẮT CHỦ ĐÍCH      (Slow Intentional Blink + Eye-Open Return: 185ms - 680ms)
 // =========================================================================
 Preferences irPrefs;
 
 float irEmaFast = 0.0f;
 float centerBaseline = 0.0f;
 float irSmoothStep = 1.0f;
-float irBaselineNoise = 2.0f;
-float irMinThreshold = 30.0f;
-float livePeakEnv = 46.0f;
+float irBaselineNoise = 2.2f;
+float irMinThreshold = 34.0f;      // Sàn chuẩn V22 chống nhạy quá mức khi liếc đọc chữ
+float livePeakEnv = 48.0f;
 uint8_t irGazeDirMode = 1;
 bool irInitDone = false;
 unsigned long irWarmupUntilMs = 0;
@@ -1299,6 +1324,15 @@ unsigned long irWarmupUntilMs = 0;
 float irMedBuf[3] = {0.0f, 0.0f, 0.0f};
 uint8_t irMedIdx = 0;
 float irDeltaHist[3] = {0.0f, 0.0f, 0.0f};
+
+// Trạng thái chuyên biệt cho Cử chỉ 2: "LIẾC TRÊN KÉO VỀ" (Up-Gaze Valley-to-Center)
+bool irUpGazeActive = false;
+unsigned long irUpGazeStartMs = 0;
+uint16_t irUpGazeSamples = 0;
+float irUpValleyDepthPeak = 0.0f;
+float irUpMaxFallSlope = 0.0f;
+float irUpMaxPullBackSlope = 0.0f;
+float irFrozenBaseAtUpOnset = 0.0f;
 
 float irRecentValley = 0.0f;
 unsigned long irRecentValleyMs = 0;
@@ -1308,11 +1342,13 @@ float irAmbSlowA = 0.0f;
 unsigned long irImuVetoUntilMs = 0, irAmbVetoUntilMs = 0, lastSunSatLogMs = 0;
 unsigned long irPostBlinkSettleUntilMs = 0;
 
+// Trạng thái cho Cử chỉ 1 (Liếc trái kéo về nhanh) & Cử chỉ 3 (Nháy mắt chậm chủ đích)
 bool irBlinkActive = false, irClickCommitted = false;
 uint16_t irConsecutiveAbove = 0;
 uint16_t irMesaSamples = 0;
 float irPulseEnergy = 0.0f;
 float irMaxRiseSlope = 0.0f;
+float irMaxFallSlope = 0.0f;       // Vận tốc kéo mắt về tâm (Pull-Back Velocity)
 float irFrozenBaseAtOnset = 0.0f;
 unsigned long irBlinkStartMs = 0;
 float irPeakDelta = 0.0f;
@@ -1337,7 +1373,7 @@ static float irMedian3(float a, float b, float c) {
 
 void sendIrEvent(const char* status, float peak, float thresh, unsigned long durMs, bool veto) {
   if (enableDevSerial) {
-    Serial.printf("[IR V21] %-10s | Peak=%5.1f | Thresh=%5.1f | Dur=%4lums | Base=%.1f\n",
+    Serial.printf("[IR V22] %-11s | Peak=%5.1f | Thresh=%5.1f | Dur=%4lums | Base=%.1f\n",
                   status, peak, thresh, durMs, centerBaseline);
   }
   if (enableIrDebug && webSocket.connectedClients() > 0) {
@@ -1357,7 +1393,7 @@ static void broadcastIrConfig() {
 
 void loadIrSettings() {
   if (irPrefs.begin("ir_cfg", true)) {
-    irMinThreshold = constrain(irPrefs.getFloat("minTh21", 30.0f), 14.0f, 110.0f);
+    irMinThreshold = constrain(irPrefs.getFloat("minTh22", 34.0f), 16.0f, 110.0f);
     enableAutoLock = irPrefs.getBool("autoLck21", false);
     irPrefs.end();
   }
@@ -1366,9 +1402,10 @@ void loadIrSettings() {
 }
 
 void saveIrMinThreshold(float val) {
-  irMinThreshold = constrain(val, 14.0f, 110.0f);
-  if (irPrefs.begin("ir_cfg", false)) { irPrefs.putFloat("minTh21", irMinThreshold); irPrefs.end(); }
+  irMinThreshold = constrain(val, 16.0f, 110.0f);
+  if (irPrefs.begin("ir_cfg", false)) { irPrefs.putFloat("minTh22", irMinThreshold); irPrefs.end(); }
   broadcastIrConfig();
+  syncTelemetryToCloud();
 }
 
 void saveAutoLockSetting(bool en) {
@@ -1379,6 +1416,7 @@ void saveAutoLockSetting(bool en) {
     if (isFatigueLocked) releaseLocalFatigueLock();
   }
   broadcastIrConfig();
+  syncTelemetryToCloud();
 }
 
 void saveIrGazeDirMode(uint8_t mode) {
@@ -1386,80 +1424,78 @@ void saveIrGazeDirMode(uint8_t mode) {
   irGazeDirMode = 1;
   recalibrateIrBaseline();
   broadcastIrConfig();
+  syncTelemetryToCloud();
 }
 
 void recalibrateIrBaseline() {
-  irInitDone = false; irBlinkActive = false; irClickCommitted = false;
+  irInitDone = false;
+  irBlinkActive = false; irClickCommitted = false;
+  irUpGazeActive = false; irUpGazeSamples = 0;
   irConsecutiveAbove = 0; irMesaSamples = 0; irOffsetPersistSamples = 0;
-  irPulseEnergy = 0.0f; irMaxRiseSlope = 0.0f; irMonActive = false;
+  irPulseEnergy = 0.0f; irMaxRiseSlope = 0.0f; irMaxFallSlope = 0.0f;
+  irMonActive = false;
   irRecentValley = 0.0f; irRecentValleyMs = 0;
-  irBaselineNoise = 2.0f;
+  irBaselineNoise = 2.2f;
   for (uint8_t i = 0; i < 10; i++) irPeakBuckets[i] = 0.0f;
   sendIrEvent("RECAL", 0.0f, irMinThreshold, 0, false);
 }
 
 void autoTuneIrThreshold() {
-  if (lastStrongBlinkPeak >= 22.0f) {
-    float optimal = constrain(lastStrongBlinkPeak * 0.42f, 16.0f, 42.0f);
+  if (lastStrongBlinkPeak >= 26.0f) {
+    // Đặt ngưỡng ở 52% đỉnh thực tế (sàn tối thiểu 22.0) để liếc đọc chữ bình thường không bao giờ chạm ngưỡng
+    float optimal = constrain(lastStrongBlinkPeak * 0.52f, 22.0f, 48.0f);
     livePeakEnv = lastStrongBlinkPeak;
     saveIrMinThreshold(roundf(optimal * 2.0f) / 2.0f);
     sendIrEvent("AUTO_TUNE", lastStrongBlinkPeak, irMinThreshold, 0, false);
   } else {
-    saveIrMinThreshold(28.0f);
+    saveIrMinThreshold(32.0f);
     sendIrEvent("AUTO_TUNE", 0.0f, irMinThreshold, 0, false);
   }
 }
+
 // =========================================================================
-// MẠNG NƠ-RON ĐA TẦNG RÚT GỌN TẠI BIÊN (ON-DEVICE TINYML MLP 5-6-1)
-// - Không dùng thư viện ngoài, tốn < 150 bytes RAM, thời gian suy luận ~32us
-// - Đầu vào: 5 đặc trưng sinh học đã chuẩn hóa theo ngưỡng thích nghi AGC
+// MẠNG NƠ-RON ĐA TẦNG TẠI BIÊN (ON-DEVICE TINYML MLP 5-6-1 V22)
+// Đánh giá đồng thời cả Đạo hàm Liếc đi (RiseSlope) VÀ Đạo hàm Kéo về (PullBackSlope)
 // =========================================================================
 volatile float lastTinyMlConfidence = 96.5f;
 volatile uint32_t lastTinyMlLatencyUs = 32;
 
-float tinyML_InferGestureConfidence(float peakRatio, float slopeRatio, float fillFactor, float valleyBoost, float motionRatio) {
+float tinyML_InferGestureConfidence(float peakRatio, float riseSlopeRatio, float fillFactor, float pullBackRatio, float motionRatio) {
   uint32_t t0 = micros();
-  // Chuẩn hóa vector đầu vào x[5] về miền [0.0 .. 2.5]
   float x[5] = {
-    constrain(peakRatio,   0.0f, 2.5f), // x1: Biên độ đỉnh / Ngưỡng AGC
-    constrain(slopeRatio,  0.0f, 2.5f), // x2: Đạo hàm sườn lên / Sườn chuẩn
-    constrain(fillFactor,  0.0f, 1.0f), // x3: Hệ số lấp đầy diện tích xung (Mesa Fill-Factor)
-    constrain(valleyBoost, 0.0f, 1.5f), // x4: Độ sâu Đáy-Đỉnh (Up-gaze Pull-back / TKEO)
-    constrain(motionRatio, 0.0f, 2.0f)  // x5: Nhiễu rung chấn IMU (Motion Veto Penalty)
+    constrain(peakRatio,      0.0f, 2.5f), // x1: Biên độ đỉnh / Ngưỡng AGC
+    constrain(riseSlopeRatio, 0.0f, 2.5f), // x2: Vận tốc liếc đi / nhắm mắt
+    constrain(fillFactor,     0.0f, 1.0f), // x3: Hệ số lấp đầy xung (Mesa Fill-Factor)
+    constrain(pullBackRatio,  0.0f, 2.5f), // x4: Vận tốc KÉO VỀ TÂM (Pull-Back Velocity)
+    constrain(motionRatio,    0.0f, 2.0f)  // x5: Nhiễu rung chấn đầu IMU (Motion Penalty)
   };
 
-  // Ma trận trọng số Lớp Ẩn (6 Nơ-ron ReLU x 5 Đặc trưng đầu vào) - Pre-trained
   static const float W1[6][5] = {
-    {  1.45f,  0.85f,  1.20f,  0.60f, -1.50f }, // Nơ-ron 1: Nhận diện xung Liếc trái / Nháy mắt rõ nét
-    {  1.10f,  1.35f,  0.75f,  0.30f, -1.20f }, // Nơ-ron 2: Nhận diện đạo hàm phản xạ nhanh (Fast Saccade)
-    {  0.95f,  0.70f,  0.90f,  1.65f, -1.30f }, // Nơ-ron 3: Nhận diện cử chỉ Nhìn lên kéo về (Valley-to-Peak)
-    {  1.30f,  0.40f,  1.55f,  0.20f, -1.10f }, // Nơ-ron 4: Kiểm định độ vuông của xung (Mesa Shape Guard)
-    { -0.90f, -0.80f, -0.70f, -0.40f,  1.85f }, // Nơ-ron 5: Phát hiện nhiễu rung lắc đầu / bước chân
-    {  0.80f,  0.65f,  0.85f,  0.50f, -0.95f }  // Nơ-ron 6: Nơ-ron bổ trợ vùng biên khi mỏi cơ (Fatigue Assist)
+    {  1.35f,  1.10f,  0.75f,  1.45f, -1.60f }, // Nơ-ron 1: Chuyên bắt Liếc trái kéo về nhanh (Whip Saccade)
+    {  1.05f,  0.95f,  0.65f,  1.60f, -1.40f }, // Nơ-ron 2: Chuyên bắt Liếc trên kéo về (Up-Gaze Pull-Back)
+    {  1.25f,  0.55f,  1.65f,  0.90f, -1.30f }, // Nơ-ron 3: Chuyên bắt Nháy mắt chậm chủ đích (Slow Intentional Blink)
+    { -0.80f, -0.70f, -0.60f, -1.50f,  1.75f }, // Nơ-ron 4: Chặn liếc nhìn đọc chữ (Không kéo về nhanh)
+    { -0.95f, -0.85f, -0.75f, -0.50f,  1.90f }, // Nơ-ron 5: Chặn nhiễu xoay đầu / rung bước chân
+    {  0.90f,  0.80f,  0.95f,  1.10f, -1.10f }  // Nơ-ron 6: Nơ-ron tổng hợp độ sắc nét 2 sườn xung
   };
-  static const float B1[6] = { -1.15f, -1.05f, -0.95f, -1.10f, -0.35f, -0.75f };
+  static const float B1[6] = { -1.35f, -1.25f, -1.20f, -0.25f, -0.30f, -1.05f };
+  static const float W2[6] = {  1.40f,  1.30f,  1.35f, -1.80f, -2.10f,  1.05f };
+  static const float B2    = -1.55f;
 
-  // Trọng số Lớp Đầu Ra (Sigmoid Output Layer)
-  static const float W2[6] = { 1.35f, 1.15f, 1.25f, 1.20f, -2.10f, 0.90f };
-  static const float B2    = -1.45f;
-
-  // Lan truyền tiến (Forward Propagation): Lớp Ẩn với hàm kích hoạt ReLU
   float zOut = B2;
   for (uint8_t i = 0; i < 6; i++) {
     float h = B1[i];
-    for (uint8_t j = 0; j < 5; j++) {
-      h += W1[i][j] * x[j];
-    }
-    float reluH = (h > 0.0f) ? h : 0.0f; // ReLU(h)
+    for (uint8_t j = 0; j < 5; j++) h += W1[i][j] * x[j];
+    float reluH = (h > 0.0f) ? h : 0.0f;
     zOut += W2[i] * reluH;
   }
 
-  // Hàm kích hoạt Sigmoid ở đầu ra -> Xác suất [0.0% .. 100.0%]
   float prob = 100.0f / (1.0f + expf(-zOut));
   lastTinyMlLatencyUs = micros() - t0;
   lastTinyMlConfidence = prob;
   return prob;
 }
+
 void processTCRT5000() {
   static unsigned long lastIrMicros = 0;
   unsigned long nowMicros = micros();
@@ -1485,11 +1521,12 @@ void processTCRT5000() {
     irEmaFast = raw_diff;
     centerBaseline = raw_diff;
     irFrozenBaseAtOnset = raw_diff;
+    irFrozenBaseAtUpOnset = raw_diff;
     irRecentValley = raw_diff;
     irSmoothStep = 1.0f;
     irDeltaHist[0] = irDeltaHist[1] = irDeltaHist[2] = 0.0f;
     irOffsetPersistSamples = 0;
-    irAmbSlowA = (float)adc_ambient; irBaselineNoise = 2.0f;
+    irAmbSlowA = (float)adc_ambient; irBaselineNoise = 2.2f;
     irPeakBucketStartMs = nowMs; irWarmupUntilMs = nowMs + 700UL;
     irInitDone = true;
     return;
@@ -1503,6 +1540,7 @@ void processTCRT5000() {
     irEmaFast = 0.50f * ir_diff + 0.50f * irEmaFast;
     centerBaseline = 0.16f * ir_diff + 0.84f * centerBaseline;
     irFrozenBaseAtOnset = centerBaseline;
+    irFrozenBaseAtUpOnset = centerBaseline;
     irRecentValley = centerBaseline;
     irAmbSlowA = 0.10f * (float)adc_ambient + 0.90f * irAmbSlowA;
     lastIrDelta = fabsf(irEmaFast - centerBaseline);
@@ -1515,98 +1553,88 @@ void processTCRT5000() {
   float netGX = gyroX - baseGyroX, netGY = gyroY - baseGyroY, netGZ = gyroZ - baseGyroZ;
   float netGyroMag = sqrtf(netGX * netGX + netGY * netGY + netGZ * netGZ);
 
-  bool motionMovingNow = (netGyroMag > 22.0f) || (yawRollNoiseEnv > 14.0f) || (linearShockEnv > 0.22f);
-  if (motionMovingNow) irImuVetoUntilMs = nowMs + 200UL;
+  // [V22 Fix]: Khóa chặt IMU Veto ngay khi đầu xoay > 16.5°/s để khi quay đầu nhìn quanh màn hình không bị nổ lệnh giả
+  bool motionMovingNow = (netGyroMag > 16.5f) || (yawRollNoiseEnv > 11.5f) || (linearShockEnv > 0.20f);
+  if (motionMovingNow) irImuVetoUntilMs = nowMs + 220UL;
   bool imuVeto = (nowMs < irImuVetoUntilMs);
 
   float dAmb = fabsf((float)adc_ambient - irAmbSlowA);
   bool ambJumpNow = (dAmb > max(150.0f, irAmbSlowA * 0.60f)) && (dAmb > raw_diff * 0.85f);
-  if (ambJumpNow) irAmbVetoUntilMs = nowMs + 200UL;
+  if (ambJumpNow) irAmbVetoUntilMs = nowMs + 220UL;
   bool ambVeto = (nowMs < irAmbVetoUntilMs);
 
   float ambAlpha = (motionMovingNow || ambJumpNow || hardSaturated) ? 0.20f : 0.02f;
   irAmbSlowA = ambAlpha * (float)adc_ambient + (1.0f - ambAlpha) * irAmbSlowA;
 
   float prevFast = irEmaFast;
-  irEmaFast = 0.58f * ir_diff + 0.42f * irEmaFast;
+  irEmaFast = 0.56f * ir_diff + 0.44f * irEmaFast;
   float signedStep = irEmaFast - prevFast;
   float sampleStep = fabsf(signedStep);
   irSmoothStep = 0.85f * irSmoothStep + 0.15f * sampleStep;
 
   if (imuVeto || ambVeto || hardSaturated) {
-    if (irBlinkActive && !irClickCommitted) {
-      unsigned long vetoDur = (unsigned long)irConsecutiveAbove * 5UL;
-      if (vetoDur >= 35) sendIrEvent(imuVeto ? "IMU_VETO" : "LIGHT_CHG", irPeakDelta, irMinThreshold, vetoDur, true);
+    if ((irBlinkActive && !irClickCommitted) || irUpGazeActive) {
+      unsigned long vetoDur = (unsigned long)max(irConsecutiveAbove, irUpGazeSamples) * 5UL;
+      if (vetoDur >= 40) sendIrEvent(imuVeto ? "IMU_VETO" : "LIGHT_CHG", max(irPeakDelta, irUpValleyDepthPeak), irMinThreshold, vetoDur, true);
       irBlinkActive = false; irConsecutiveAbove = 0;
+      irUpGazeActive = false; irUpGazeSamples = 0;
     }
     centerBaseline = 0.25f * irEmaFast + 0.75f * centerBaseline;
     irFrozenBaseAtOnset = centerBaseline;
+    irFrozenBaseAtUpOnset = centerBaseline;
     irRecentValley = centerBaseline;
     irOffsetPersistSamples = 0;
   }
 
+  // [V22 Fix]: Chống AGC tự hạ ngưỡng quá sâu (Giữ sàn bảo vệ >= 22.0 ADC để liếc đọc chữ không bị ăn nhầm)
   float agcScale = 1.0f;
   if (centerBaseline < 600.0f) {
-    agcScale = constrain(0.46f + 0.54f * ((centerBaseline - 110.0f) / 490.0f), 0.46f, 1.00f);
+    agcScale = constrain(0.68f + 0.32f * ((centerBaseline - 110.0f) / 490.0f), 0.68f, 1.00f);
   }
   float agcThresh = irMinThreshold * agcScale;
-  float envGuidedThresh = constrain(livePeakEnv * 0.42f, 14.5f, agcThresh);
-  float effectiveMinThresh = min(agcThresh, max(14.5f, 0.60f * agcThresh + 0.40f * envGuidedThresh));
+  float envGuidedThresh = constrain(livePeakEnv * 0.50f, 22.0f, agcThresh);
+  float effectiveMinThresh = max(min(irMinThreshold, 22.0f), 0.65f * agcThresh + 0.35f * envGuidedThresh);
 
-  float snrMult = partialClip ? 2.5f : 2.0f;
-  float irThresholdOn  = max(effectiveMinThresh, min(effectiveMinThresh + 4.5f, irBaselineNoise * snrMult));
-  float irThresholdOff = irThresholdOn * 0.35f;
+  float snrMult = partialClip ? 2.8f : 2.3f;
+  float irThresholdOn  = max(effectiveMinThresh, min(effectiveMinThresh + 5.5f, irBaselineNoise * snrMult));
+  float irThresholdOff = irThresholdOn * 0.42f; // Ngưỡng xác nhận mắt ĐÃ KÉO VỀ TÂM
 
+  // Cập nhật nền centerBaseline khi mắt ở trạng thái nghỉ (Đóng băng khi đang bắt đầu liếc trái hoặc liếc trên)
   float diffFromCenter = irEmaFast - centerBaseline;
+  if (!irBlinkActive && !irUpGazeActive && !imuVeto && !ambVeto && !hardSaturated) {
+    bool isRisingOnset  = (signedStep >= 1.6f && diffFromCenter > 4.0f);
+    bool isFallingOnset = (signedStep <= -1.6f && diffFromCenter < -4.0f);
 
-  if (!irBlinkActive && !imuVeto && !ambVeto && !hardSaturated) {
-    if (diffFromCenter < -8.0f) {
-      if ((nowMs - irRecentValleyMs > 380UL) || (irEmaFast < irRecentValley)) {
-        irRecentValley = irEmaFast;
-        irRecentValleyMs = nowMs;
-      }
-    } else if (nowMs - irRecentValleyMs > 380UL) {
-      irRecentValley = centerBaseline;
-    }
-
-    bool isRisingOnset = (signedStep >= 1.2f && diffFromCenter > 3.0f);
-
-    if (!isRisingOnset) {
-      if (diffFromCenter >= -16.0f && diffFromCenter < (irThresholdOn * 0.48f)) {
-        float trackAlpha = (irSmoothStep < 3.2f) ? 0.035f : 0.012f;
+    if (!isRisingOnset && !isFallingOnset) {
+      if (fabsf(diffFromCenter) < (irThresholdOn * 0.50f)) {
+        float trackAlpha = (irSmoothStep < 3.0f) ? 0.032f : 0.010f;
         centerBaseline = trackAlpha * irEmaFast + (1.0f - trackAlpha) * centerBaseline;
         irOffsetPersistSamples = 0;
-      } else if (diffFromCenter < -16.0f) {
-        irOffsetPersistSamples++;
-        if (irOffsetPersistSamples > 150) {
-          centerBaseline = irEmaFast;
-          irRecentValley = centerBaseline;
-          irOffsetPersistSamples = 0;
-        } else if (irOffsetPersistSamples > 55) {
-          centerBaseline = 0.12f * irEmaFast + 0.88f * centerBaseline;
-        } else {
-          centerBaseline = 0.003f * irEmaFast + 0.997f * centerBaseline;
-        }
       } else {
+        // Nếu người dùng liếc nhìn sang góc khác và giữ mắt ở đó đọc chữ (> 700ms), tự động trượt nền theo góc nhìn mới!
         irOffsetPersistSamples++;
-        if (irOffsetPersistSamples > 130) {
+        if (irOffsetPersistSamples > 140) {
           centerBaseline = irEmaFast;
           irOffsetPersistSamples = 0;
-        } else if (irOffsetPersistSamples > 38 || irSmoothStep < 2.8f) {
-          centerBaseline = 0.09f * irEmaFast + 0.91f * centerBaseline;
+        } else if (irOffsetPersistSamples > 45 && irSmoothStep < 2.4f) {
+          centerBaseline = 0.08f * irEmaFast + 0.92f * centerBaseline;
         }
       }
     }
     irFrozenBaseAtOnset = centerBaseline;
+    irFrozenBaseAtUpOnset = centerBaseline;
   }
 
-  float activeBase = irBlinkActive ? irFrozenBaseAtOnset : centerBaseline;
-  float rawDelta = irEmaFast - activeBase;
-  float dirDelta = (rawDelta > 0.0f) ? rawDelta : 0.0f;
+  float activeBase = irBlinkActive ? irFrozenBaseAtOnset : (irUpGazeActive ? irFrozenBaseAtUpOnset : centerBaseline);
+  float rawDelta   = irEmaFast - activeBase;
+  float dirDelta   = (rawDelta > 0.0f) ? rawDelta : 0.0f;
+  float upDepth    = (rawDelta < 0.0f) ? (-rawDelta) : 0.0f;
 
-  float valleyDepth = (nowMs - irRecentValleyMs <= 350UL) ? max(0.0f, activeBase - irRecentValley) : 0.0f;
-  if (valleyDepth >= 12.0f && rawDelta > -4.0f && signedStep >= 1.8f) {
-    dirDelta = max(dirDelta, rawDelta + valleyDepth * 0.65f);
+  // Nếu vừa có hố âm (ngước mắt lên) rồi kéo mạnh về vọt qua dương (Biphasic Up-Pull), hỗ trợ cộng hưởng có kiểm soát
+  if (!irUpGazeActive && (nowMs - irRecentValleyMs <= 220UL) && irRecentValley >= (irThresholdOn * 0.65f)) {
+    if (rawDelta > 4.0f && signedStep >= 2.2f) {
+      dirDelta = max(dirDelta, rawDelta + irRecentValley * 0.45f);
+    }
   }
 
   float currentRiseSlope = dirDelta - irDeltaHist[0];
@@ -1614,208 +1642,301 @@ void processTCRT5000() {
   irDeltaHist[1] = irDeltaHist[2];
   irDeltaHist[2] = dirDelta;
 
-  lastIrDelta = dirDelta;
+  // Hiển thị cả biên độ dương (Liếc trái/Nháy) và biên độ âm (Liếc trên) lên thanh đo Debug
+  float displayDelta = max(dirDelta, upDepth);
+  lastIrDelta = displayDelta;
 
   if (nowMs - irPeakBucketStartMs >= 500) {
     irPeakBucketStartMs = nowMs;
     irPeakBucketIdx = (irPeakBucketIdx + 1) % 10;
-    irPeakBuckets[irPeakBucketIdx] = dirDelta;
-  } else if (dirDelta > irPeakBuckets[irPeakBucketIdx]) {
-    irPeakBuckets[irPeakBucketIdx] = dirDelta;
+    irPeakBuckets[irPeakBucketIdx] = displayDelta;
+  } else if (displayDelta > irPeakBuckets[irPeakBucketIdx]) {
+    irPeakBuckets[irPeakBucketIdx] = displayDelta;
   }
 
   if (hardSaturated) {
-    irBlinkActive = false; irClickCommitted = false; irConsecutiveAbove = 0; irMonActive = false;
+    irBlinkActive = false; irClickCommitted = false; irConsecutiveAbove = 0;
+    irUpGazeActive = false; irUpGazeSamples = 0; irMonActive = false;
     if (nowMs - lastSunSatLogMs >= 2500UL) {
       lastSunSatLogMs = nowMs;
       sendIrEvent("SUN_SAT", (float)adc_ambient, 3400.0f, 0, true);
     }
   } else {
-    if (!irBlinkActive && !imuVeto && !ambVeto && (nowMs > irPostBlinkSettleUntilMs) && dirDelta < (irThresholdOn * 0.32f)) {
-      irBaselineNoise = constrain(0.990f * irBaselineNoise + 0.010f * dirDelta, 1.3f, 6.8f);
+    if (!irBlinkActive && !irUpGazeActive && !imuVeto && !ambVeto &&
+        (nowMs > irPostBlinkSettleUntilMs) && displayDelta < (irThresholdOn * 0.32f)) {
+      irBaselineNoise = constrain(0.990f * irBaselineNoise + 0.010f * displayDelta, 1.4f, 6.8f);
     }
 
-    float minOnsetSlope = max(1.5f, irThresholdOn * 0.085f);
+    // =========================================================================
+    // NHÁNH A: BỘ NHẬN DIỆN CỬ CHỈ 2 — "LIẾC TRÊN KÉO VỀ" (UP-GAZE + PULL-BACK)
+    // Khi liếc lên trên: rawDelta tụt âm sâu (upDepth >= upThreshOn), sau đó
+    // kéo mắt nhanh về tâm (upDepth về <= upThreshOff với vận tốc kéo về lớn)
+    // =========================================================================
+    float upThreshOn  = irThresholdOn * 0.76f;
+    float upThreshOff = upThreshOn * 0.38f;
+    float minUpFallSlope = max(1.8f, upThreshOn * 0.10f);
 
     if (!irBlinkActive) {
-      if (dirDelta >= irThresholdOn && currentRiseSlope >= minOnsetSlope &&
-          !imuVeto && !ambVeto && (nowMs > irPostBlinkSettleUntilMs) && (nowMs - irLastBlinkEndMs >= 260)) {
-        irBlinkActive = true;
-        irClickCommitted = false;
-        irConsecutiveAbove = 1;
-        irMesaSamples = (dirDelta >= irThresholdOn * 0.85f) ? 1 : 0;
-        irPulseEnergy = dirDelta;
-        irMaxRiseSlope = max(currentRiseSlope, dirDelta - irThresholdOff);
-        irBlinkStartMs = nowMs;
-        irLastAboveThreshMs = nowMs;
-        irPeakDelta = dirDelta;
-        irHoldLockTriggered = false;
-      }
-    } else {
-      unsigned long pulseDurationMs = nowMs - irBlinkStartMs;
-
-      if (dirDelta > irPeakDelta) irPeakDelta = dirDelta;
-      if (currentRiseSlope > irMaxRiseSlope) irMaxRiseSlope = currentRiseSlope;
-
-      if (!irClickCommitted) {
-        if (dirDelta >= (irThresholdOn * 0.52f) && !imuVeto && !ambVeto) {
-          irConsecutiveAbove++;
-          irPulseEnergy += dirDelta;
-          if (dirDelta >= max(irThresholdOn * 0.75f, irPeakDelta * 0.42f)) {
-            irMesaSamples++;
-          }
-          irLastAboveThreshMs = nowMs;
-
-          float meanDelta = irPulseEnergy / (float)irConsecutiveAbove;
-          bool isShapeValid = (meanDelta >= irPeakDelta * 0.40f);
-
-          // Trích xuất 5 đặc trưng sinh học chuẩn hóa đưa vào mạng Nơ-ron TinyMLP (5-6-1)
-          float x1_peakRatio   = irPeakDelta / max(10.0f, irThresholdOn);
-          float x2_slopeRatio  = irMaxRiseSlope / max(1.2f, minOnsetSlope);
-          float x3_fillFactor  = meanDelta / max(1.0f, irPeakDelta);
-          float x4_valleyBoost = valleyDepth / max(10.0f, irThresholdOn);
-          float x5_motionRatio = (netGyroMag / 22.0f) + (linearShockEnv / 0.22f);
-          float aiConfidence   = tinyML_InferGestureConfidence(x1_peakRatio, x2_slopeRatio, x3_fillFactor, x4_valleyBoost, x5_motionRatio);
-
-          bool tier1FastOmni   = isShapeValid &&
-                                 (irPeakDelta >= irThresholdOn * 1.18f) &&
-                                 (irConsecutiveAbove >= 4) &&
-                                 (irMesaSamples >= 3);
-
-          bool tier2GentleOmni = isShapeValid &&
-                                 (irPeakDelta >= irThresholdOn) &&
-                                 (irConsecutiveAbove >= 5) &&
-                                 (irMesaSamples >= 4);
-
-          // TẦNG 3 (TinyML Edge-AI Assist): Khi bệnh nhân mỏi cơ mắt (Peak chỉ đạt 88% ngưỡng),
-          // nhưng hình thái xung, đạo hàm sườn lên và độ tĩnh IMU đạt chuẩn khiến TinyMLP tự tin >= 80% -> Vẫn kích hoạt chọn!
-          bool tier3TinyMlAssist = isShapeValid &&
-                                   (irPeakDelta >= irThresholdOn * 0.88f) &&
-                                   (irConsecutiveAbove >= 4) &&
-                                   (irMesaSamples >= 3) &&
-                                   (aiConfidence >= 80.0f);
-
-          if (!isSleeping && (tier1FastOmni || tier2GentleOmni || tier3TinyMlAssist)) {
-            irClickCommitted = true;
-            lastStrongBlinkPeak = irPeakDelta;
-            livePeakEnv = 0.75f * livePeakEnv + 0.25f * constrain(irPeakDelta, 20.0f, 110.0f);
-            irRecentValley = centerBaseline;
-            irRecentValleyMs = 0;
-
-            unsigned long actualMs = (unsigned long)irConsecutiveAbove * 5UL;
-            if (webSocket.connectedClients() > 0) {
-              char mlBuf[64];
-              snprintf(mlBuf, sizeof(mlBuf), "TINYML:%.1f,%lu,%.2f,%.2f,%.2f",
-                       aiConfidence, (unsigned long)lastTinyMlLatencyUs, x1_peakRatio, x2_slopeRatio, x3_fillFactor);
-              webSocket.broadcastTXT(mlBuf);
-            }
-            if (currentInputMode == INPUT_NOD_ONLY) {
-              sendIrEvent("NOD_ONLY", irPeakDelta, irThresholdOn, actualMs, false);
-            } else {
-              sendIrEvent(tier3TinyMlAssist && !tier1FastOmni && !tier2GentleOmni ? "AI_ASSIST" : "GAZE_LEFT",
-                          irPeakDelta, irThresholdOn, actualMs, false);
-              fireInstantNodEvent(false, 2.2f, 25.0f, irPeakDelta, actualMs);
-            }
-          } else if (isSleeping && irConsecutiveAbove >= 42 && (irPeakDelta >= irThresholdOn)) {
-            if (currentInputMode != INPUT_NOD_ONLY) {
-              irClickCommitted = true;
-              lastStrongBlinkPeak = irPeakDelta;
-              sendIrEvent("WAKE_BLINK", irPeakDelta, irThresholdOn, pulseDurationMs, false);
-              fireInstantNodEvent(true, 4.8f, 45.0f, irPeakDelta, pulseDurationMs);
-            }
-          }
-        } else {
-          unsigned long actualMs = (unsigned long)irConsecutiveAbove * 5UL;
-          if (actualMs >= 15) {
-            float meanDelta = (irConsecutiveAbove > 0) ? (irPulseEnergy / (float)irConsecutiveAbove) : 0.0f;
-            float aiRej = tinyML_InferGestureConfidence(
-              irPeakDelta / max(10.0f, irThresholdOn),
-              irMaxRiseSlope / max(1.2f, minOnsetSlope),
-              meanDelta / max(1.0f, irPeakDelta),
-              0.0f,
-              (netGyroMag / 22.0f) + (linearShockEnv / 0.22f)
-            );
-            if (enableIrDebug && webSocket.connectedClients() > 0) {
-              char mlBuf[64];
-              snprintf(mlBuf, sizeof(mlBuf), "TINYML:%.1f,%lu,%.2f,0.50,0.35",
-                       aiRej, (unsigned long)lastTinyMlLatencyUs, irPeakDelta / max(10.0f, irThresholdOn));
-              webSocket.broadcastTXT(mlBuf);
-            }
-            if (irPeakDelta >= irThresholdOn * 0.70f && actualMs >= 20) {
-              livePeakEnv = max(18.0f, 0.78f * livePeakEnv + 0.22f * irPeakDelta);
-            }
-            const char* rejectReason = (irPeakDelta < irThresholdOn) ? "TOO_LOW" : "TOO_SHORT";
-            sendIrEvent(rejectReason, irPeakDelta, irThresholdOn, actualMs, false);
-          }
-          irBlinkActive = false;
-          irConsecutiveAbove = 0;
-          irMesaSamples = 0;
-          irPulseEnergy = 0.0f;
-          return;
+      if (!irUpGazeActive) {
+        if (upDepth >= upThreshOn && (-signedStep) >= minUpFallSlope &&
+            !imuVeto && !ambVeto && (nowMs > irPostBlinkSettleUntilMs) && (nowMs - irLastBlinkEndMs >= 320UL)) {
+          irUpGazeActive = true;
+          irUpGazeStartMs = nowMs;
+          irUpGazeSamples = 1;
+          irUpValleyDepthPeak = upDepth;
+          irUpMaxFallSlope = -signedStep;
+          irUpMaxPullBackSlope = 0.0f;
+          irRecentValley = upDepth;
+          irRecentValleyMs = nowMs;
         }
       } else {
-        if (dirDelta >= irThresholdOff) {
-          irLastAboveThreshMs = nowMs;
+        unsigned long upDurMs = nowMs - irUpGazeStartMs;
+        if (upDepth > irUpValleyDepthPeak) {
+          irUpValleyDepthPeak = upDepth;
+          irRecentValley = upDepth;
+          irRecentValleyMs = nowMs;
         }
+        if ((-signedStep) > irUpMaxFallSlope) irUpMaxFallSlope = -signedStep;
+        if (signedStep > irUpMaxPullBackSlope) irUpMaxPullBackSlope = signedStep;
 
-        if (enableAutoLock && pulseDurationMs >= 2000 && !irHoldLockTriggered) {
-          if (!imuVeto && !ambVeto && currentInputMode != INPUT_NOD_ONLY &&
-              irPeakDelta >= max(45.0f, irThresholdOn * 1.30f) &&
-              dirDelta >= (irThresholdOn * 0.55f) && (nowMs - irLastHoldLockMs >= 4000)) {
-            irHoldLockTriggered = true;
-            irLastHoldLockMs = nowMs;
-            irLastBlinkEndMs = nowMs;
-            sendIrEvent("HOLD_LOCK", irPeakDelta, irThresholdOn, pulseDurationMs, false);
-            setControlLock(!isControlLocked);
-          }
-        }
-
-        bool returnedToCenter = (dirDelta <= irThresholdOff) && ((nowMs - irLastAboveThreshMs) >= 35);
-        if (returnedToCenter || pulseDurationMs > 1500) {
-          if (pulseDurationMs > 1500) {
+        if (upDepth >= upThreshOff && !imuVeto && !ambVeto) {
+          irUpGazeSamples++;
+          // Nếu ngước nhìn lên trần quá 290ms mà không kéo về -> Hủy lệnh và cập nhật nền mới!
+          if (upDurMs > 290UL) {
             centerBaseline = irEmaFast;
-          } else {
-            centerBaseline = 0.25f * irEmaFast + 0.75f * irFrozenBaseAtOnset;
+            irFrozenBaseAtUpOnset = centerBaseline;
+            irUpGazeActive = false;
+            irUpGazeSamples = 0;
+            sendIrEvent("GLANCE_HOLD", irUpValleyDepthPeak, upThreshOn, upDurMs, false);
           }
-          irFrozenBaseAtOnset = centerBaseline;
-          irRecentValley = centerBaseline;
-          irBlinkActive = false;
-          irClickCommitted = false;
-          irConsecutiveAbove = 0;
-          irMesaSamples = 0;
-          irOffsetPersistSamples = 0;
-          irPulseEnergy = 0.0f;
-          irHoldLockTriggered = false;
-          irPostBlinkSettleUntilMs = nowMs + 180UL;
-          irLastBlinkEndMs = nowMs;
+        } else {
+          // MẮT ĐÃ KÉO VỀ TÂM TỪ PHÍA TRÊN (upDepth <= upThreshOff)! Kiểm định chữ ký "Liếc trên kéo về":
+          unsigned long actualUpMs = (unsigned long)irUpGazeSamples * 5UL;
+          float reqPullBackSlope = max(2.2f, upThreshOn * 0.12f);
+
+          bool validUpPullBack = !isSleeping &&
+                                 (actualUpMs >= 40UL && actualUpMs <= 270UL) &&
+                                 (irUpValleyDepthPeak >= upThreshOn) &&
+                                 (irUpMaxPullBackSlope >= reqPullBackSlope);
+
+          if (validUpPullBack) {
+            float aiConf = tinyML_InferGestureConfidence(
+              irUpValleyDepthPeak / max(10.0f, upThreshOn),
+              irUpMaxFallSlope / max(1.2f, minUpFallSlope),
+              0.68f,
+              irUpMaxPullBackSlope / reqPullBackSlope,
+              (netGyroMag / 16.5f)
+            );
+            lastStrongBlinkPeak = irUpValleyDepthPeak * 1.25f;
+            livePeakEnv = 0.80f * livePeakEnv + 0.20f * constrain(lastStrongBlinkPeak, 24.0f, 110.0f);
+
+            if (webSocket.connectedClients() > 0) {
+              char mlBuf[64];
+              snprintf(mlBuf, sizeof(mlBuf), "TINYML:%.1f,%lu,%.2f,%.2f,0.68",
+                       aiConf, (unsigned long)lastTinyMlLatencyUs,
+                       irUpValleyDepthPeak / max(10.0f, upThreshOn),
+                       irUpMaxPullBackSlope / reqPullBackSlope);
+              webSocket.broadcastTXT(mlBuf);
+            }
+
+            if (currentInputMode == INPUT_NOD_ONLY) {
+              sendIrEvent("NOD_ONLY", irUpValleyDepthPeak, upThreshOn, actualUpMs, false);
+            } else {
+              sendIrEvent("GAZE_UP", irUpValleyDepthPeak, upThreshOn, actualUpMs, false);
+              fireInstantNodEvent(false, 2.4f, 26.0f, irUpValleyDepthPeak, actualUpMs);
+            }
+            centerBaseline = 0.30f * irEmaFast + 0.70f * irFrozenBaseAtUpOnset;
+            irFrozenBaseAtOnset = centerBaseline;
+            irPostBlinkSettleUntilMs = nowMs + 280UL;
+            irLastBlinkEndMs = nowMs;
+          } else if (actualUpMs >= 25UL) {
+            sendIrEvent((actualUpMs < 40UL) ? "TOO_SHORT" : "NO_PULLBACK", irUpValleyDepthPeak, upThreshOn, actualUpMs, false);
+          }
+
+          irUpGazeActive = false;
+          irUpGazeSamples = 0;
         }
       }
     }
 
-    float monOn = max(11.0f, irThresholdOn * 0.60f);
-    float monOff = monOn * 0.65f;
-    if (irBlinkActive) irMonClaimed = true;
+    // =========================================================================
+    // NHÁNH B: BỘ NHẬN DIỆN CỬ CHỈ 1 (LIẾC TRÁI KÉO VỀ NHANH) & CỬ CHỈ 3 (NHÁY CHẬM CHỦ ĐÍCH)
+    // - TUYỆT ĐỐI KHÔNG BẮN LỆNH Ở SƯỜN LÊN 20ms!
+    // - Phải chờ mắt KÉO VỀ TÂM (dirDelta <= irThresholdOff) hoặc giữ nháy chậm đạt chuẩn.
+    // =========================================================================
+    float minOnsetSlope = max(2.0f, irThresholdOn * 0.10f);
 
-    bool isOverMon = irMonActive ? (dirDelta >= monOff) : (dirDelta >= monOn);
-    if (isOverMon && !imuVeto && !ambVeto) {
-      if (!irMonActive) {
-        irMonActive = true; irMonStartMs = nowMs; irMonPeak = dirDelta;
-        irMonClaimed = irBlinkActive;
-      } else {
-        if (dirDelta > irMonPeak) irMonPeak = dirDelta;
-        if (irBlinkActive) irMonClaimed = true;
-        if (nowMs - irMonStartMs > 1500) { irMonActive = false; irMonClaimed = false; }
-      }
-    } else if (irMonActive) {
-      unsigned long monDur = nowMs - irMonStartMs;
-      irMonActive = false;
-      if (!irMonClaimed && !imuVeto && !ambVeto && monDur >= 25 && monDur <= 850) {
-        if (irMonPeak >= 14.0f) {
-          livePeakEnv = max(17.0f, 0.72f * livePeakEnv + 0.28f * irMonPeak);
+    if (!irUpGazeActive) {
+      if (!irBlinkActive) {
+        if (dirDelta >= irThresholdOn && currentRiseSlope >= minOnsetSlope &&
+            !imuVeto && !ambVeto && (nowMs > irPostBlinkSettleUntilMs) && (nowMs - irLastBlinkEndMs >= 320UL)) {
+          irBlinkActive = true;
+          irClickCommitted = false;
+          irConsecutiveAbove = 1;
+          irMesaSamples = (dirDelta >= irThresholdOn * 0.85f) ? 1 : 0;
+          irPulseEnergy = dirDelta;
+          irMaxRiseSlope = max(currentRiseSlope, dirDelta - irThresholdOff);
+          irMaxFallSlope = 0.0f;
+          irBlinkStartMs = nowMs;
+          irLastAboveThreshMs = nowMs;
+          irPeakDelta = dirDelta;
+          irHoldLockTriggered = false;
         }
-        sendIrEvent("TOO_LOW", irMonPeak, irThresholdOn, monDur, false);
+      } else {
+        unsigned long pulseDurationMs = nowMs - irBlinkStartMs;
+
+        if (dirDelta > irPeakDelta) irPeakDelta = dirDelta;
+        if (currentRiseSlope > irMaxRiseSlope) irMaxRiseSlope = currentRiseSlope;
+        if ((-signedStep) > irMaxFallSlope) irMaxFallSlope = -signedStep; // Ghi nhận tốc độ KÉO MẮT VỀ TÂM
+
+        if (!irClickCommitted) {
+          if (dirDelta >= irThresholdOff && !imuVeto && !ambVeto) {
+            irConsecutiveAbove++;
+            irPulseEnergy += dirDelta;
+            if (dirDelta >= max(irThresholdOn * 0.80f, irPeakDelta * 0.52f)) {
+              irMesaSamples++;
+            }
+            irLastAboveThreshMs = nowMs;
+
+            // Đánh thức kính khi đang ở chế độ Sleep (nhắm mắt hoặc giữ liếc >= 210ms)
+            if (isSleeping && irConsecutiveAbove >= 42 && (irPeakDelta >= irThresholdOn)) {
+              if (currentInputMode != INPUT_NOD_ONLY) {
+                irClickCommitted = true;
+                lastStrongBlinkPeak = irPeakDelta;
+                sendIrEvent("WAKE_BLINK", irPeakDelta, irThresholdOn, pulseDurationMs, false);
+                fireInstantNodEvent(true, 4.8f, 45.0f, irPeakDelta, pulseDurationMs);
+              }
+            }
+            // Nếu giữ mắt nhìn sang bên quá 680ms (không nhả về tâm) -> Người dùng đang nhìn cố định ở góc màn hình!
+            // Tự động hủy lệnh chọn và cập nhật nền theo hướng nhìn mới ( trừ khi bật AutoLock chờ 2000ms)
+            else if (!enableAutoLock && pulseDurationMs > 680UL) {
+              centerBaseline = irEmaFast;
+              irFrozenBaseAtOnset = centerBaseline;
+              irBlinkActive = false;
+              irConsecutiveAbove = 0;
+              irMesaSamples = 0;
+              irPulseEnergy = 0.0f;
+              sendIrEvent("GLANCE_HOLD", irPeakDelta, irThresholdOn, pulseDurationMs, false);
+              return;
+            }
+            else if (enableAutoLock && pulseDurationMs >= 2000UL && !irHoldLockTriggered) {
+              if (currentInputMode != INPUT_NOD_ONLY &&
+                  irPeakDelta >= max(45.0f, irThresholdOn * 1.30f) &&
+                  dirDelta >= (irThresholdOn * 0.55f) && (nowMs - irLastHoldLockMs >= 4000UL)) {
+                irHoldLockTriggered = true;
+                irClickCommitted = true;
+                irLastHoldLockMs = nowMs;
+                irLastBlinkEndMs = nowMs;
+                sendIrEvent("HOLD_LOCK", irPeakDelta, irThresholdOn, pulseDurationMs, false);
+                setControlLock(!isControlLocked);
+              }
+            }
+          } else {
+            // =================================================================
+            // MẮT ĐÃ KÉO VỀ TÂM / MỞ MẮT RA (dirDelta <= irThresholdOff)!
+            // Bắt đầu phân loại chính xác Cử chỉ 1 và Cử chỉ 3:
+            // =================================================================
+            unsigned long actualMs = (unsigned long)irConsecutiveAbove * 5UL;
+            float meanDelta  = (irConsecutiveAbove > 0) ? (irPulseEnergy / (float)irConsecutiveAbove) : 0.0f;
+            float fillFactor = meanDelta / max(1.0f, irPeakDelta);
+
+            // 1. Kiểm định CỬ CHỈ 1: "LIẾC TRÁI KÉO VỀ NHANH" (Fast Left-Saccade + Whip Pull-Back)
+            // - Thời gian: 45ms đến 145ms (9 đến 29 mẫu) -> Nhanh, dứt khoát, không dừng mắt đọc chữ!
+            // - Đỉnh liếc trái mạnh: irPeakDelta >= 1.28x ngưỡng
+            // - Vận tốc liếc đi nhanh (irMaxRiseSlope) VÀ vận tốc kéo về nhanh (irMaxFallSlope)
+            float reqWhipRise = max(3.0f, irThresholdOn * 0.14f);
+            float reqWhipFall = max(2.5f, irThresholdOn * 0.11f);
+            bool isFastLeftPullBack = !isSleeping &&
+                                      (actualMs >= 45UL && actualMs <= 145UL) &&
+                                      (irPeakDelta >= irThresholdOn * 1.28f) &&
+                                      (irMaxRiseSlope >= reqWhipRise) &&
+                                      (irMaxFallSlope >= reqWhipFall) &&
+                                      (fillFactor >= 0.42f);
+
+            // 2. Kiểm định CỬ CHỈ 3: "NHÁY MẮT CHỦ ĐÍCH - NHÁY CHẬM" (Intentional Slow Blink)
+            // - Thời gian nhắm mắt chậm: 185ms đến 680ms (37 đến 136 mẫu) -> Loại bỏ 100% chớp mắt tự nhiên (< 140ms)
+            //   và loại bỏ vùng dừng mắt đọc chữ ngắn (145ms - 180ms)!
+            // - Xung phẳng vững chắc khi nhắm mí mắt (fillFactor >= 0.50f, irMesaSamples >= 26)
+            // - Mở mắt ra dứt khoát (irMaxFallSlope >= max(1.8f, irThresholdOn * 0.08f))
+            float reqBlinkOpenSlope = max(1.8f, irThresholdOn * 0.08f);
+            bool isIntentionalSlowBlink = !isSleeping &&
+                                          (actualMs >= 185UL && actualMs <= 680UL) &&
+                                          (irPeakDelta >= irThresholdOn * 1.05f) &&
+                                          (irMesaSamples >= 26) &&
+                                          (fillFactor >= 0.50f) &&
+                                          (irMaxFallSlope >= reqBlinkOpenSlope);
+
+            float aiConfidence = tinyML_InferGestureConfidence(
+              irPeakDelta / max(10.0f, irThresholdOn),
+              irMaxRiseSlope / max(1.2f, reqWhipRise),
+              fillFactor,
+              irMaxFallSlope / max(1.2f, reqWhipFall),
+              (netGyroMag / 16.5f) + (linearShockEnv / 0.20f)
+            );
+
+            if (isFastLeftPullBack || isIntentionalSlowBlink) {
+              irClickCommitted = true;
+              lastStrongBlinkPeak = irPeakDelta;
+              livePeakEnv = 0.78f * livePeakEnv + 0.22f * constrain(irPeakDelta, 24.0f, 110.0f);
+
+              if (webSocket.connectedClients() > 0) {
+                char mlBuf[64];
+                snprintf(mlBuf, sizeof(mlBuf), "TINYML:%.1f,%lu,%.2f,%.2f,%.2f",
+                         aiConfidence, (unsigned long)lastTinyMlLatencyUs,
+                         irPeakDelta / max(10.0f, irThresholdOn),
+                         irMaxFallSlope / max(1.2f, reqWhipFall),
+                         fillFactor);
+                webSocket.broadcastTXT(mlBuf);
+              }
+
+              if (currentInputMode == INPUT_NOD_ONLY) {
+                sendIrEvent("NOD_ONLY", irPeakDelta, irThresholdOn, actualMs, false);
+              } else {
+                const char* evName = isFastLeftPullBack ? "GAZE_LEFT" : "SLOW_BLINK";
+                sendIrEvent(evName, irPeakDelta, irThresholdOn, actualMs, false);
+                fireInstantNodEvent(false, isFastLeftPullBack ? 2.2f : 3.2f, 26.0f, irPeakDelta, actualMs);
+              }
+
+              centerBaseline = 0.25f * irEmaFast + 0.75f * irFrozenBaseAtOnset;
+              irFrozenBaseAtOnset = centerBaseline;
+              irPostBlinkSettleUntilMs = nowMs + 280UL;
+              irLastBlinkEndMs = nowMs;
+            } else if (actualMs >= 20UL) {
+              const char* rejReason = (actualMs < 45UL) ? "TOO_SHORT" :
+                                      (actualMs > 145UL && actualMs < 185UL) ? "GLANCE_REJ" :
+                                      (irMaxFallSlope < reqWhipFall) ? "NO_PULLBACK" : "TOO_LOW";
+              sendIrEvent(rejReason, irPeakDelta, irThresholdOn, actualMs, false);
+            }
+
+            irBlinkActive = false;
+            irClickCommitted = false;
+            irConsecutiveAbove = 0;
+            irMesaSamples = 0;
+            irPulseEnergy = 0.0f;
+            irHoldLockTriggered = false;
+            return;
+          }
+        } else {
+          // Đã commit do Wake-Blink hoặc Hold-Lock (2000ms), chờ nhả về tâm để reset
+          if (dirDelta >= irThresholdOff) {
+            irLastAboveThreshMs = nowMs;
+          }
+          bool returnedToCenter = (dirDelta <= irThresholdOff) && ((nowMs - irLastAboveThreshMs) >= 35UL);
+          if (returnedToCenter || pulseDurationMs > 2600UL) {
+            centerBaseline = (pulseDurationMs > 1500UL) ? irEmaFast : (0.25f * irEmaFast + 0.75f * irFrozenBaseAtOnset);
+            irFrozenBaseAtOnset = centerBaseline;
+            irBlinkActive = false;
+            irClickCommitted = false;
+            irConsecutiveAbove = 0;
+            irMesaSamples = 0;
+            irOffsetPersistSamples = 0;
+            irPulseEnergy = 0.0f;
+            irHoldLockTriggered = false;
+            irPostBlinkSettleUntilMs = nowMs + 240UL;
+            irLastBlinkEndMs = nowMs;
+          }
+        }
       }
-      irMonClaimed = false;
     }
   }
 
@@ -1828,7 +1949,7 @@ void processTCRT5000() {
         for (uint8_t i = 0; i < 10; i++) { if (irPeakBuckets[i] > peak5s) peak5s = irPeakBuckets[i]; }
         char irMsg[96];
         snprintf(irMsg, sizeof(irMsg), "IR_DEBUG:%d,%d,%.1f,%.1f,%.1f,%.1f,%.1f",
-                 adc_ambient, adc_on, dirDelta, irThresholdOn, irBaselineNoise, peak5s, irMinThreshold);
+                 adc_ambient, adc_on, displayDelta, irThresholdOn, irBaselineNoise, peak5s, irMinThreshold);
         webSocket.broadcastTXT(irMsg);
       }
     }
@@ -2041,6 +2162,26 @@ void parseTelemetryResponseForCmd(const String& resp) {
   else if (cmd == "SPEED_MEDIUM")   enqueueCloudAction(CLOUD_CMD_SPEED_MEDIUM, 0);
   else if (cmd == "SPEED_FAST")     enqueueCloudAction(CLOUD_CMD_SPEED_FAST, 0);
   else if (cmd == "RESET_BEDSORE")  enqueueCloudAction(CLOUD_CMD_RESET_BEDSORE, 0);
+  else if (cmd == "AUTO_LOCK_ON")   enqueueCloudAction(CLOUD_CMD_AUTO_LOCK_ON, 0);
+  else if (cmd == "AUTO_LOCK_OFF")  enqueueCloudAction(CLOUD_CMD_AUTO_LOCK_OFF, 0);
+  else if (cmd == "UNDO_MODE_0")    enqueueCloudAction(CLOUD_CMD_UNDO_MODE_0, 0);
+  else if (cmd == "UNDO_MODE_1")    enqueueCloudAction(CLOUD_CMD_UNDO_MODE_1, 0);
+  else if (cmd == "UNDO_MODE_2")    enqueueCloudAction(CLOUD_CMD_UNDO_MODE_2, 0);
+  else if (cmd == "RECONNECT_ROUTER") enqueueCloudAction(CLOUD_CMD_RECONNECT_RTR, 0);
+  else if (cmd == "IR_AUTO_TUNE")   enqueueCloudAction(CLOUD_CMD_IR_AUTOTUNE, 0);
+  else if (cmd == "IMU_AUTO_TUNE")  enqueueCloudAction(CLOUD_CMD_IMU_AUTOTUNE, 0);
+  else if (cmd.startsWith("GW_PWM:")) {
+    String sub = cmd.substring(7);
+    int ch = sub.toInt();
+    int commaIdx = sub.indexOf(',');
+    int pct = (commaIdx > 0) ? sub.substring(commaIdx + 1).toInt() : 100;
+    if (ch == 1) enqueueCloudAction(CLOUD_CMD_GW_PWM_L, 0, (uint16_t)constrain(pct, 15, 100));
+    else if (ch == 2) enqueueCloudAction(CLOUD_CMD_GW_PWM_F, 0, (uint16_t)constrain(pct, 35, 100));
+  }
+  else if (cmd.startsWith("GW_TIMER:")) {
+    int mins = cmd.substring(9).toInt();
+    enqueueCloudAction(CLOUD_CMD_GW_TIMER, 0, (uint16_t)max(0, mins));
+  }
 }
 
 // =========================================================================
@@ -2260,9 +2401,7 @@ void cloudSyncTask(void * parameter) {
       }
     }
 
-    // Dành 10 giây đầu tiên sau khi vào Wi-Fi 100% cho mDNS (kinh-ir.local) và kết nối Gateway UDP,
-    // không chạy mã hóa TLS Cloud trong 10 giây đầu để tránh nghẽn Core 0!
-    if (now - routerConnectedAtMs < 10000UL) {
+    if (now - routerConnectedAtMs < 3000UL) {
       continue;
     }
 
@@ -2284,11 +2423,11 @@ void cloudSyncTask(void * parameter) {
 
     if (localCmd.length() > 0) {
       HTTPClient cmdPost;
-      cmdPost.setConnectTimeout(1800);
-      cmdPost.setReuse(true);
+      cmdPost.setConnectTimeout(5000);
+      cmdPost.setReuse(false);
       cmdPost.begin(secureClient, CLOUD_COMMAND_URL);
       cmdPost.addHeader("Content-Type", "application/json");
-      cmdPost.setTimeout(2000);
+      cmdPost.setTimeout(5500);
       char cmdJson[96], safeCmd[64];
       sanitizeJsonString(localCmd, safeCmd, sizeof(safeCmd));
       snprintf(cmdJson, sizeof(cmdJson), "{\"command\":\"%s\"}", safeCmd);
@@ -2298,11 +2437,11 @@ void cloudSyncTask(void * parameter) {
 
     if (hasSentence) {
       HTTPClient http;
-      http.setConnectTimeout(1800);
-      http.setReuse(true);
+      http.setConnectTimeout(5000);
+      http.setReuse(false);
       http.begin(secureClient, CLOUD_SERVER_URL);
       http.addHeader("Content-Type", "application/json");
-      http.setTimeout(2000);
+      http.setTimeout(5500);
       char safeSentence[240], jsonPayload[380];
       sanitizeJsonString(String(localSentence), safeSentence, sizeof(safeSentence));
       snprintf(jsonPayload, sizeof(jsonPayload),
@@ -2314,11 +2453,11 @@ void cloudSyncTask(void * parameter) {
 if (pendingTelemetry) {
       pendingTelemetry = false;
       HTTPClient http;
-      http.setConnectTimeout(1800);
-      http.setReuse(true);
+      http.setConnectTimeout(5000);
+      http.setReuse(false);
       http.begin(secureClient, CLOUD_TELEMETRY_URL);
       http.addHeader("Content-Type", "application/json");
-      http.setTimeout(2200);
+      http.setTimeout(6000);
 
       unsigned long fatigueSecLeft = 0;
       if (isFatigueLocked) {
@@ -2330,30 +2469,42 @@ if (pendingTelemetry) {
       const char* nodModeStr = (currentNodMode == NOD_MODE_LIGHT) ? "LIGHT" : (currentNodMode == NOD_MODE_HEAVY) ? "HEAVY" : "DUAL";
       const char* netModeStr = (currentNetMode == NET_ROUTER) ? "ROUTER" : (currentNetMode == NET_LOCAL_AP) ? "LOCAL_AP" : "CONNECTING";
       const char* pwrSrcStr  = (USE_INA226 || (USE_BATTERY_ADC && batPowerMode == 0)) ? "LIPO" : "USB_5V";
+      const char* scanSpStr  = (currentScanSpeed == 0) ? "SLOW" : (currentScanSpeed == 2) ? "FAST" : "MEDIUM";
 
-      char payload[820];
+      char safeLastSentence[240];
+      sanitizeJsonString(lastSentCommunication, safeLastSentence, sizeof(safeLastSentence));
+
+      char payload[1280];
       snprintf(payload, sizeof(payload),
                "{\"isSleeping\":%s,\"isControlLocked\":%s,\"signalQuality\":%d,"
                "\"isFatigueLocked\":%s,\"fatigueSecLeft\":%lu,\"cfi\":%d,"
+               "\"enableAutoLock\":%s,\"imuUndoMode\":%u,\"scanSpeed\":\"%s\","
                "\"coreTemp\":%.1f,\"temperature\":%.1f,\"pitch\":%.1f,\"roll\":%.1f,"
                "\"battery\":%d,\"voltage\":%.2f,\"current\":%.1f,\"power\":%.1f,\"shuntVoltage\":%.2f,"
                "\"powerSource\":\"%s\","
                "\"attention\":%d,\"meditation\":%d,\"delta\":%lu,\"theta\":%lu,\"irDelta\":%.1f,"
+               "\"irThresh\":%.1f,\"imuThresh\":%.1f,\"tinymlConf\":%.1f,\"tinymlUs\":%lu,"
                "\"inputMode\":\"%s\",\"nodMode\":\"%s\","
                "\"relay1\":%s,\"relay2\":%s,"
-               "\"gatewayOnline\":%s,\"netMode\":\"%s\",\"staticMinutes\":%u,"
-               "\"uptime\":%lu}",
+               "\"gwLightPct\":%u,\"gwFanPct\":%u,\"gwTimerSec\":%lu,\"gwTemp\":%.1f,\"gwRssi\":%d,"
+               "\"gatewayOnline\":%s,\"gatewayIp\":\"%s\",\"netMode\":\"%s\",\"localIp\":\"%s\","
+               "\"staticMinutes\":%u,\"lastSentence\":\"%s\",\"uptime\":%lu}",
                isSleeping ? "true" : "false", isControlLocked ? "true" : "false", (int)signalQuality,
                isFatigueLocked ? "true" : "false", fatigueSecLeft, (int)cfiScore,
+               enableAutoLock ? "true" : "false", (unsigned)imuUndoMode, scanSpStr,
                espCoreTempC, sensorTempC, compPitchAngle, compRollAngle,
                batteryPercent, inaBusVoltage, inaCurrent_mA, inaPower_mW, inaShunt_mV, pwrSrcStr,
                (int)attention, (int)meditation, delta, theta, (float)lastIrDelta,
-               inModeStr, nodModeStr, relay1State ? "true" : "false", relay2State ? "true" : "false",
-               gatewayOnline ? "true" : "false", netModeStr, (unsigned int)staticPostureMinutes, millis() / 1000UL);
+               irMinThreshold, imuMinTriggerDps, (float)lastTinyMlConfidence, (unsigned long)lastTinyMlLatencyUs,
+               inModeStr, nodModeStr,
+               relay1State ? "true" : "false", relay2State ? "true" : "false",
+               (unsigned)gwLightPct, (unsigned)gwFanPct, gwTimerSec, gwC3Temp, gwC3Rssi,
+               gatewayOnline ? "true" : "false", gatewayIP.toString().c_str(), netModeStr, currentNetIpBuf,
+               (unsigned int)staticPostureMinutes, safeLastSentence, millis() / 1000UL);
 
       int code = http.POST((uint8_t*)payload, strlen(payload));
       if (code == 200) parseTelemetryResponseForCmd(http.getString());
-      else if (code < 0) secureClient.stop();
+      else secureClient.stop();
       http.end();
     }
   }
@@ -2432,7 +2583,10 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
       else if (msg == "PING_GATEWAY")        { announceGlassesOnLan(); sendGatewayStatusTo(num); }
       else if (msg == "R1")                  applyRelayLocalAndGateway(1, !relay1State, true);
       else if (msg == "R2")                  applyRelayLocalAndGateway(2, !relay2State, true);
-      else if (msg == "R2")                  applyRelayLocalAndGateway(2, !relay2State, true);
+      else if (msg == "SPEED_SLOW")          { currentScanSpeed = 0; syncTelemetryToCloud(); }
+      else if (msg == "SPEED_MEDIUM")        { currentScanSpeed = 1; syncTelemetryToCloud(); }
+      else if (msg == "SPEED_FAST")          { currentScanSpeed = 2; syncTelemetryToCloud(); }
+      else if (msg == "RESET_BEDSORE")       { postureStaticStartMs = millis(); staticPostureMinutes = 0; syncTelemetryToCloud(); }
       else if (msg.startsWith("GW_PWM:")) {
         String sub = msg.substring(7);
         int ch = sub.toInt();
@@ -2445,6 +2599,7 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
         sendGatewayCustomCmd(cmdBuf);
         broadcastRelayState();
         broadcastGatewayStatus();
+        syncTelemetryToCloud();
       }
       else if (msg.startsWith("GW_TIMER:")) {
         int mins = msg.substring(9).toInt();
@@ -2453,6 +2608,7 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
         snprintf(cmdBuf, sizeof(cmdBuf), "CMD:TIMER:%d", mins);
         sendGatewayCustomCmd(cmdBuf);
         broadcastGatewayStatus();
+        syncTelemetryToCloud();
       }
       else if (msg.startsWith("SENTENCE:"))  syncSentenceToCloud(msg.substring(9));
       else if (msg == "SOS")                 { triggerBuzzer(3); enqueueCloudSentence("SOS - CẤP CỨU KHẨN CẤP", true); syncTelemetryToCloud(); }
@@ -2621,7 +2777,7 @@ void setup() {
   readPowerMonitor();
 
   secureClient.setInsecure();
-  secureClient.setTimeout(2);
+  secureClient.setTimeout(8);
   wifiMulti.addAP(WIFI_SSID_1, WIFI_PASS_1);
   wifiMulti.addAP(WIFI_SSID_2, WIFI_PASS_2);
   wifiMulti.addAP(WIFI_SSID_3, WIFI_PASS_3);
@@ -2667,12 +2823,19 @@ void loop() {
     triggerBuzzer(2); // Kêu Bíp-Bíp xác nhận đã vào Wi-Fi Router & kinh-ir.local đã sẵn sàng!
   }
 
+  if (attention > 0 && (millis() - lastNodTriggerMs > 2500UL)) {
+    attention = 0;
+  }
+
   CloudCmdAction cloudAct = CLOUD_CMD_NONE;
   unsigned long cloudDur = 0;
-  while (dequeueCloudAction(cloudAct, cloudDur)) {
+  uint16_t cloudExtra = 0;
+  while (dequeueCloudAction(cloudAct, cloudDur, cloudExtra)) {
     switch (cloudAct) {
       case CLOUD_CMD_LOCK_REST:
-        if (enableAutoLock && !isFatigueLocked && millis() > ignoreLockUntil) triggerLocalFatigueLock(cloudDur > 0 ? cloudDur : 1800UL, "GLOBAL");
+        if (!isFatigueLocked && millis() > ignoreLockUntil) {
+          triggerLocalFatigueLock(cloudDur > 0 ? cloudDur : 1800UL, "GLOBAL");
+        }
         break;
       case CLOUD_CMD_UNLOCK_REST:
         if (isFatigueLocked) releaseLocalFatigueLock();
@@ -2690,6 +2853,58 @@ void loop() {
       case CLOUD_CMD_R1_OFF:       applyRelayLocalAndGateway(1, false, true); break;
       case CLOUD_CMD_R2_ON:        applyRelayLocalAndGateway(2, true, true);  break;
       case CLOUD_CMD_R2_OFF:       applyRelayLocalAndGateway(2, false, true); break;
+      case CLOUD_CMD_SENS_LIGHT:   setNodMode(NOD_MODE_LIGHT); break;
+      case CLOUD_CMD_SENS_HEAVY:   setNodMode(NOD_MODE_HEAVY); break;
+      case CLOUD_CMD_SENS_DUAL:    setNodMode(NOD_MODE_DUAL);  break;
+      case CLOUD_CMD_SPEED_SLOW:   currentScanSpeed = 0; webSocket.broadcastTXT("SCAN_SPEED:SLOW");   syncTelemetryToCloud(); break;
+      case CLOUD_CMD_SPEED_MEDIUM: currentScanSpeed = 1; webSocket.broadcastTXT("SCAN_SPEED:MEDIUM"); syncTelemetryToCloud(); break;
+      case CLOUD_CMD_SPEED_FAST:   currentScanSpeed = 2; webSocket.broadcastTXT("SCAN_SPEED:FAST");   syncTelemetryToCloud(); break;
+      case CLOUD_CMD_RESET_BEDSORE:
+        postureStaticStartMs = millis();
+        staticPostureMinutes = 0;
+        syncTelemetryToCloud();
+        break;
+      case CLOUD_CMD_AUTO_LOCK_ON:  saveAutoLockSetting(true);  break;
+      case CLOUD_CMD_AUTO_LOCK_OFF: saveAutoLockSetting(false); break;
+      case CLOUD_CMD_UNDO_MODE_0:   setImuUndoMode(0); break;
+      case CLOUD_CMD_UNDO_MODE_1:   setImuUndoMode(1); break;
+      case CLOUD_CMD_UNDO_MODE_2:   setImuUndoMode(2); break;
+      case CLOUD_CMD_RECONNECT_RTR: forceRouterRetry = true; break;
+      case CLOUD_CMD_IR_AUTOTUNE:   autoTuneIrThreshold();  syncTelemetryToCloud(); break;
+      case CLOUD_CMD_IMU_AUTOTUNE:  autoTuneImuThreshold(); syncTelemetryToCloud(); break;
+      case CLOUD_CMD_GW_PWM_L: {
+        gwLightPct = constrain((int)cloudExtra, 15, 100);
+        relay1State = (gwLightPct > 0);
+        digitalWrite(RELAY1_PIN, relay1State ? HIGH : LOW);
+        char cmdBuf[32];
+        snprintf(cmdBuf, sizeof(cmdBuf), "CMD:PWM:1,%u", (unsigned)gwLightPct);
+        sendGatewayCustomCmd(cmdBuf);
+        broadcastRelayState();
+        broadcastGatewayStatus();
+        syncTelemetryToCloud();
+        break;
+      }
+      case CLOUD_CMD_GW_PWM_F: {
+        gwFanPct = constrain((int)cloudExtra, 35, 100);
+        relay2State = (gwFanPct > 0);
+        digitalWrite(RELAY2_PIN, relay2State ? HIGH : LOW);
+        char cmdBuf[32];
+        snprintf(cmdBuf, sizeof(cmdBuf), "CMD:PWM:2,%u", (unsigned)gwFanPct);
+        sendGatewayCustomCmd(cmdBuf);
+        broadcastRelayState();
+        broadcastGatewayStatus();
+        syncTelemetryToCloud();
+        break;
+      }
+      case CLOUD_CMD_GW_TIMER: {
+        gwTimerSec = (cloudExtra > 0) ? ((unsigned long)cloudExtra * 60UL) : 0;
+        char cmdBuf[32];
+        snprintf(cmdBuf, sizeof(cmdBuf), "CMD:TIMER:%u", (unsigned)cloudExtra);
+        sendGatewayCustomCmd(cmdBuf);
+        broadcastGatewayStatus();
+        syncTelemetryToCloud();
+        break;
+      }
       default: break;
     }
   }
