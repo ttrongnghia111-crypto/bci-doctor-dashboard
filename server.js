@@ -335,8 +335,11 @@ app.post('/api/logs', async (req, res) => {
 
 // Trả dữ liệu từ RAM Cache cho Web Global
 app.get('/api/data', (req, res) => {
+    const nowMs = Date.now();
+    const ageMs = telemetryData.lastUpdate ? Math.max(0, nowMs - telemetryData.lastUpdate) : -1;
     res.json({
-        telemetry: telemetryData,
+        telemetry: { ...telemetryData, ageMs },
+        serverNow: nowMs,
         logs: cachedLogs,
         logsVersion,
         pendingCommands: commandQueue.length,

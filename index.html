@@ -2072,9 +2072,12 @@
 
         function updateUI(tData) {
             const t = i18n[currentLang];
-            if (!isDemoMode && tData.lastUpdate) lastServerTelemetryAt = Number(tData.lastUpdate);
+            const ageMs = (tData.ageMs !== undefined && Number(tData.ageMs) >= 0)
+                ? Number(tData.ageMs)
+                : (tData.lastUpdate ? Math.max(0, Date.now() - Number(tData.lastUpdate)) : -1);
+            if (!isDemoMode && ageMs >= 0) lastServerTelemetryAt = Date.now() - ageMs;
             const sig = isDemoMode ? 0 : (tData.signalQuality !== undefined ? Number(tData.signalQuality) : 200);
-            const isRecent = isDemoMode || (tData.lastUpdate ? (Date.now() - Number(tData.lastUpdate) < 25000) : false);
+            const isRecent = isDemoMode || (ageMs >= 0 && ageMs < 45000);
             const hasSignal = isDemoMode || (isRecent && sig === 0);
 
             const force = hasSignal ? Math.min(100, Math.max(0, Number(tData.attention || 0))) : 0;

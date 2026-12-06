@@ -1005,7 +1005,7 @@ function connectWebSocket() {
         showLocalClinicalBanner('DANGER', 'CẢNH BÁO RUNG CHẤN MẠNH / TÉ NGÃ', 'Phát hiện chuyển động mạnh bất thường, cần kiểm tra ngay.', false);
       } else if (payload.startsWith("BEDSORE_120M")) {
         playClickBeep('HEAVY');
-        showLocalClinicalBanner('WARN', 'NHẮC HỖ TRỢ NGHIÊNG NGƯỜI (120 PHÚT)', 'Người bệnh đã nằm một tư thế quá 2 tiếng.', false, 'BEDSORE');)
+        showLocalClinicalBanner('WARN', 'NHẮC HỖ TRỢ NGHIÊNG NGƯỜI (120 PHÚT)', 'Người bệnh đã nằm một tư thế quá 2 tiếng.', false, 'BEDSORE');
       } else if (payload.startsWith("OVERHEAT")) {
         let tVal = payload.split(',')[1] || "72.0";
         playClickBeep('SOS');

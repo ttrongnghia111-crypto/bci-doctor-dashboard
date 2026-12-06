@@ -461,7 +461,7 @@ unsigned long lastActivityTime = 0;
 unsigned long autoSleepTimeoutMs = 5UL * 60UL * 1000UL;
 const unsigned long ECO_DOZE_TIMEOUT_MS = 45000UL;
 unsigned long lastTelemetrySyncTime = 0;
-const unsigned long TELEMETRY_INTERVAL_ACTIVE = 3000UL;
+const unsigned long TELEMETRY_INTERVAL_ACTIVE = 5000UL;
 const unsigned long TELEMETRY_INTERVAL_DOZE   = 5000UL;
 const unsigned long TELEMETRY_INTERVAL_SLEEP  = 30000UL;
 void applyPowerStage(PowerSaveStage newStage);
@@ -2309,7 +2309,7 @@ bool probeRouterRecovery() {
   }
   return false;
 }
-
+volatile int lastCloudHttpCode = 0;
 void cloudSyncTask(void * parameter) {
   // Đợi 500ms cho nguồn Pin 3.7V ổn định hoàn toàn sau khi gạt công tắc
   vTaskDelay(pdMS_TO_TICKS(500));
@@ -2422,40 +2422,52 @@ void cloudSyncTask(void * parameter) {
     }
 
     if (localCmd.length() > 0) {
+      WiFiClientSecure client;
+      client.setInsecure();
+      client.setHandshakeTimeout(8);
       HTTPClient cmdPost;
       cmdPost.setConnectTimeout(5000);
       cmdPost.setReuse(false);
-      cmdPost.begin(secureClient, CLOUD_COMMAND_URL);
+      cmdPost.begin(client, CLOUD_COMMAND_URL);
       cmdPost.addHeader("Content-Type", "application/json");
-      cmdPost.setTimeout(5500);
-      char cmdJson[96], safeCmd[64];
+      cmdPost.setTimeout(6000);
+      static char cmdJson[96], safeCmd[64];
       sanitizeJsonString(localCmd, safeCmd, sizeof(safeCmd));
       snprintf(cmdJson, sizeof(cmdJson), "{\"command\":\"%s\"}", safeCmd);
       cmdPost.POST((uint8_t*)cmdJson, strlen(cmdJson));
       cmdPost.end();
+      client.stop();
     }
 
     if (hasSentence) {
+      WiFiClientSecure client;
+      client.setInsecure();
+      client.setHandshakeTimeout(8);
       HTTPClient http;
       http.setConnectTimeout(5000);
       http.setReuse(false);
-      http.begin(secureClient, CLOUD_SERVER_URL);
+      http.begin(client, CLOUD_SERVER_URL);
       http.addHeader("Content-Type", "application/json");
-      http.setTimeout(5500);
-      char safeSentence[240], jsonPayload[380];
+      http.setTimeout(6000);
+      static char safeSentence[240], jsonPayload[380];
       sanitizeJsonString(String(localSentence), safeSentence, sizeof(safeSentence));
       snprintf(jsonPayload, sizeof(jsonPayload),
                "{\"sentence\":\"%s\",\"attention\":%d,\"meditation\":%d,\"signalQuality\":%d,\"cfi\":%d}",
                safeSentence, (int)attention, (int)meditation, (int)signalQuality, (int)cfiScore);
       http.POST((uint8_t*)jsonPayload, strlen(jsonPayload));
       http.end();
+      client.stop();
     }
-if (pendingTelemetry) {
+
+    if (pendingTelemetry) {
       pendingTelemetry = false;
+      WiFiClientSecure client;
+      client.setInsecure();
+      client.setHandshakeTimeout(8);
       HTTPClient http;
       http.setConnectTimeout(5000);
       http.setReuse(false);
-      http.begin(secureClient, CLOUD_TELEMETRY_URL);
+      http.begin(client, CLOUD_TELEMETRY_URL);
       http.addHeader("Content-Type", "application/json");
       http.setTimeout(6000);
 
@@ -2471,10 +2483,15 @@ if (pendingTelemetry) {
       const char* pwrSrcStr  = (USE_INA226 || (USE_BATTERY_ADC && batPowerMode == 0)) ? "LIPO" : "USB_5V";
       const char* scanSpStr  = (currentScanSpeed == 0) ? "SLOW" : (currentScanSpeed == 2) ? "FAST" : "MEDIUM";
 
-      char safeLastSentence[240];
-      sanitizeJsonString(lastSentCommunication, safeLastSentence, sizeof(safeLastSentence));
+      String sentCopy = "";
+      if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(15)) == pdTRUE) {
+        sentCopy = lastSentCommunication;
+        xSemaphoreGive(cloudMutex);
+      }
+      static char safeLastSentence[240];
+      sanitizeJsonString(sentCopy, safeLastSentence, sizeof(safeLastSentence));
 
-      char payload[1280];
+      static char payload[1280];
       snprintf(payload, sizeof(payload),
                "{\"isSleeping\":%s,\"isControlLocked\":%s,\"signalQuality\":%d,"
                "\"isFatigueLocked\":%s,\"fatigueSecLeft\":%lu,\"cfi\":%d,"
@@ -2503,9 +2520,14 @@ if (pendingTelemetry) {
                (unsigned int)staticPostureMinutes, safeLastSentence, millis() / 1000UL);
 
       int code = http.POST((uint8_t*)payload, strlen(payload));
-      if (code == 200) parseTelemetryResponseForCmd(http.getString());
-      else secureClient.stop();
+      lastCloudHttpCode = code;
+      if (code == 200) {
+        parseTelemetryResponseForCmd(http.getString());
+      } else {
+        Serial.printf("[CLOUD ERR] Telemetry HTTP code=%d\n", code);
+      }
       http.end();
+      client.stop();
     }
   }
 }
@@ -2691,10 +2713,10 @@ void executeDevSerialCommand(char c) {
   else if (c == '8') { applyRelayLocalAndGateway(2, !relay2State, true); snprintf(logBuf, sizeof(logBuf), "[DEV] R2 = %d", relay2State ? 1 : 0); }
   else if (c == 'r' || c == 'R') { forceRouterRetry = true; snprintf(logBuf, sizeof(logBuf), "[WIFI] Đang dò lại Router..."); }
   else if (c == 'g' || c == 'G') {
-    snprintf(logBuf, sizeof(logBuf), "[NET/GW] Mode=%u | IP=%s | mDNS=%s | GW=%s | R1=%u R2=%u",
-             (uint8_t)currentNetMode, currentNetIpBuf, mdnsIsRunning ? "OK" : "ERR",
-             gatewayOnline ? "ONLINE" : "OFFLINE", relay1State ? 1 : 0, relay2State ? 1 : 0);
-  }
+  snprintf(logBuf, sizeof(logBuf), "[NET/GW] Mode=%u | IP=%s | mDNS=%s | GW=%s | CloudHTTP=%d | R1=%u R2=%u",
+           (uint8_t)currentNetMode, currentNetIpBuf, mdnsIsRunning ? "OK" : "ERR",
+           gatewayOnline ? "ONLINE" : "OFFLINE", (int)lastCloudHttpCode, relay1State ? 1 : 0, relay2State ? 1 : 0);
+}
   else if (c == 'd' || c == 'D') {
     enableIrDebug = !enableIrDebug;
     if (!enableIrDebug) webSocket.broadcastTXT("IR_DEBUG:OFF");
@@ -2777,7 +2799,6 @@ void setup() {
   readPowerMonitor();
 
   secureClient.setInsecure();
-  secureClient.setTimeout(8);
   wifiMulti.addAP(WIFI_SSID_1, WIFI_PASS_1);
   wifiMulti.addAP(WIFI_SSID_2, WIFI_PASS_2);
   wifiMulti.addAP(WIFI_SSID_3, WIFI_PASS_3);
@@ -2800,7 +2821,7 @@ void setup() {
   webSocket.enableHeartbeat(15000, 10000, 2);
   gwUdp.begin(GW_UDP_PORT);
 
-  xTaskCreatePinnedToCore(cloudSyncTask, "CloudNetTask", 8192, NULL, 1, NULL, 0);
+  xTaskCreatePinnedToCore(cloudSyncTask, "CloudNetTask", 12288, NULL, 1, NULL, 0);
 
   lastActivityTime = millis();
   lastTelemetrySyncTime = millis();
