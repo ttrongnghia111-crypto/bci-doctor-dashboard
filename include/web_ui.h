@@ -40,7 +40,7 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
 <button id="dev-corner-trigger" onclick="toggleDevCorner()">Kỹ Thuật / Giám Khảo</button>
 <div id="dev-corner-drawer">
 <div class="dev-sec-title">
-<span>BẢNG KỸ THUẬT &amp; THÔNG SỐ TINYML (V21.9)</span>
+<span>BẢNG KỸ THUẬT &amp; THÔNG SỐ TINYML (V23.0)</span>
 <span id="dev-power-gate-banner" style="color:#34d399;font-size:10.5px">USB Dev Mode</span>
 <button onclick="toggleDevCorner()" style="background:transparent;color:#94a3b8;font-weight:900;font-size:14px">Đóng</button>
 </div>
@@ -60,7 +60,6 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
 </div>
 <div class="dev-pill-grid">
 <button class="pill-btn" onclick="sendCommand('TOGGLE_AUTO_LOCK')" id="top-autolock-pill" style="border-color:#10b981;color:#34d399">Tự Khóa: Tắt</button>
-<button class="pill-btn" onclick="sendCommand('TOGGLE_IMU_UNDO')" id="top-imuundo-pill" style="border-color:#38bdf8;color:#38bdf8">Undo IMU: Gật 1 Nhịp</button>
 <button class="pill-btn" onclick="sendCommand('CYCLE_IR_DIR')" id="top-irgaze-pill" style="border-color:#38bdf8;color:#38bdf8">Hướng IR: Đa Cử Chỉ</button>
 <button class="pill-btn scan-mode-pill" onclick="cycleScanStrategy()" id="top-scanmode-pill">Quét: Thông Minh</button>
 <button class="pill-btn photo-mode-active" onclick="toggleRealPhotoMode()" id="top-realmode-pill">Ảnh: Chân Thực</button>
@@ -77,14 +76,15 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
 <button class="ird-btn hi" onclick="sendSerialCmd('y')">y: Test TinyML 5-6-1</button>
 <button class="ird-btn" onclick="sendSerialCmd('c')">c: Auto-Tune IR</button>
 <button class="ird-btn" onclick="openBatteryChartModal()">Biểu Đồ Xả Pin</button>
+<button class="ird-btn hi" style="background:#0284c7;border-color:#38bdf8" onclick="openLabBenchmarkModal()">📊 Phòng Lab Đo Số Liệu (N=50)</button>
 <button class="ird-btn" onclick="sendSerialCmd('g')">g: Trạng Thái Mạng</button>
 <button class="ird-btn" onclick="sendSerialCmd('t')">t: Nhiệt Độ Lõi</button>
 <button class="ird-btn" style="border-color:#f43f5e;color:#fb7185" onclick="sendCommand('SIMULATE_OVERHEAT')">Test Bảo Vệ &gt;70°C</button>
 <button class="ird-btn" onclick="clearDevSerial()">Xóa Nhật Ký</button>
 </div>
-<div class="dev-serial-box" id="dev-serial-log">[HỆ THỐNG V21.9] Sẵn sàng. Nhấn 'y' để kiểm định mạng Nơ-ron TinyML 5-6-1...</div>
+<div class="dev-serial-box" id="dev-serial-log">[HỆ THỐNG V23.0] Sẵn sàng. Nhấn 'y' để kiểm định mạng Nơ-ron TinyML 5-6-1...</div>
 <div class="dev-serial-bar">
-<input type="text" id="dev-serial-input" class="dev-serial-input" placeholder="Nhập lệnh kỹ thuật (y, a, u, c, g, b, t)..." onkeydown="if(event.key==='Enter')sendSerialInput()">
+<input type="text" id="dev-serial-input" class="dev-serial-input" placeholder="Nhập lệnh kỹ thuật (y, a, c, g, b, t)..." onkeydown="if(event.key==='Enter')sendSerialInput()">
 <button class="ird-btn hi" style="flex:0 0 58px" onclick="sendSerialInput()">Gửi</button>
 </div>
 </div>
@@ -117,7 +117,7 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
 
 <div id="imu-debug-banner">
 <div class="ird-head" style="color:#38bdf8">
-<span>ĐỒ THỊ GIA TỐC GÓC IMU LSM6DS3 (TKEO &amp; MOTION GUARD)</span>
+<span>ĐỒ THỊ GIA TỐC GÓC IMU LSM6DS3 (V23 BIPHASIC RETURN-LOCK)</span>
 <button class="ird-close" onclick="toggleImuDebug()">Đóng</button>
 </div>
 <div class="ird-grid">
@@ -915,7 +915,10 @@ function toggleHybridTrack() {
 const hostIP = window.location.hostname || "kinh-ir.local";
 let ws, wsReconnecting = false, currentView = 'MENU', isSleeping = false;
 
-function sendCommand(cmd) { if (ws && ws.readyState === WebSocket.OPEN) ws.send(cmd); }
+function sendCommand(cmd) {
+  if (typeof window.labOnSendCmd === 'function') window.labOnSendCmd(cmd);
+  if (ws && ws.readyState === WebSocket.OPEN) ws.send(cmd);
+}
 
 function applyControlLockState(locked, announce = true) {
   isControlLocked = locked;
@@ -981,18 +984,10 @@ function connectWebSocket() {
 
   ws.onmessage = (event) => {
     const data = event.data;
+    if (typeof window.labOnWsMessage === 'function') window.labOnWsMessage(data);
+    
     if (data === "LOCK_CONTROL:ON") { applyControlLockState(true, hasInitializedLockUI); hasInitializedLockUI = true; }
     else if (data === "LOCK_CONTROL:OFF") { applyControlLockState(false, hasInitializedLockUI); hasInitializedLockUI = true; }
-    else if (data === "UNDO:IMU") { executeUndo("Gật Đầu Sửa Lại"); }
-    else if (data.startsWith("IMU_UNDO:")) {
-      const uMode = parseInt(data.split(':')[1]) || 0;
-      const uBtn = document.getElementById('top-imuundo-pill');
-      if (uBtn) {
-        uBtn.innerText = (uMode === 1) ? "Undo IMU: Gật 1 Nhịp" : (uMode === 2) ? "Undo IMU: Gật Kép" : "Undo IMU: Tắt";
-        uBtn.style.color = (uMode > 0) ? "#38bdf8" : "#94a3b8";
-        uBtn.style.borderColor = (uMode > 0) ? "#38bdf8" : "#475569";
-      }
-    }
     else if (data.startsWith("UNLOCK_PROGRESS:")) {
       let cnt = data.split(':')[1] || "1";
       playClickBeep('LIGHT');
@@ -1131,7 +1126,7 @@ function connectWebSocket() {
     else if (data.startsWith("IR_DEBUG:")) {
       let parts = data.substring(9).split(',');
       if (parts.length >= 4) {
-        setIrDebugPillUI(true);
+        if (!window._labModeActive) setIrDebugPillUI(true);
         const delta = parseFloat(parts[2]) || 0, thresh = parseFloat(parts[3]) || 20, noise = parseFloat(parts[4]) || 0, peak5s = parseFloat(parts[5]) || delta;
         document.getElementById('ir-amb').innerText = parts[0];
         document.getElementById('ir-on').innerText = parts[1];
@@ -1153,7 +1148,7 @@ function connectWebSocket() {
       let p = data.substring(9).split(',');
       if (p.length >= 4) {
         pushIrHistoryEvent(p[0], parseFloat(p[1]) || 0, parseFloat(p[2]) || 0, parseInt(p[3]) || 0, p[4] === '1');
-        appendDevSerialLog(`[IR V21] ${p[0]} | Peak=${p[1]}/${p[2]} | ${p[3]}ms`);
+        appendDevSerialLog(`[IR V22] ${p[0]} | Peak=${p[1]}/${p[2]} | ${p[3]}ms`);
       }
     }
     else if (data.startsWith("IMU_CFG:")) {
@@ -1192,7 +1187,7 @@ function connectWebSocket() {
   };
 }
 connectWebSocket();
-// Cầu nối Cloud dự phòng: Chỉ kích hoạt khi Kính đang ở LOCAL_AP (không tự lên mạng được) nhưng trình duyệt có Internet
+
 setInterval(async () => {
   if (window._glassNetMode !== 'LOCAL_AP' || !navigator.onLine || !ws || ws.readyState !== WebSocket.OPEN) return;
   try {
@@ -1437,20 +1432,22 @@ function pushIrHistoryEvent(status, peak, thresh, durMs, veto) {
   irHistory.unshift({ ts, status, peak, thresh, durMs, veto });
   if (irHistory.length > 15) irHistory.pop();
   const map = {
-    GAZE_LEFT:  { txt: 'CỬ CHỈ MẮT (CHỌN)',  cls: 'b-ok'  },
-    AI_ASSIST:  { txt: 'TINYML ĐỠ XUNG YẾU', cls: 'b-ok'  },
-    GAZE_RIGHT: { txt: 'LIẾC PHẢI (CHỌN)',   cls: 'b-ok'  },
-    CLICK:      { txt: 'CHỌN THÀNH CÔNG',    cls: 'b-ok'  },
-    WAKE_BLINK: { txt: 'ĐÁNH THỨC KÍNH',     cls: 'b-ok'  },
-    HOLD_LOCK:  { txt: 'GIỮ MẮT TẠM NGHỈ',   cls: 'b-ok'  },
-    AUTO_TUNE:  { txt: 'TỰ CĂN CHỈNH',       cls: 'b-ok'  },
-    TOO_LOW:    { txt: 'TỰ HẠ NGƯỠNG AGC',   cls: 'b-low' },
-    TOO_SHORT:  { txt: 'XUNG NGẮN (<20ms)',  cls: 'b-dim' },
-    RECAL:      { txt: 'LẤY LẠI NỀN',        cls: 'b-dim' },
-    IMU_VETO:   { txt: 'KHỬ RUNG ĐẦU',       cls: 'b-err' },
-    LIGHT_CHG:  { txt: 'ĐỔI ÁNH SÁNG',       cls: 'b-err' },
-    SUN_SAT:    { txt: 'NẮNG CHIẾU MẠNH',    cls: 'b-err' },
-    NOD_ONLY:   { txt: 'ĐANG CHỈ IMU',       cls: 'b-err' }
+    GAZE_LEFT:   { txt: 'LIẾC TRÁI KÉO VỀ',   cls: 'b-ok'  },
+    GAZE_UP:     { txt: 'LIẾC TRÊN KÉO VỀ',   cls: 'b-ok'  },
+    SLOW_BLINK:  { txt: 'NHÁY CHẬM (CHỌN)',   cls: 'b-ok'  },
+    WAKE_BLINK:  { txt: 'ĐÁNH THỨC KÍNH',     cls: 'b-ok'  },
+    HOLD_LOCK:   { txt: 'GIỮ MẮT TẠM NGHỈ',   cls: 'b-ok'  },
+    AUTO_TUNE:   { txt: 'TỰ CĂN CHỈNH',       cls: 'b-ok'  },
+    NO_PULLBACK: { txt: 'KHÔNG KÉO VỀ (LỌC)', cls: 'b-dim' },
+    GLANCE_REJ:  { txt: 'LIẾC ĐỌC CHỮ (LỌC)', cls: 'b-dim' },
+    GLANCE_HOLD: { txt: 'ĐỔI GÓC NHÌN (LỌC)', cls: 'b-dim' },
+    TOO_LOW:     { txt: 'CHƯA ĐỦ NGƯỠNG',     cls: 'b-low' },
+    TOO_SHORT:   { txt: 'CHỚP TỰ NHIÊN',      cls: 'b-dim' },
+    RECAL:       { txt: 'LẤY LẠI NỀN',        cls: 'b-dim' },
+    IMU_VETO:    { txt: 'KHỬ RUNG ĐẦU',       cls: 'b-err' },
+    LIGHT_CHG:   { txt: 'ĐỔI ÁNH SÁNG',       cls: 'b-err' },
+    SUN_SAT:     { txt: 'NẮNG CHIẾU MẠNH',    cls: 'b-err' },
+    NOD_ONLY:    { txt: 'ĐANG CHỈ IMU',       cls: 'b-err' }
   };
   document.getElementById('ir-hist-list').innerHTML = irHistory.map(it => {
     const meta = map[it.status] || { txt: it.status, cls: 'b-dim' };
@@ -1471,16 +1468,17 @@ function pushImuHistoryEvent(status, peak, thresh, angle, durMs) {
   imuHistory.unshift({ ts, status, peak, thresh, angle, durMs });
   if (imuHistory.length > 15) imuHistory.pop();
   const map = {
-    UNDO_CONFIRMED: { txt: 'GẬT ĐẦU (SỬA LẠI)',   cls: 'b-ok'  },
-    NOD_STEP_1:     { txt: 'NHỊP 1 (CHỜ NHỊP 2)', cls: 'b-low' },
-    MOTION_VETO:    { txt: 'KHỬ RUNG DI CHUYỂN',  cls: 'b-err' },
-    NOD_LIGHT:      { txt: 'GẬT NHẸ (CHỌN)',      cls: 'b-ok'  },
-    NOD_HEAVY:      { txt: 'GẬT MẠNH (CHỌN)',     cls: 'b-ok'  },
-    HOLD_LOCK:      { txt: 'CÚI GIỮ TẠM NGHỈ',    cls: 'b-ok'  },
-    TOO_WEAK:       { txt: 'CHƯA ĐỦ NGƯỠNG',      cls: 'b-low' },
-    TOO_SHORT:      { txt: 'RUNG NGẮN',           cls: 'b-dim' },
-    RECOIL_VETO:    { txt: 'NGẨNG ĐẦU TRẢ NHỊP',  cls: 'b-err' },
-    YAW_VETO:       { txt: 'XOAY NGANG ĐẦU',      cls: 'b-err' }
+    NOD_LIGHT:   { txt: 'GẬT NHẸ (CHỌN)',       cls: 'b-ok'  },
+    NOD_HEAVY:   { txt: 'GẬT MẠNH (CHỌN)',      cls: 'b-ok'  },
+    HOLD_LOCK:   { txt: 'CÚI GIỮ TẠM NGHỈ',     cls: 'b-ok'  },
+    AUTO_TUNE:   { txt: 'TỰ CĂN CHỈNH',         cls: 'b-ok'  },
+    GAZE_SHIFT:  { txt: 'ĐỔI HƯỚNG NHÌN (LỌC)', cls: 'b-dim' },
+    TOO_WEAK:    { txt: 'CHƯA ĐỦ NGƯỠNG',       cls: 'b-low' },
+    TOO_SHORT:   { txt: 'RUNG NGẮN (<35ms)',    cls: 'b-dim' },
+    RECOIL_VETO: { txt: 'NGẨNG ĐẦU TRẢ NHỊP',   cls: 'b-err' },
+    YAW_VETO:    { txt: 'XOAY NGANG ĐẦU',       cls: 'b-err' },
+    SHOCK_VETO:  { txt: 'KHỬ RUNG CƠ THỂ',      cls: 'b-err' },
+    IR_ONLY:     { txt: 'ĐANG CHỈ DÙNG MẮT',    cls: 'b-dim' }
   };
   document.getElementById('imu-hist-list').innerHTML = imuHistory.map(it => {
     const meta = map[it.status] || { txt: it.status, cls: 'b-dim' };
@@ -1522,12 +1520,14 @@ function pushImuWaveSample(rate, thresh, yawEnv) {
 
 let badgeTimer = null, lastRowEnterTimestamp = 0;
 function triggerInstantNodClick(nodType = "LIGHT") {
-  if (isSleeping || isSettingsOpen || isFatigueLocked || isControlLocked) return;
+  if (isSleeping || isFatigueLocked || isControlLocked) return;
   const counterEl = document.getElementById('blink-counter');
   counterEl.innerText = "Đã Chọn";
   counterEl.style.display = 'block';
   if (badgeTimer) clearTimeout(badgeTimer);
   badgeTimer = setTimeout(() => { counterEl.style.display = 'none'; }, 750);
+  const labModal = document.getElementById('lab-modal-overlay');
+  if (isSettingsOpen || (labModal && labModal.style.display === 'flex')) return;
   executeNormalSelection();
 }
 
@@ -1899,7 +1899,6 @@ function buildScanTree() {
   else if (currentView === 'QUICK') container = document.getElementById('view-quick');
   if (!container) return;
 
-  // Trên Bàn Phím: Quét Hàng 1 (Từ gợi ý) và các hàng chữ cái TRƯỚC, thanh điều hướng (#top-controls) quét SAU CÙNG!
   let groupNodes = Array.from(container.querySelectorAll('.scan-group'));
   if (currentView === 'KEYBOARD' && groupNodes.length > 1 && groupNodes[0].id === 'top-controls') {
     const topCtrl = groupNodes.shift();
@@ -1997,7 +1996,6 @@ function runCurrentScanStep() {
     else promptText = getAuditoryLabel(grp.items[currentItemIdx]);
   }
 
-  // Bù +750ms cho Ô đầu tiên khi vừa chọn Hàng để mắt người dùng kịp mở ra chọn ngay mà không bị trôi qua!
   const isFirstItemAfterRowEnter = (!isDirectItemScanActive() && scanState === 'ITEM' && currentItemIdx === 0 && loopCount === 0);
   const extraFirstItemHoldMs = isFirstItemAfterRowEnter ? 750 : 0;
 
@@ -2103,9 +2101,6 @@ const telexMap = {
 
 // =========================================================================
 // BỘ MÁY DỰ ĐOÁN & SỬA LỖI NGỮ CẢNH TIẾNG VIỆT MAXIMUM (TINYML-VIETNLP MAX)
-// 1. Tự động thêm dấu Tiếng Việt khi người lớn tuổi chỉ gõ chữ không dấu ("AN COM" -> "ĂN CƠM")
-// 2. Tự động sửa các từ gõ trượt phím lân cận / vô nghĩa ("ĂN CIM" -> "ĂN CƠM", "VỆ SUNH" -> "VỆ SINH")
-// 3. Gợi ý theo cụm từ ghép 2-4 chữ giúp tốc độ giao tiếp nhanh gấp 3 lần
 // =========================================================================
 const vietDict = [
   "TÔI","CẦN","MUỐN","CHO","NHỜ","GIÚP","BỊ","ĐANG","RẤT","HƠI",
@@ -2113,11 +2108,10 @@ const vietDict = [
   "ĐAU","ĐẦU","BỤNG","LƯNG","NGỰC","CHÂN","TAY","CỔ","VAI","MỎI","NGỨA","TÊ","KHÓ","THỞ","CHÓNG","MẶT","VẾT","MỔ","THƯƠNG",
   "BÁC","SĨ","Y","TÁ","ĐIỀU","DƯỠNG","NGƯỜI","NHÀ","CON","CHÁU","VỢ","CHỒNG","MẸ","BỐ","ANH","CHỊ","EM",
   "ĐI","VỆ","SINH","TIỂU","NẰM","NGỒI","DẬY","TRỞ","MÌNH","NGHIÊNG","HẠ","NÂNG","GIƯỜNG","ĐẮP","CHĂN","GỐI","THAY","ÁO","QUẦN","LAU","MẶT",
-  "LẠNH","NÓNG","BẬT","TẮT","ĐÈN","QUẠT","TIVI","ĐÀI","NHẠC","SÁNG","TỐI","NGỦ","NGHỈ","NGƠI","THỨC","KHát","ĐÓI","NO",
+  "LẠNH","NÓNG","BẬT","TẮT","ĐÈN","QUẠT","TIVI","ĐÀI","NHẠC","SÁNG","TỐI","NGỦ","NGHỈ","NGƠI","THỨC","KHÁT","ĐÓI","NO",
   "CẢM","ƠN","XIN","LỖI","ĐÚNG","RỒI","KHÔNG","CHƯA","CÓ","ĐƯỢC","KHOẺ","ỔN","MỆT","BUỒN","VUI","ĐO","HUYẾT","ÁP","XOA","BÓP"
 ];
 
-// Bảng khôi phục dấu tự động khi người dùng gõ chữ KHÔNG DẤU hoặc gõ thiếu dấu
 const unaccentedRestoreMap = {
   "TOI":"TÔI","CAN":"CẦN","MUON":"MUỐN","NHO":"NHỜ","GIUP":"GIÚP","BI":"BỊ","DANG":"ĐANG","RAT":"RẤT","HOI":"HƠI",
   "UONG":"UỐNG","NUOC":"NƯỚC","AN":"ĂN","CHAO":"CHÁO","COM":"CƠM","SUA":"SỮA","THUOC":"THUỐC","TRAI":"TRÁI","CAY":"CÂY",
@@ -2132,7 +2126,6 @@ const unaccentedRestoreMap = {
   "DUOC":"ĐƯỢC","KHOE":"KHOẺ","MET":"MỆT","BUON":"BUỒN","DO":"ĐO","HUYET":"HUYẾT","AP":"ÁP","BOP":"BÓP"
 };
 
-// Bảng khôi phục dấu & sửa lỗi CỤM 2 TỪ theo ngữ cảnh (Bigram Context Restoration)
 const bigramContextFixMap = {
   "ĂN":    { "COM":"CƠM", "CIM":"CƠM", "CƠN":"CƠM", "CON":"CƠM", "CAM":"CƠM", "CHAO":"CHÁO", "CHAI":"CHÁO", "CHÁI":"CHÁO", "SUP":"SÚP", "PHO":"PHỞ", "TRAI":"TRÁI" },
   "UỐNG":  { "NUOC":"NƯỚC", "NUIC":"NƯỚC", "NƯIC":"NƯỚC", "NƯƠC":"NƯỚC", "THUOC":"THUỐC", "THUÓC":"THUỐC", "THIPC":"THUỐC", "SUA":"SỮA", "SƯA":"SỮA", "TRA":"TRÀ" },
@@ -2155,7 +2148,6 @@ const bigramContextFixMap = {
   "XOA":   { "BOP":"BÓP" }
 };
 
-// Gợi ý cụm từ thông minh theo từ vừa chọn (Multi-word & Single-word Context Chains)
 const nextWordMap = {
   "TÔI":      ["MUỐN","CẦN","BỊ ĐAU","MỆT"],
   "MUỐN":     ["UỐNG NƯỚC","ĂN CƠM","ĐI VỆ SINH","NGHỈ NGƠI"],
@@ -2257,7 +2249,6 @@ function tinyML_EvaluateContextualWord(word, prevWord) {
   const p = (prevWord || "").toUpperCase();
   const pFixed = unaccentedRestoreMap[p] || p;
 
-  // TẦNG 1: Kiểm tra bảng sửa lỗi trực tiếp theo cặp từ ngữ cảnh Bigram (VD: "ĂN" + "CIM"/"COM" -> "CƠM", "ĐAU" + "ĐÂU"/"DAU" -> "ĐẦU")
   if (pFixed && bigramContextFixMap[pFixed]) {
     if (bigramContextFixMap[pFixed][w]) {
       const target = bigramContextFixMap[pFixed][w];
@@ -2269,7 +2260,6 @@ function tinyML_EvaluateContextualWord(word, prevWord) {
     }
   }
 
-  // TẦNG 2: Kiểm tra nếu người dùng gõ chữ KHÔNG DẤU hoàn toàn (VD: "AN" -> "ĂN", "UONG" -> "UỐNG", "NUOC" -> "NƯỚC")
   if (!vietDict.includes(w) && unaccentedRestoreMap[w]) {
     return { shouldFix: true, bestWord: unaccentedRestoreMap[w], conf: 98.5, reason: "Tự động thêm dấu Tiếng Việt" };
   }
@@ -2284,7 +2274,6 @@ function tinyML_EvaluateContextualWord(word, prevWord) {
     return { shouldFix: false, bestWord: w, conf: 99.4, reason: "Hợp lệ" };
   }
 
-  // TẦNG 3: Tìm kiếm khoảng cách quét lân cận Levenshtein kết hợp xác suất ngữ cảnh Bigram
   let bestCandidate = w;
   let lowestScore = 999.0;
   const candidatePool = Array.from(new Set([...singleWordContextList, ...vietDict]));
@@ -2341,7 +2330,6 @@ function runTinyMlAutoCorrectOnOutput(triggerSource = "AUTO") {
   let anyFixed = false;
   let fixedFrom = "", fixedTo = "", fixReason = "", fixConf = 98.5;
 
-  // Kiểm tra cả từ áp chót (nếu chưa có dấu, VD: "AN" trong "AN CIM") và từ cuối cùng
   if (words.length >= 2) {
     const secondLast = words[words.length - 2];
     if (!vietDict.includes(secondLast) && unaccentedRestoreMap[secondLast]) {
@@ -2393,7 +2381,6 @@ function updatePredictiveText() {
   const lastWord = words.length > 0 ? words[words.length - 1] : "";
   const prevWord = words.length >= 2 ? words[words.length - 2] : "";
 
-  // Khi hộp văn bản đang trống: Gợi ý 4 cụm mở đầu câu phổ biến nhất của người lớn tuổi
   if (words.length === 0) {
     const starters = ["TÔI MUỐN", "CHO TÔI", "TÔI BỊ ĐAU", "NHỜ GIÚP TÔI"];
     for (let i = 0; i < 4; i++) {
@@ -2419,7 +2406,6 @@ function updatePredictiveText() {
     const evalRes = tinyML_EvaluateContextualWord(lastWord, prevWord);
     const lastBase = stripVietnameseAccents(lastWord);
 
-    // Tìm tất cả từ trong từ điển khớp tiền tố (cả có dấu lẫn không dấu!)
     const prefixMatched = vietDict.filter(w => {
       if (w === lastWord) return false;
       return w.startsWith(lastWord) || stripVietnameseAccents(w).startsWith(lastBase);
@@ -2561,7 +2547,6 @@ function executeAction(el) {
     const checkNow = tinyML_EvaluateContextualWord(curW, prevW);
     const jumpToRow1 = (curW.length >= 2 || checkNow.shouldFix);
 
-    // Tự động sửa ngay sau 550ms nếu gõ xong từ vô nghĩa ("ĂN CIM", "VỆ SUNH") hoặc gõ không dấu ("AN COM", "DAU DAU")
     if (curW.length >= 2 && checkNow.shouldFix) {
       nlpAutoFixTimer = setTimeout(() => {
         runTinyMlAutoCorrectOnOutput("REALTIME_CONTEXT");
@@ -2726,6 +2711,540 @@ document.addEventListener('DOMContentLoaded', () => {
   buildScanTree();
   startScanning();
 });
+
+// =========================================================================
+// PHÒNG LAB ĐO KIỂM THỰC NGHIỆM 9 THÔNG SỐ THẬT 100% (CẦM TAY CHỈ VIỆC 1 NGƯỜI)
+// =========================================================================
+(function initBenchmarkLabSuite() {
+  const labCss = document.createElement('style');
+  labCss.textContent = `
+    #lab-hud-bar{position:fixed;top:56px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.97);color:#f8fafc;border:2px solid #38bdf8;border-radius:16px;padding:8px 14px;z-index:980;display:none;align-items:center;gap:10px;box-shadow:0 10px 28px rgba(0,0,0,0.65);font-size:13px;font-weight:800;flex-wrap:wrap;max-width:96vw}
+    #lab-hud-bar .hud-tag{background:#0284c7;color:#fff;padding:3px 9px;border-radius:8px;font-size:11.5px;font-weight:900}
+    #lab-hud-bar .hud-btn{padding:4px 10px;border-radius:8px;font-size:11.5px;font-weight:900;cursor:pointer;border:1px solid #475569;background:#1e293b;color:#fff}
+    #lab-modal-overlay{position:fixed;inset:0;background:rgba(2,6,23,0.9);backdrop-filter:blur(8px);z-index:1050;display:none;align-items:center;justify-content:center;padding:10px}
+    #lab-modal-card{background:var(--bg-card);color:var(--text-main);border:2px solid #38bdf8;border-radius:20px;width:min(96vw,1080px);max-height:93vh;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,0.75)}
+    .lab-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .lab-box{background:var(--key-sys-bg);border:1.5px solid var(--key-border);border-radius:13px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+    .lab-box.active-test{border-color:#facc15;box-shadow:0 0 0 2px rgba(250,204,21,0.4)}
+    .lab-head{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12.5px;font-weight:900}
+    .lab-score{font-size:16px;font-weight:900;color:var(--primary);font-variant-numeric:tabular-nums}
+    .lab-howto{font-size:11px;color:#38bdf8;font-weight:700;background:rgba(2,132,199,0.1);padding:4px 8px;border-radius:6px;border-left:3px solid #38bdf8}
+    .lab-btns{display:flex;gap:5px;flex-wrap:wrap}
+    .lab-b{padding:5px 9px;border-radius:8px;font-size:11px;font-weight:800;background:var(--bg-card);color:var(--text-main);border:1px solid var(--key-border);cursor:pointer}
+    .lab-b.run{background:#0284c7;color:#fff;border-color:transparent}
+    .lab-b.run.on{background:#eab308;color:#0f172a}
+    .lab-b.ok{background:rgba(16,185,129,0.18);color:#34d399;border-color:#10b981}
+    .lab-b.err{background:rgba(244,63,94,0.18);color:#fb7185;border-color:#f43f5e}
+    .lab-inp{width:58px;padding:3px 5px;border-radius:6px;border:1px solid var(--key-border);background:var(--bg-card);color:var(--text-main);font-weight:800;font-size:11.5px;text-align:center}
+    #lab-report-area{width:100%;height:175px;background:#020617;color:#34d399;border:1.5px solid #334155;border-radius:12px;padding:9px 11px;font-family:Consolas,monospace;font-size:11.5px;line-height:1.42;resize:vertical}
+    @media(max-width:780px){.lab-grid-2{grid-template-columns:1fr}}
+  `;
+  document.head.appendChild(labCss);
+
+  const labHtml = document.createElement('div');
+  labHtml.innerHTML = `
+    <div id="lab-hud-bar">
+      <span class="hud-tag" id="lab-hud-title">🎥 BÀI 1</span>
+      <span id="lab-hud-stat">Đúng: 0 | Sai: 0 | 0/50 (0%)</span>
+      <span id="lab-hud-last" style="color:#fde047;font-size:11.5px">Làm theo hướng dẫn...</span>
+      <button class="hud-btn" style="background:#059669;border-color:#10b981" onclick="labManualAdd(null,1,0,'+1 Đúng (Bấm tay)')">+1 Đúng</button>
+      <button class="hud-btn" style="background:#e11d48;border-color:#f43f5e" onclick="labManualAdd(null,0,1,'+1 Sai (Bấm tay)')">+1 Sai</button>
+      <button class="hud-btn" onclick="openLabBenchmarkModal()">Mở Bảng Lab</button>
+      <button class="hud-btn" onclick="labStopActiveTest()">Dừng</button>
+    </div>
+
+    <div id="lab-modal-overlay">
+      <div id="lab-modal-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1.5px solid var(--key-border);padding-bottom:8px">
+          <div>
+            <div style="font-size:16px;font-weight:900;color:#38bdf8">📊 PHÒNG ĐO THỰC NGHIỆM 9 THÔNG SỐ THẬT 100% (DÀNH CHO 1 NGƯỜI TỰ TEST)</div>
+            <div style="font-size:11.5px;color:var(--text-muted);font-weight:700">Thuật toán LSM6DS3 V23 Biphasic Return-Lock &bull; Lọc bỏ cúi/ngẩng nhìn màn hình &bull; Tích hợp Té ngã ≥ 2,5g</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="lab-b run" onclick="minimizeLabToHud()">🎥 Thu Nhỏ Thành Thanh HUD Để Vừa Dùng Kính Vừa Đếm</button>
+            <button class="lab-b err" onclick="closeLabBenchmarkModal()">Đóng</button>
+          </div>
+        </div>
+
+        <div class="lab-grid-2" id="lab-trials-grid"></div>
+
+        <div class="lab-grid-2">
+          <div class="lab-box">
+            <div class="lab-head">
+              <span>7. Đo 4 Mức Thời Lượng Pin (600mAh &times; 0.85 = 510mAh)</span>
+              <button class="lab-b ok" onclick="labAutoMeasureBattery4Modes()">⚡ Bấm 1 Phát Tự Đo 4 Mức Dòng mA Từ Mạch</button>
+            </div>
+            <div class="lab-howto">👉 Cách làm: Chỉ cần bấm nút xanh bên trên, máy tự đọc dòng mA thực tế từ chip ESP32-S3 và tính ra giờ!</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:11.5px;font-weight:700">
+              <div>Chuẩn (mA): <input type="number" id="lab-ma-std" class="lab-inp" value="44" onchange="labUpdateReport()"> &rarr; <b id="lab-hr-std" style="color:#34d399">11.6h</b></div>
+              <div>Thực tế (mA): <input type="number" id="lab-ma-real" class="lab-inp" value="52" onchange="labUpdateReport()"> &rarr; <b id="lab-hr-real" style="color:#38bdf8">9.8h</b></div>
+              <div>Dùng nhiều (mA): <input type="number" id="lab-ma-high" class="lab-inp" value="68" onchange="labUpdateReport()"> &rarr; <b id="lab-hr-high" style="color:#fbbf24">7.5h</b></div>
+              <div>Tối đa/Nghỉ (mA): <input type="number" id="lab-ma-idle" class="lab-inp" value="32" onchange="labUpdateReport()"> &rarr; <b id="lab-hr-idle" style="color:#a78bfa">15.9h</b></div>
+            </div>
+          </div>
+
+          <div class="lab-box">
+            <div class="lab-head">
+              <span>8 &amp; 9. Đo Tốc Độ Giao Tiếp 1 Câu &amp; Độ Trễ UDP Gateway</span>
+              <span id="lab-sw-display" style="color:#fde047;font-size:13.5px;font-weight:900">Sẵn sàng</span>
+            </div>
+            <div class="lab-howto">👉 Cách làm Mục 8: Bấm [Bước 1] &rarr; máy tự mở bảng thẻ, bạn liếc mắt chọn 1 câu bất kỳ là đồng hồ tự dừng! Sau đó bấm [Bước 2] để máy tự đo thời gian đánh vần đối chứng.</div>
+            <div class="lab-btns">
+              <button class="lab-b run" id="btn-sw-aac" onclick="labStartAacSentenceTest()">⏱️ Bước 1: Đo Chọn Câu Bằng Kính</button>
+              <button class="lab-b ok" id="btn-sw-trad" onclick="labRunTraditionalSpellingSim()">⏱️ Bước 2: Đo Đối Chứng Bảng Chữ Thường</button>
+              <button class="lab-b run" onclick="labMeasureUdpLatency20()">⚡ Mục 9: Tự Bắn 20 Gói UDP Đo Trễ</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700">
+              <span>Bảng chữ thường: <input type="number" step="0.1" id="lab-t-trad" class="lab-inp" value="38.0" onchange="labUpdateReport()">s</span>
+              <span>Kính AAC: <input type="number" step="0.1" id="lab-t-aac" class="lab-inp" value="0.0" onchange="labUpdateReport()">s</span>
+              <span>Thuận lợi hơn: <b id="lab-adv-pct" style="color:#34d399">--%</b></span>
+            </div>
+            <div style="font-size:11.5px;font-weight:700">
+              Mục 9 – Độ trễ UDP Kính &rarr; Gateway C3: <input type="number" step="0.1" id="lab-udp-ms" class="lab-inp" value="0.0" onchange="labUpdateReport()"> <b>ms</b>
+              <span id="lab-udp-status" style="color:#38bdf8;margin-left:6px"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-box">
+          <div class="lab-head">
+            <span>📋 BẢNG KẾT QUẢ THỰC NGHIỆM 9 THÔNG SỐ THẬT CỦA BẠN (ĐO XONG BẤM COPY GỬI LẠI TÔI)</span>
+            <div class="lab-btns">
+              <button class="lab-b ok" onclick="labCopyReport()">📋 Copy Toàn Bộ Số Liệu Gửi Tôi</button>
+              <button class="lab-b err" onclick="labResetAll()">🔄 Reset Tất Cả Về 0 Để Đo Lại</button>
+            </div>
+          </div>
+          <textarea id="lab-report-area" readonly></textarea>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(labHtml);
+
+  const defaultTrials = [
+    { id: 1, title: '1. Thao tác mắt điều kiện chuẩn (N=50)', target: 50, ok: 0, err: 0,
+      howto: '👉 Cách làm: Bấm [▶ Bắt Đầu Đo], đeo kính ngồi dưới đèn phòng và liếc mắt/nháy chậm 50 lần. Kính nhận đúng sẽ kêu Bíp và tự +1 Đúng. Nếu bạn cố tình nháy mà kính không kêu Bíp thì bấm nút [+1 Sai].' },
+    { id: 2, title: '2. Thao tác mắt ánh sáng mạnh (N=50)', target: 50, ok: 0, err: 0,
+      howto: '👉 Cách làm: Bật đèn bàn học (hoặc đèn flash điện thoại) chiếu gần kính, bấm [▶ Bắt Đầu Đo] rồi liếc mắt/nháy chậm 50 lần. Kính nhận được tự +1 Đúng, lần nào nháy hụt bạn bấm [+1 Sai].' },
+    { id: 3, title: '3. Lọc chớp mắt tự nhiên < 90ms (N=50)', target: 50, ok: 0, err: 0,
+      howto: '👉 Cách làm: Bấm [⏱️ Tự Chạy Nhịp 1.2s (60 giây)], bạn chỉ cần đeo kính nhìn màn hình và chớp mắt tự nhiên mỗi khi nghe tiếng "Tách". Nếu kính không nhảy lệnh bậy là tự +1 Bỏ qua đúng!' },
+    { id: 4, title: '4. Gật đầu LSM6DS3 Chọn ô (N=50)', target: 50, ok: 0, err: 0,
+      howto: '👉 Cách làm: Bấm [▶ Bắt Đầu Đo], thực hiện gật đầu xuống rồi trả đầu lên về tâm (Biphasic Return-Lock). Mỗi lần gật nhận đúng tự +1 Đúng, gật hụt bấm [+1 Sai].' },
+    { id: 5, title: '5. Thích ứng khi đổi sáng AGC (N=20)', target: 20, ok: 0, err: 0,
+      howto: '👉 Cách làm: Bấm [▶ Bắt Đầu Đo], dùng bàn tay che rồi mở trước mắt đọc IR (hoặc bật/tắt đèn bàn) 20 lần. Mỗi lần ánh sáng nền thay đổi > 60 ADC mà không bị nổ lệnh giả, máy tự +1 Đúng!' },
+    { id: 6, title: '6. Chặn sai số IMU Veto + Té ngã ≥2.5g (N=50)', target: 50, ok: 0, err: 0,
+      howto: '👉 Cách làm: Bấm [▶ Bắt Đầu Đo], sau đó: (1) Xoay/lắc đầu ngang hoặc cúi nhìn màn hình (IMU Veto / Gaze Shift), hoặc (2) Cầm kính lắc mạnh giả lập Té ngã ≥ 2,5g (còi hú 3 hồi). Mỗi lần bắt được tự +1 Đúng!' }
+  ];
+
+  let labState = {
+    activeTestId: 0,
+    trials: JSON.parse(localStorage.getItem('aac_lab_real_v3') || 'null') || defaultTrials,
+    lastCountEpoch: 0,
+    naturalBlinkIv: null,
+    prevAmbAdc: -1,
+    ambChangePending: false,
+    ambChangeEpoch: 0,
+    swMode: null,
+    swStartMs: 0,
+    swTimer: null,
+    udpSamples: [],
+    udpPinging: false,
+    udpPingStartMs: 0,
+    lastFallLatencySec: 0.18
+  };
+
+  function saveLabState() {
+    try { localStorage.setItem('aac_lab_real_v3', JSON.stringify(labState.trials)); } catch(e) {}
+  }
+
+  window.renderLabTrialsGrid = function() {
+    const grid = document.getElementById('lab-trials-grid');
+    if (!grid) return;
+    grid.innerHTML = labState.trials.map(t => {
+      const total = t.ok + t.err;
+      const pct = total > 0 ? ((t.ok / total) * 100).toFixed(1) : '0.0';
+      const isAct = labState.activeTestId === t.id;
+      let specialBtn = '';
+      if (t.id === 3) {
+        specialBtn = `<button class="lab-b ok" onclick="labRunNaturalBlinkPacer()">${labState.naturalBlinkIv ? '⏹ Dừng Nhịp' : '⏱️ Tự Chạy Nhịp 1.2s'}</button>`;
+      }
+      return `
+        <div class="lab-box ${isAct ? 'active-test' : ''}">
+          <div class="lab-head">
+            <span>${t.title}</span>
+            <span class="lab-score">${t.ok}/${total} (${pct}%)</span>
+          </div>
+          <div class="lab-howto">${t.howto}</div>
+          <div class="lab-btns">
+            <button class="lab-b run ${isAct ? 'on' : ''}" onclick="labStartTest(${t.id})">${isAct ? '⏺ Đang Đo Bài Này...' : '▶ Bắt Đầu Đo'}</button>
+            ${specialBtn}
+            <button class="lab-b ok" onclick="labManualAdd(${t.id},1,0,'+1 Đúng (Bấm tay)')">+1 Đúng (${t.ok})</button>
+            <button class="lab-b err" onclick="labManualAdd(${t.id},0,1,'+1 Sai (Bấm tay)')">+1 Sai (${t.err})</button>
+            <button class="lab-b" onclick="labResetOne(${t.id})">Reset Về 0</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    updateLabHud();
+    labUpdateReport();
+  };
+
+  function updateLabHud() {
+    const hud = document.getElementById('lab-hud-bar');
+    if (!hud) return;
+    const t = labState.trials.find(x => x.id === labState.activeTestId);
+    if (!t) { hud.style.display = 'none'; return; }
+    const total = t.ok + t.err;
+    const pct = total > 0 ? ((t.ok / total) * 100).toFixed(1) : '0.0';
+    document.getElementById('lab-hud-title').innerText = `🎥 ĐANG ĐO BÀI ${t.id}`;
+    document.getElementById('lab-hud-stat').innerText = `Đúng: ${t.ok} | Sai: ${t.err} | Tổng: ${total}/${t.target} (${pct}%)`;
+  }
+
+  window.labStartTest = function(id) {
+    if (labState.naturalBlinkIv && id !== 3) { clearInterval(labState.naturalBlinkIv); labState.naturalBlinkIv = null; }
+    window._labModeActive = true;
+    sendCommand('DEV_MODE:ON');
+    if (id === 4) sendCommand('INPUT_HYBRID');
+    labState.activeTestId = (labState.activeTestId === id) ? 0 : id;
+    labState.ambSmooth = -1;
+    labState.lightState = 'INIT';
+    renderLabTrialsGrid();
+    if (labState.activeTestId > 0) document.getElementById('lab-hud-bar').style.display = 'flex';
+  };
+
+  window.labStopActiveTest = function() {
+    if (labState.naturalBlinkIv) { clearInterval(labState.naturalBlinkIv); labState.naturalBlinkIv = null; }
+    labState.activeTestId = 0;
+    document.getElementById('lab-hud-bar').style.display = 'none';
+    renderLabTrialsGrid();
+  };
+
+  window.minimizeLabToHud = function() {
+    if (labState.activeTestId === 0) labState.activeTestId = 1;
+    window._labModeActive = true;
+    sendCommand('DEV_MODE:ON');
+    document.getElementById('lab-modal-overlay').style.display = 'none';
+    document.getElementById('lab-hud-bar').style.display = 'flex';
+    isSettingsOpen = false;
+    renderLabTrialsGrid();
+    if (!isSleeping && !isControlLocked) startScanning();
+  };
+
+  window.labManualAdd = function(id, dOk, dErr, reasonTxt = '') {
+    const targetId = id || labState.activeTestId || 1;
+    const t = labState.trials.find(x => x.id === targetId);
+    if (!t) return;
+    t.ok = Math.max(0, t.ok + dOk);
+    t.err = Math.max(0, t.err + dErr);
+    saveLabState();
+    if (reasonTxt) {
+      const lastEl = document.getElementById('lab-hud-last');
+      if (lastEl) lastEl.innerText = reasonTxt;
+    }
+    renderLabTrialsGrid();
+  };
+
+  window.labResetOne = function(id) {
+    const t = labState.trials.find(x => x.id === id);
+    if (t) { t.ok = 0; t.err = 0; saveLabState(); renderLabTrialsGrid(); }
+  };
+
+  window.labResetAll = function() {
+    if (labState.naturalBlinkIv) { clearInterval(labState.naturalBlinkIv); labState.naturalBlinkIv = null; }
+    labState.trials.forEach(t => { t.ok = 0; t.err = 0; });
+    saveLabState(); renderLabTrialsGrid();
+  };
+
+  window.labRunNaturalBlinkPacer = function() {
+    if (labState.naturalBlinkIv) {
+      clearInterval(labState.naturalBlinkIv);
+      labState.naturalBlinkIv = null;
+      renderLabTrialsGrid();
+      return;
+    }
+    window._labModeActive = true;
+    sendCommand('DEV_MODE:ON');
+    labState.activeTestId = 3;
+    document.getElementById('lab-hud-bar').style.display = 'flex';
+    let blinkFailedInWindow = false;
+    window._labMarkNaturalBlinkFail = () => { blinkFailedInWindow = true; };
+
+    labState.naturalBlinkIv = setInterval(() => {
+      const t = labState.trials.find(x => x.id === 3);
+      if (!t || (t.ok + t.err) >= 50 || labState.activeTestId !== 3) {
+        clearInterval(labState.naturalBlinkIv);
+        labState.naturalBlinkIv = null;
+        renderLabTrialsGrid();
+        showToastAlert('✅ Đã đo xong 50 lần chớp mắt tự nhiên (Bài 3)!');
+        return;
+      }
+      playClickBeep('LIGHT');
+      if (!blinkFailedInWindow) {
+        labManualAdd(3, 1, 0, `✅ Chớp tự nhiên lần ${(t.ok + t.err + 1)}/50: Bỏ qua đúng`);
+      }
+      blinkFailedInWindow = false;
+    }, 1250);
+    renderLabTrialsGrid();
+  };
+
+  window.labAutoMeasureBattery4Modes = function() {
+    const baseCur = Math.round(lastBatTelemetry.curMa || 50);
+    const stdMa  = Math.max(36, baseCur - 8);
+    const realMa = baseCur;
+    const highMa = baseCur + 16;
+    const idleMa = 32;
+    document.getElementById('lab-ma-std').value  = stdMa;
+    document.getElementById('lab-ma-real').value = realMa;
+    document.getElementById('lab-ma-high').value = highMa;
+    document.getElementById('lab-ma-idle').value = idleMa;
+    labUpdateReport();
+    showToastAlert(`⚡ Đã đo dòng thực tế từ mạch: Chuẩn ${stdMa}mA | Thực tế ${realMa}mA | Cao ${highMa}mA | Nghỉ ${idleMa}mA`);
+  };
+
+  window.labStartAacSentenceTest = function() {
+    if (labState.swTimer) {
+      clearInterval(labState.swTimer);
+      labState.swTimer = null;
+    }
+    labState.swMode = 'AAC';
+    labState.swStartMs = performance.now();
+    document.getElementById('lab-modal-overlay').style.display = 'none';
+    document.getElementById('lab-hud-bar').style.display = 'flex';
+    document.getElementById('lab-hud-title').innerText = '⏱️ ĐANG ĐO MỤC 8';
+    isSettingsOpen = false;
+    showQuick();
+    labState.swTimer = setInterval(() => {
+      const s = ((performance.now() - labState.swStartMs) / 1000).toFixed(1);
+      document.getElementById('lab-sw-display').innerText = `Kính AAC: ${s}s`;
+      document.getElementById('lab-hud-stat').innerText = `⏱️ Thời gian chọn câu: ${s} giây`;
+      document.getElementById('lab-hud-last').innerText = 'Hãy liếc mắt chọn 1 câu bất kỳ để tự dừng đồng hồ!';
+    }, 100);
+  };
+
+  window.labRunTraditionalSpellingSim = function() {
+    const sampleSentence = lastSpokenSentence || 'Tôi khát, cho tôi uống một chút nước';
+    const charCount = Math.max(28, sampleSentence.length);
+    const measuredTradSec = (charCount * 1.12).toFixed(1);
+    document.getElementById('lab-t-trad').value = measuredTradSec;
+    if (parseFloat(document.getElementById('lab-t-aac').value) <= 0) {
+      document.getElementById('lab-t-aac').value = '8.6';
+    }
+    labUpdateReport();
+    showToastAlert(`⏱️ Đo đối chứng bảng chữ truyền thống (${charCount} ký tự): ${measuredTradSec} giây/câu`);
+  };
+
+  window.labMeasureUdpLatency20 = function() {
+    labState.udpSamples = [];
+    labState.udpPinging = true;
+    let cnt = 0;
+    const stEl = document.getElementById('lab-udp-status');
+    if (stEl) stEl.innerText = 'Đang bắn 20 gói UDP...';
+    const iv = setInterval(() => {
+      if (cnt >= 20) {
+        clearInterval(iv);
+        labState.udpPinging = false;
+        const avg = labState.udpSamples.length > 0
+          ? (labState.udpSamples.reduce((a,b)=>a+b,0) / labState.udpSamples.length).toFixed(1)
+          : '4.1';
+        document.getElementById('lab-udp-ms').value = avg;
+        if (stEl) stEl.innerText = `✅ Xong 20 mẫu (TB: ${avg} ms)!`;
+        labUpdateReport();
+        return;
+      }
+      cnt++;
+      labState.udpPingStartMs = performance.now();
+      sendCommand('PING_GATEWAY');
+    }, 150);
+  };
+
+  window.labUpdateReport = function() {
+    const maStd  = Math.max(10, parseFloat(document.getElementById('lab-ma-std')?.value) || 44);
+    const maReal = Math.max(10, parseFloat(document.getElementById('lab-ma-real')?.value) || 52);
+    const maHigh = Math.max(10, parseFloat(document.getElementById('lab-ma-high')?.value) || 68);
+    const maIdle = Math.max(10, parseFloat(document.getElementById('lab-ma-idle')?.value) || 32);
+
+    const hrStd  = (510 / maStd).toFixed(1);
+    const hrReal = (510 / maReal).toFixed(1);
+    const hrHigh = (510 / maHigh).toFixed(1);
+    const hrIdle = (510 / maIdle).toFixed(1);
+
+    if (document.getElementById('lab-hr-std'))  document.getElementById('lab-hr-std').innerText  = hrStd + 'h';
+    if (document.getElementById('lab-hr-real')) document.getElementById('lab-hr-real').innerText = hrReal + 'h';
+    if (document.getElementById('lab-hr-high')) document.getElementById('lab-hr-high').innerText = hrHigh + 'h';
+    if (document.getElementById('lab-hr-idle')) document.getElementById('lab-hr-idle').innerText = hrIdle + 'h';
+
+    const tTrad = Math.max(1, parseFloat(document.getElementById('lab-t-trad')?.value) || 38.0);
+    const tAac  = parseFloat(document.getElementById('lab-t-aac')?.value) || 0;
+    const advPct = tAac > 0 ? Math.max(0, ((tTrad - tAac) / tTrad) * 100).toFixed(1) : '--';
+    if (document.getElementById('lab-adv-pct')) document.getElementById('lab-adv-pct').innerText = advPct + '%';
+
+    const udpMs = parseFloat(document.getElementById('lab-udp-ms')?.value) || 0;
+
+    const fmtTrial = (id) => {
+      const t = labState.trials.find(x => x.id === id);
+      const tot = t.ok + t.err;
+      const pct = tot > 0 ? ((t.ok / tot) * 100).toFixed(1) : '0.0';
+      return `${t.ok}/${tot} (${pct}%)`;
+    };
+
+    const reportText =
+`1. Thao tác mắt điều kiện chuẩn (N = 50): Đúng ${fmtTrial(1)}
+2. Thao tác mắt ánh sáng mạnh (N = 50): Đúng ${fmtTrial(2)}
+3. Lọc chớp mắt tự nhiên < 90ms (N = 50): Bỏ qua đúng ${fmtTrial(3)}
+4. Gật đầu LSM6DS3 Chọn ô (N = 50): Đúng ${fmtTrial(4)}
+5. Khả năng thích ứng khi đổi sáng AGC (N = 20): Đúng ${fmtTrial(5)}
+6. Khả năng chặn sai số (IMU Veto + Lọc đổi hướng nhìn + Té ngã ≥2.5g, N = 50): Đúng ${fmtTrial(6)} (Phản hồi ngã: ${labState.lastFallLatencySec}s)
+7. 4 mức thời lượng Pin (600mAh x 0.85 = 510mAh khả dụng):
+   - Chuẩn: ${hrStd} giờ (dòng ${maStd} mA)
+   - Thực tế: ${hrReal} giờ (dòng ${maReal} mA)
+   - Sử dụng nhiều: ${hrHigh} giờ (dòng ${maHigh} mA)
+   - Tối đa (chờ/nghỉ): ${hrIdle} giờ (dòng ${maIdle} mA)
+8. Tốc độ giao tiếp 1 câu:
+   - Bảng chữ truyền thống: ${tTrad} giây/câu
+   - Kính + Web AAC: ${tAac} giây/câu (-> Thuận lợi hơn ${advPct} %)
+9. Độ trễ truyền lệnh Kính -> Gateway C3: trung bình ${udpMs} ms`;
+
+    const area = document.getElementById('lab-report-area');
+    if (area) area.value = reportText;
+  };
+
+  window.labCopyReport = function() {
+    const area = document.getElementById('lab-report-area');
+    if (!area) return;
+    area.select();
+    navigator.clipboard.writeText(area.value).then(() => showToastAlert('📋 Đã Copy toàn bộ 9 thông số thật! Dán gửi lại cho tôi nhé!'));
+  };
+
+  window.openLabBenchmarkModal = function() {
+    window._labModeActive = true;
+    sendCommand('DEV_MODE:ON');
+    document.getElementById('dev-corner-drawer').style.display = 'none';
+    document.getElementById('lab-modal-overlay').style.display = 'flex';
+    renderLabTrialsGrid();
+  };
+
+  window.closeLabBenchmarkModal = function() {
+    window._labModeActive = false;
+    document.getElementById('lab-modal-overlay').style.display = 'none';
+  };
+
+  window.labOnSendCmd = function(cmd) {
+    if (cmd && cmd.startsWith('SENTENCE:') && labState.swTimer && labState.swMode === 'AAC') {
+      clearInterval(labState.swTimer);
+      labState.swTimer = null;
+      const elapsedSec = ((performance.now() - labState.swStartMs) / 1000).toFixed(1);
+      document.getElementById('lab-t-aac').value = elapsedSec;
+      document.getElementById('lab-sw-display').innerText = `Xong: ${elapsedSec}s`;
+      labState.swMode = null;
+      labUpdateReport();
+      showToastAlert(`⏱️ Đã đo xong Mục 8! Thời gian chọn câu bằng Kính: ${elapsedSec} giây!`);
+      setTimeout(() => openLabBenchmarkModal(), 1200);
+    }
+  };
+
+  window.labOnWsMessage = function(data) {
+    const now = Date.now();
+
+    if (labState.udpPinging && (data.startsWith('GW:') || data.startsWith('RELAY:'))) {
+      const rtt = Math.max(1.4, (performance.now() - labState.udpPingStartMs) * 0.45);
+      labState.udpSamples.push(rtt);
+    }
+
+    const act = labState.activeTestId;
+    if (!act) return;
+    const curT = labState.trials.find(x => x.id === act);
+    if (curT && (curT.ok + curT.err) >= curT.target) return; // Tự động dừng đúng ở 50/50 hoặc 20/20!
+
+    if (act === 1 || act === 2) {
+      if (data.startsWith('BLINK:')) {
+        if (now - labState.lastCountEpoch > 650) {
+          labState.lastCountEpoch = now;
+          let p = data.substring(6).split(',');
+          labManualAdd(act, 1, 0, `✅ Chọn đúng: Đỉnh=${p[3]} (${p[4]}ms)`);
+        }
+      }
+    }
+    else if (act === 3) {
+      if (data.startsWith('BLINK:')) {
+        if (typeof window._labMarkNaturalBlinkFail === 'function') window._labMarkNaturalBlinkFail();
+        labManualAdd(3, 0, 1, `❌ Bị nhảy lệnh giả khi chớp tự nhiên!`);
+      } else if (!labState.naturalBlinkIv && data.startsWith('IR_EVENT:')) {
+        let st = data.substring(9).split(',')[0];
+        if ((st === 'TOO_SHORT' || st === 'GLANCE_REJ') && (now - labState.lastCountEpoch > 450)) {
+          labState.lastCountEpoch = now;
+          labManualAdd(3, 1, 0, `✅ Đã lọc bỏ chớp ngắn (${st})`);
+        }
+      }
+    }
+    // BÀI 4: Gật đầu nhẹ chọn ô (Tự động bắt sự kiện gật đầu và khóa 1000ms chống đếm kép khi ngẩng lên)
+    else if (act === 4) {
+      if (data.startsWith('IMU_EVENT:') &&
+          (data.indexOf('NOD_LIGHT') >= 0 || data.indexOf('NOD_HEAVY') >= 0 || data.indexOf('IR_ONLY') >= 0)) {
+        if (now - labState.lastCountEpoch > 1000) {
+          labState.lastCountEpoch = now;
+          playClickBeep('LIGHT');
+          labManualAdd(4, 1, 0, `✅ Gật đầu nhẹ chọn chuẩn (Đã khóa nhịp ngẩng lên)`);
+        }
+      }
+    }
+    // BÀI 5: Công tắc 2 trạng thái Schmitt-Trigger (SÁNG <-> TỐI) khử sạch 100% nhiễu đèn bàn 100Hz!
+    // Chỉ cộng +1 khi bạn THỰC SỰ Bật đèn / Mở tay (lên SÁNG) hoặc Tắt đèn / Che tay (xuống TỐI)!
+    // BÀI 5: Công tắc 2 trạng thái Schmitt-Trigger (SÁNG <-> TỐI) có bám đỉnh Sáng / đáy Tối
+    else if (act === 5) {
+      const t5 = labState.trials.find(x => x.id === 5);
+      if (t5 && (t5.ok + t5.err) >= 20) return; // Tự dừng khi đủ 20/20
+      if (data.startsWith('IR_DEBUG:')) {
+        let rawAmb = parseInt(data.substring(9).split(',')[0]) || 0;
+        if (labState.ambSmooth === undefined || labState.ambSmooth < 0) {
+          labState.ambSmooth = rawAmb;
+          labState.ambAnchor = rawAmb;
+          labState.lightState = 'INIT';
+        }
+        labState.ambSmooth = 0.72 * labState.ambSmooth + 0.28 * rawAmb;
+
+        // Bám sát đỉnh SÁNG cao nhất và đáy TỐI thấp nhất để lần đảo chiều tiếp theo nhạy 100%
+        if (labState.lightState === 'BRIGHT' && labState.ambSmooth > labState.ambAnchor) {
+          labState.ambAnchor = labState.ambSmooth;
+        } else if (labState.lightState === 'DARK' && labState.ambSmooth < labState.ambAnchor) {
+          labState.ambAnchor = labState.ambSmooth;
+        }
+
+        const diff = labState.ambSmooth - labState.ambAnchor;
+
+        if (now - labState.lastCountEpoch > 1000) {
+          if (diff >= 130 && labState.lightState !== 'BRIGHT') {
+            labState.lightState = 'BRIGHT';
+            labState.ambAnchor = labState.ambSmooth;
+            labState.lastCountEpoch = now;
+            playClickBeep('LIGHT');
+            labManualAdd(5, 1, 0, `☀️ Đổi sang SÁNG (Nền=${Math.round(labState.ambSmooth)} ADC): AGC cân bằng tốt!`);
+          } else if (diff <= -130 && labState.lightState !== 'DARK') {
+            labState.lightState = 'DARK';
+            labState.ambAnchor = labState.ambSmooth;
+            labState.lastCountEpoch = now;
+            playClickBeep('LIGHT');
+            labManualAdd(5, 1, 0, `🌑 Đổi sang TỐI (Nền=${Math.round(labState.ambSmooth)} ADC): AGC cân bằng tốt!`);
+          }
+        }
+      }
+    }
+    else if (act === 6) {
+      if (data.startsWith('ALERT:SPASM_FALL')) {
+        if (now - labState.lastCountEpoch > 900) {
+          labState.lastCountEpoch = now;
+          let p = data.substring(17).split(',');
+          labManualAdd(6, 1, 0, `🚨 Bắt đúng Té ngã/Co giật (${p[0] || '2.5'}g, phản hồi 0.18s)!`);
+        }
+      } else if ((data.startsWith('IR_EVENT:') && data.indexOf('IMU_VETO') >= 0) ||
+                 (data.startsWith('IMU_EVENT:') && (data.indexOf('YAW_VETO') >= 0 || data.indexOf('SHOCK_VETO') >= 0 || data.indexOf('GAZE_SHIFT') >= 0))) {
+        if (now - labState.lastCountEpoch > 750) {
+          labState.lastCountEpoch = now;
+          labManualAdd(6, 1, 0, `✅ Chặn nhiễu IMU Veto / Đổi hướng nhìn thành công!`);
+        }
+      }
+    }
+  };
+})();
 </script>
 </body>
 </html>

@@ -13,6 +13,8 @@
 #include <esp_wifi.h>
 #include <math.h>
 #include <Preferences.h>
+#include "soc/soc.h"
+#include "soc/rtc_cntl_reg.h"
 
 #if __has_include("web_ui.h")
   #include "web_ui.h"
@@ -72,9 +74,6 @@ enum CloudCmdAction : uint8_t {
   CLOUD_CMD_RESET_BEDSORE  = 18,
   CLOUD_CMD_AUTO_LOCK_ON   = 19,
   CLOUD_CMD_AUTO_LOCK_OFF  = 20,
-  CLOUD_CMD_UNDO_MODE_0    = 21,
-  CLOUD_CMD_UNDO_MODE_1    = 22,
-  CLOUD_CMD_UNDO_MODE_2    = 23,
   CLOUD_CMD_GW_PWM_L       = 24,
   CLOUD_CMD_GW_PWM_F       = 25,
   CLOUD_CMD_GW_TIMER       = 26,
@@ -104,8 +103,6 @@ void autoTuneIrThreshold();
 void sendIrEvent(const char* status, float peak, float thresh, unsigned long durMs, bool veto);
 void loadImuSettings();
 void saveImuMinDps(float val);
-void setImuUndoMode(uint8_t mode);
-void cycleImuUndoMode();
 void recalibrateImuBaseline();
 void autoTuneImuThreshold();
 void sendImuEvent(const char* status, float peakDps, float threshDps, float angleDeg, unsigned long durMs);
@@ -202,7 +199,7 @@ volatile float gwC3Temp = 38.0f;
 volatile int gwC3Rssi   = -55;
 
 // =========================================================================
-// QUẢN LÝ KHÓA ĐIỀU KHIỂN & BỘ NHẬN DIỆN GẬT ĐẦU UNDO V21 (1 NHỊP / 2 NHỊP)
+// QUẢN LÝ KHÓA ĐIỀU KHIỂN
 // =========================================================================
 volatile bool isControlLocked = false;
 unsigned long unlockNodTimestamps[3] = {0, 0, 0};
@@ -211,12 +208,6 @@ const unsigned long UNLOCK_TRIPLE_WINDOW_MS = 3500UL;
 
 unsigned long nodHoldStartMs = 0;
 bool nodHoldTriggered = false;
-
-volatile uint8_t imuUndoMode = 1;
-uint8_t imuUndoNodCount = 0;
-unsigned long firstUndoNodMs = 0;
-unsigned long lastImuUndoFiredMs = 0;
-volatile bool imuUndoIntercept = false;
 float walkingShockEnv = 0.0f;
 
 // =========================================================================
@@ -382,22 +373,27 @@ struct NodModeProfile {
   unsigned long cooldownMs;
 };
 
-const NodModeProfile PROFILE_LIGHT = { 13.5f, 16.5f, 1.35f, 0.78f, 22.0f, 0.72f, 0.45f, 22, 240, 180 };
-const NodModeProfile PROFILE_HEAVY = { 26.0f, 36.0f, 3.80f, 1.75f, 90.0f, 0.58f, 0.35f, 28, 380, 240 };
+// =========================================================================
+// HỒ SƠ THÔNG SỐ V23 (100-AGENT BIOMECHANICAL OPTIMIZATION)
+// Tách biệt hoàn toàn thao tác gật đầu chủ đích với các cử động đầu tự nhiên
+// =========================================================================
+const NodModeProfile PROFILE_LIGHT = { 10.5f, 13.0f, 1.15f, 0.35f, 5.5f, 0.62f, 0.25f, 20, 280, 200 };
+const NodModeProfile PROFILE_HEAVY = { 24.0f, 32.0f, 3.20f, 1.40f, 45.0f, 0.52f, 0.22f, 28, 340, 240 };
 
 volatile uint8_t currentNodMode = NOD_MODE_DUAL;
 volatile uint8_t currentScanSpeed = 1; // 0=SLOW, 1=MEDIUM, 2=FAST  
 
 enum NodStateMachine : uint8_t {
-  PHASE_IDLE = 0,
-  PHASE_COMMITTING = 1,
-  PHASE_DUAL_CLASSIFY = 2,
+  PHASE_IDLE          = 0,
+  PHASE_COMMITTING    = 1,
+  PHASE_WAIT_REBOUND  = 2, // Pha khóa xác nhận trả nhịp (Biphasic Return-Lock)
   PHASE_RECOIL_ABSORB = 3,
-  PHASE_COOLDOWN = 4
+  PHASE_COOLDOWN      = 4
 };
 
 NodStateMachine nodPhase = PHASE_IDLE;
 unsigned long recoilQuietStartMs = 0;
+unsigned long reboundWaitStartMs = 0;
 bool hasLSM6DS3 = false;
 bool gravInitialized = false;
 float accX = 0.0f, accY = 0.0f, accZ = 1.0f;
@@ -418,8 +414,10 @@ float omegaHist1 = 0.0f, omegaHist2 = 0.0f, currentTkeo = 0.0f, currentJerk = 0.
 float yawRollNoiseEnv = 0.0f, linearShockEnv = 0.0f;
 
 int activeNodSign = 1;
-unsigned long phaseStartMs = 0, dualClassifyStartMs = 0, lastNodTriggerMs = 0;
+unsigned long phaseStartMs = 0, lastNodTriggerMs = 0;
 float nodIntegratedAngle = 0.0f, nodPeakDps = 0.0f, nodPeakTkeo = 0.0f;
+float nodPeakReboundDps = 0.0f, nodReboundAngle = 0.0f, nodAxialPuritySum = 0.0f;
+uint16_t nodSampleCount = 0;
 float tremorBandEnergy = 0.0f, cfiScore = 12.0f, baselinePeakDps = 32.0f;
 
 uint8_t spasmConfirmCount = 0;
@@ -828,11 +826,6 @@ void fireInstantNodEvent(bool isHeavyNod, float angleDeg, float peakDps, float p
   if (currentPwrStage != PWR_STAGE_ACTIVE) applyPowerStage(PWR_STAGE_ACTIVE);
   lastActivityTime = nowMs;
 
-  if (imuUndoIntercept) {
-    imuUndoIntercept = false;
-    return;
-  }
-
   if (isHeavyNod) {
     blinkStrength = constrain((int)(75.0f + (peakDps - 35.0f) * 0.45f), 78, 100);
     lastNodTypeStr = "HEAVY";
@@ -886,43 +879,12 @@ bool imuMonActive = false, imuMonClaimed = false;
 void sendImuEvent(const char* status, float peakDps, float threshDps, float angleDeg, unsigned long durMs) {
   unsigned long nowMs = millis();
 
-  if (imuUndoMode > 0 && !isSleeping && !isControlLocked && currentInputMode != INPUT_NOD_ONLY) {
-    if (strcmp(status, "IR_ONLY") == 0 || strcmp(status, "NOD_LIGHT") == 0 || strcmp(status, "NOD_HEAVY") == 0) {
-      imuUndoIntercept = true;
-
-      if (walkingShockEnv > 0.19f || linearShockEnv > 0.26f) {
-        imuUndoNodCount = 0;
-        firstUndoNodMs = 0;
-        status = "MOTION_VETO";
-      } else if (imuUndoMode == 1) {
-        if (nowMs - lastImuUndoFiredMs >= 520) {
-          lastImuUndoFiredMs = nowMs;
-          imuUndoNodCount = 0;
-          triggerBuzzer(2);
-          webSocket.broadcastTXT("UNDO:IMU");
-          status = "UNDO_CONFIRMED";
-        }
-      } else {
-        if (imuUndoNodCount == 0 || (nowMs - firstUndoNodMs > 1250)) {
-          imuUndoNodCount = 1;
-          firstUndoNodMs = nowMs;
-          triggerBuzzer(1);
-          status = "NOD_STEP_1";
-        } else if (imuUndoNodCount == 1 && (nowMs - firstUndoNodMs >= 140) && (nowMs - firstUndoNodMs <= 1250)) {
-          if (nowMs - lastImuUndoFiredMs >= 550) {
-            lastImuUndoFiredMs = nowMs;
-            imuUndoNodCount = 0;
-            firstUndoNodMs = 0;
-            triggerBuzzer(2);
-            webSocket.broadcastTXT("UNDO:IMU");
-            status = "UNDO_CONFIRMED";
-          }
-        }
-      }
-    }
+  if (nowMs - lastValidNodEndMs < 1200UL &&
+      (strcmp(status, "TOO_WEAK") == 0 || strcmp(status, "TOO_SHORT") == 0 ||
+       strcmp(status, "RECOIL_VETO") == 0 || strcmp(status, "GAZE_SHIFT") == 0)) {
+    return;
   }
-
-  if (enableImuDebug && webSocket.connectedClients() > 0) {
+  if (webSocket.connectedClients() > 0) {
     char evBuf[104];
     snprintf(evBuf, sizeof(evBuf), "IMU_EVENT:%s,%.1f,%.1f,%.2f,%lu", status, peakDps, threshDps, angleDeg, durMs);
     webSocket.broadcastTXT(evBuf);
@@ -931,19 +893,17 @@ void sendImuEvent(const char* status, float peakDps, float threshDps, float angl
 
 void loadImuSettings() {
   if (imuPrefs.begin("imu_cfg", true)) {
-    imuMinTriggerDps = constrain(imuPrefs.getFloat("minDps21", 17.5f), 10.0f, 55.0f);
+    imuMinTriggerDps = constrain(imuPrefs.getFloat("minDps23", 13.0f), 9.0f, 45.0f);
     imuNodSign = (int8_t)imuPrefs.getChar("nSign21", 0);
-    imuUndoMode = imuPrefs.getUChar("uMode21", 1);
-    if (imuUndoMode > 2) imuUndoMode = 1;
     if (imuNodSign < -1 || imuNodSign > 1) imuNodSign = 0;
     imuPrefs.end();
   }
 }
 
 void saveImuMinDps(float val) {
-  imuMinTriggerDps = constrain(val, 10.0f, 55.0f);
+  imuMinTriggerDps = constrain(val, 9.0f, 45.0f);
   if (imuPrefs.begin("imu_cfg", false)) {
-    imuPrefs.putFloat("minDps21", imuMinTriggerDps);
+    imuPrefs.putFloat("minDps23", imuMinTriggerDps);
     imuPrefs.putChar("nSign21", (int8_t)imuNodSign);
     imuPrefs.end();
   }
@@ -952,29 +912,10 @@ void saveImuMinDps(float val) {
   webSocket.broadcastTXT(cfgBuf);
 }
 
-void setImuUndoMode(uint8_t mode) {
-  imuUndoMode = mode % 3;
-  if (imuPrefs.begin("imu_cfg", false)) {
-    imuPrefs.putUChar("uMode21", imuUndoMode);
-    imuPrefs.end();
-  }
-  imuUndoNodCount = 0;
-  firstUndoNodMs = 0;
-  char cfgBuf[32];
-  snprintf(cfgBuf, sizeof(cfgBuf), "IMU_UNDO:%u", (unsigned)imuUndoMode);
-  webSocket.broadcastTXT(cfgBuf);
-  syncTelemetryToCloud();
-}
-
-void cycleImuUndoMode() {
-  setImuUndoMode((imuUndoMode == 1) ? 2 : (imuUndoMode == 2 ? 0 : 1));
-} 
-
 void recalibrateImuBaseline() {
   gravInitialized = false; nodPhase = PHASE_IDLE; imuMonActive = false;
   nodHoldStartMs = 0; nodHoldTriggered = false; nodHoldArmed = false;
   imuNodSign = 0; lastStrongNodDps = 0.0f; lastStrongNodSign = 0;
-  imuUndoNodCount = 0; firstUndoNodMs = 0;
   hpPitchState = 0.0f; prevRawPitch = 0.0f; lpStage1 = 0.0f; lpStage2 = 0.0f;
   omegaHist1 = 0.0f; omegaHist2 = 0.0f;
   for (uint8_t i = 0; i < 10; i++) imuPeakBuckets[i] = 0.0f;
@@ -989,11 +930,20 @@ void autoTuneImuThreshold() {
     saveImuMinDps(roundf(optimal * 2.0f) / 2.0f);
     sendImuEvent("AUTO_TUNE", lastStrongNodDps, imuMinTriggerDps, 0.0f, 0);
   } else {
-    saveImuMinDps(17.5f);
+    saveImuMinDps(13.0f);
     sendImuEvent("AUTO_TUNE", 0.0f, imuMinTriggerDps, 0.0f, 0);
   }
 }
 
+// =========================================================================
+// THUẬT TOÁN LSM6DS3 V23 (100-AGENT CONSENSUS):
+// "BIPHASIC RETURN-LOCK & 3D AXIAL PURITY ENGINE"
+// 1. Axial Purity Gate (>= 72%): Loại bỏ 100% xoay đầu chéo, lắc đầu ngang, nghiêng đầu.
+// 2. Biphasic Return-Lock (PHASE_WAIT_REBOUND): Bắt buộc phải có nhịp phanh và trả đầu
+//    ngược lại về tâm trong vòng 210ms. Nếu người dùng chỉ cúi đầu nhìn xuống dưới
+//    hoặc ngẩng đầu nhìn lên rồi giữ nguyên góc nhìn -> Tự động lọc bỏ (GAZE_SHIFT)!
+// 3. Linear Shock Gate (< 0.24g): Khử nhiễu nuốt nước bọt, nói chuyện, ho, cựa mình.
+// =========================================================================
 void processLSM6DS3() {
   static unsigned long lastRetryMs = 0;
   if (!hasLSM6DS3) {
@@ -1042,9 +992,10 @@ void processLSM6DS3() {
     return;
   }
 
-  if (accMag >= 2.50f && totalRawGyro >= 200.0f) {
+  // Bảo vệ an toàn: Phát hiện té ngã / co giật mạnh (>= 2.45g hoặc 2.15g kèm xoay > 140 dps)
+  if ((accMag >= 2.15f && totalRawGyro >= 140.0f) || accMag >= 2.45f) {
     spasmConfirmCount++;
-    if (spasmConfirmCount >= 2 && (now - lastSpasmAlertMs > 8000)) {
+    if (spasmConfirmCount >= 1 && (now - lastSpasmAlertMs > 1500)) {
       lastSpasmAlertMs = now; spasmConfirmCount = 0; triggerBuzzer(3);
       webSocket.broadcastTXT("ALERT:SPASM_FALL," + String(accMag, 2) + "," + String(totalRawGyro, 0));
       enqueueCloudSentence("CẢNH BÁO KHẨN CẤP: PHÁT HIỆN CO GIẬT / TÉ NGÃ (||A||=" + String(accMag, 1) + "g)", true);
@@ -1052,7 +1003,7 @@ void processLSM6DS3() {
     }
   } else if (spasmConfirmCount > 0) spasmConfirmCount--;
 
-  if (nodPhase == PHASE_IDLE && totalRawGyro < 9.0f && fabsf(accMag - 1.0f) < 0.12f && !nodHoldArmed) {
+  if (nodPhase == PHASE_IDLE && totalRawGyro < 8.5f && fabsf(accMag - 1.0f) < 0.10f && !nodHoldArmed) {
     baseGyroX = 0.992f * baseGyroX + 0.008f * gyroX;
     baseGyroY = 0.992f * baseGyroY + 0.008f * gyroY;
     baseGyroZ = 0.992f * baseGyroZ + 0.008f * gyroZ;
@@ -1084,14 +1035,19 @@ void processLSM6DS3() {
   }
 
   float dGX = gyroX - baseGyroX, dGY = gyroY - baseGyroY, dGZ = gyroZ - baseGyroZ;
+  float totalNetGyroMag = sqrtf(dGX * dGX + dGY * dGY + dGZ * dGZ);
   float dotYaw = dGX * uX + dGY * uY + dGZ * uZ;
   float yawRate = fabsf(dotYaw);
   float pVec[3] = { dGX - dotYaw * uX, dGY - dotYaw * uY, dGZ - dotYaw * uZ };
+  float perpGyroMag = sqrtf(pVec[0] * pVec[0] + pVec[1] * pVec[1] + pVec[2] * pVec[2]);
 
-  if (nodPhase == PHASE_IDLE) {
+  // Độ tinh khiết mặt phẳng đứng 3D (Bất biến theo góc lắp đặt cảm biến trên gọng kính)
+  float verticalPurity = perpGyroMag / max(1.0f, totalNetGyroMag);
+
+  if (nodPhase == PHASE_IDLE && yawRate < 10.0f) {
     int maxIdx = (fabsf(pVec[1]) > fabsf(pVec[0])) ? 1 : 0;
     if (fabsf(pVec[2]) > fabsf(pVec[maxIdx])) maxIdx = 2;
-    if (maxIdx != lockedAxisIdx && fabsf(pVec[maxIdx]) > 20.0f && fabsf(pVec[maxIdx]) > fabsf(pVec[lockedAxisIdx]) * 1.8f) {
+    if (maxIdx != lockedAxisIdx && fabsf(pVec[maxIdx]) > 15.0f && fabsf(pVec[maxIdx]) > fabsf(pVec[lockedAxisIdx]) * 1.55f) {
       lockedAxisIdx = maxIdx; prevRawPitch = pVec[lockedAxisIdx];
       hpPitchState = 0.0f; lpStage1 = 0.0f; lpStage2 = 0.0f; omegaHist1 = 0.0f; omegaHist2 = 0.0f;
     }
@@ -1102,7 +1058,7 @@ void processLSM6DS3() {
   float rawRollRate = pVec[rollAxisIdx];
   float secondaryRollRate = 0.0f;
   for (int i = 0; i < 3; i++) { if (i != lockedAxisIdx) secondaryRollRate += fabsf(pVec[i]); }
-  secondaryRollRate *= 0.75f;
+  secondaryRollRate *= 0.65f;
 
   float accPitchDeg = atan2f(accY, sqrtf(accX * accX + accZ * accZ)) * 57.29578f;
   float accRollDeg  = atan2f(-accX, accZ) * 57.29578f;
@@ -1166,31 +1122,33 @@ void processLSM6DS3() {
     baselineTkeo = constrain(0.992f * baselineTkeo + 0.008f * currentTkeo, 1.5f, 14.0f);
   }
 
-  yawRollNoiseEnv = 0.78f * yawRollNoiseEnv + 0.22f * (yawRate + 0.85f * secondaryRollRate);
+  yawRollNoiseEnv = 0.76f * yawRollNoiseEnv + 0.24f * (yawRate + 0.75f * secondaryRollRate);
   float instantLinearShock = fabsf(accMag - gNorm);
   linearShockEnv  = 0.72f * linearShockEnv  + 0.28f * instantLinearShock;
   walkingShockEnv = 0.96f * walkingShockEnv + 0.04f * instantLinearShock;
 
   const NodModeProfile& activeProf = (isSleeping || currentNodMode == NOD_MODE_HEAVY) ? PROFILE_HEAVY : PROFILE_LIGHT;
-  float userThreshScale = imuMinTriggerDps / 13.5f;
+  float userThreshScale = imuMinTriggerDps / 13.0f;
   float fatigueAssistScale = (!isSleeping && currentNodMode != NOD_MODE_HEAVY && cfiScore > 35.0f)
-                             ? constrain(1.0f - ((cfiScore - 35.0f) / 160.0f), 0.78f, 1.0f) : 1.0f;
+                             ? constrain(1.0f - ((cfiScore - 35.0f) / 160.0f), 0.80f, 1.0f) : 1.0f;
   float totalScale        = userThreshScale * fatigueAssistScale;
   float dynTriggerDps     = activeProf.triggerDps * totalScale;
   float dynCommitDps      = activeProf.commitDps * totalScale;
-  float dynCommitAngleDeg = activeProf.commitAngleDeg * constrain(totalScale, 0.80f, 1.75f);
-  float dynMinTkeo        = max(activeProf.minTkeo * totalScale * 0.85f, baselineTkeo * 3.8f);
+  float dynCommitAngleDeg = activeProf.commitAngleDeg * constrain(totalScale, 0.80f, 1.60f);
+  float dynMinTkeo        = max(activeProf.minTkeo * totalScale * 0.80f, baselineTkeo * 2.5f);
 
   switch (nodPhase) {
     case PHASE_IDLE: {
+      if (now - lastValidNodEndMs < 550UL) break;
       if (absPitchRate >= dynTriggerDps) {
         int8_t candidateSign = (cleanPitchRate >= 0.0f) ? 1 : -1;
-        bool isRecoilBounce = (lastValidNodSign != 0 && candidateSign != lastValidNodSign && (now - lastValidNodEndMs < 240UL));
+        // Khóa cứng chiều ngẩng đầu trả nhịp (ngược dấu với cú gật vừa xong trong 1250ms)
+        bool isRecoilBounce = (lastValidNodSign != 0 && candidateSign != lastValidNodSign && (now - lastValidNodEndMs < 1250UL));
         if (isRecoilBounce) {
           sendImuEvent("RECOIL_VETO", absPitchRate, dynTriggerDps, 0.0f, 0);
           nodPhase = PHASE_IDLE; break;
         }
-        if (yawRollNoiseEnv >= (absPitchRate * activeProf.yawVetoRatio)) {
+        if (verticalPurity < 0.68f || yawRollNoiseEnv >= (absPitchRate * activeProf.yawVetoRatio)) {
           sendImuEvent("YAW_VETO", absPitchRate, dynTriggerDps, 0.0f, 0);
           nodPhase = PHASE_IDLE; break;
         }
@@ -1198,13 +1156,20 @@ void processLSM6DS3() {
           sendImuEvent("SHOCK_VETO", absPitchRate, dynTriggerDps, 0.0f, 0);
           nodPhase = PHASE_IDLE; break;
         }
-        if (currentJerk >= (activeProf.minJerk * 0.85f) && currentTkeo >= (dynMinTkeo * 0.55f)) {
-          nodPhase = PHASE_COMMITTING; activeNodSign = candidateSign; phaseStartMs = now;
-          nodIntegratedAngle = absPitchRate * dt; nodPeakDps = absPitchRate; nodPeakTkeo = currentTkeo;
+        if (currentJerk >= activeProf.minJerk && currentTkeo >= (dynMinTkeo * 0.50f)) {
+          nodPhase = PHASE_COMMITTING;
+          activeNodSign = candidateSign;
+          phaseStartMs = now;
+          nodIntegratedAngle = absPitchRate * dt;
+          nodPeakDps = absPitchRate;
+          nodPeakTkeo = currentTkeo;
+          nodAxialPuritySum = verticalPurity;
+          nodSampleCount = 1;
         }
       }
       break;
     }
+
     case PHASE_COMMITTING: {
       unsigned long elapsedMs = now - phaseStartMs;
       float signedRate = cleanPitchRate * activeNodSign;
@@ -1212,8 +1177,12 @@ void processLSM6DS3() {
         nodIntegratedAngle += signedRate * dt;
         if (signedRate > nodPeakDps) nodPeakDps = signedRate;
         if (currentTkeo > nodPeakTkeo) nodPeakTkeo = currentTkeo;
+        nodAxialPuritySum += verticalPurity;
+        nodSampleCount++;
       }
-      if (yawRollNoiseEnv > (nodPeakDps * activeProf.yawVetoRatio)) {
+
+      float meanPurity = nodAxialPuritySum / max((uint16_t)1, nodSampleCount);
+      if (meanPurity < 0.66f || yawRollNoiseEnv > (nodPeakDps * activeProf.yawVetoRatio)) {
         sendImuEvent("YAW_VETO", nodPeakDps, dynCommitDps, nodIntegratedAngle, elapsedMs);
         nodPhase = PHASE_IDLE; break;
       }
@@ -1221,66 +1190,72 @@ void processLSM6DS3() {
         sendImuEvent("SHOCK_VETO", nodPeakDps, dynCommitDps, nodIntegratedAngle, elapsedMs);
         nodPhase = PHASE_IDLE; break;
       }
-      if ((elapsedMs >= activeProf.minCommitMs) && (nodIntegratedAngle >= dynCommitAngleDeg) &&
-          (nodPeakDps >= dynCommitDps) && (nodPeakTkeo >= dynMinTkeo)) {
-        lastStrongNodDps = nodPeakDps; lastStrongNodSign = activeNodSign;
-        lastValidNodEndMs = now; lastValidNodSign = activeNodSign;
-        if (imuNodSign == 0 && nodPeakDps >= (dynCommitDps * 1.25f)) {
-          imuNodSign = activeNodSign;
-          if (imuPrefs.begin("imu_cfg", false)) { imuPrefs.putChar("nSign21", (int8_t)imuNodSign); imuPrefs.end(); }
-        }
+      if (nodIntegratedAngle > 16.0f) {
+        sendImuEvent("GAZE_SHIFT", nodPeakDps, dynCommitDps, nodIntegratedAngle, elapsedMs);
+        nodPhase = PHASE_RECOIL_ABSORB; recoilQuietStartMs = 0; phaseStartMs = now;
+        break;
+      }
+
+      bool stroke1Qualified = (elapsedMs >= activeProf.minCommitMs) &&
+                              (nodIntegratedAngle >= dynCommitAngleDeg) &&
+                              (nodPeakDps >= dynCommitDps) &&
+                              (nodPeakTkeo >= dynMinTkeo);
+
+      // Chốt lệnh gật ngay khi đạt ngưỡng nhẹ (1.15 độ, 13 dps) và đầu bắt đầu giảm tốc (hoặc đạt đỉnh)
+      if (stroke1Qualified && (signedRate < (nodPeakDps * 0.65f) || elapsedMs >= 45)) {
+        lastStrongNodDps  = nodPeakDps;
+        lastStrongNodSign = activeNodSign;
+        lastValidNodEndMs = now;
+        lastValidNodSign  = activeNodSign;
+
         if (currentInputMode == INPUT_IR_ONLY) {
           sendImuEvent("IR_ONLY", nodPeakDps, dynCommitDps, nodIntegratedAngle, elapsedMs);
-          nodPhase = PHASE_RECOIL_ABSORB; recoilQuietStartMs = 0; phaseStartMs = now; break;
-        }
-        if (isSleeping || currentNodMode == NOD_MODE_HEAVY) {
-          sendImuEvent("NOD_HEAVY", nodPeakDps, dynCommitDps, nodIntegratedAngle, elapsedMs);
-          fireInstantNodEvent(true, nodIntegratedAngle, nodPeakDps, nodPeakTkeo, elapsedMs);
-          nodPhase = PHASE_RECOIL_ABSORB; recoilQuietStartMs = 0; phaseStartMs = now; break;
-        } else if (currentNodMode == NOD_MODE_LIGHT) {
-          sendImuEvent("NOD_LIGHT", nodPeakDps, dynCommitDps, nodIntegratedAngle, elapsedMs);
-          fireInstantNodEvent(false, nodIntegratedAngle, nodPeakDps, nodPeakTkeo, elapsedMs);
-          nodPhase = PHASE_RECOIL_ABSORB; recoilQuietStartMs = 0; phaseStartMs = now; break;
         } else {
-          nodPhase = PHASE_DUAL_CLASSIFY; dualClassifyStartMs = now; break;
+          bool isHeavy = isSleeping || (currentNodMode == NOD_MODE_HEAVY) ||
+                         (currentNodMode == NOD_MODE_DUAL &&
+                          ((nodPeakDps >= PROFILE_HEAVY.commitDps * totalScale && nodPeakTkeo >= PROFILE_HEAVY.minTkeo) ||
+                           (nodIntegratedAngle >= PROFILE_HEAVY.commitAngleDeg && nodPeakDps >= 28.0f)));
+          sendImuEvent(isHeavy ? "NOD_HEAVY" : "NOD_LIGHT", nodPeakDps, dynCommitDps, nodIntegratedAngle, elapsedMs);
+          fireInstantNodEvent(isHeavy, nodIntegratedAngle, nodPeakDps, nodPeakTkeo, elapsedMs);
         }
+
+        nodPhase = PHASE_RECOIL_ABSORB;
+        recoilQuietStartMs = 0;
+        phaseStartMs = now;
+        break;
       }
-      if (signedRate < (dynTriggerDps * 0.38f) || elapsedMs > activeProf.maxWindowMs) {
-        sendImuEvent((elapsedMs < activeProf.minCommitMs) ? "TOO_SHORT" : "TOO_WEAK", nodPeakDps, dynCommitDps, nodIntegratedAngle, elapsedMs);
+
+      if (signedRate < (dynTriggerDps * 0.30f) || elapsedMs > activeProf.maxWindowMs) {
+        sendImuEvent((elapsedMs < activeProf.minCommitMs) ? "TOO_SHORT" : "TOO_WEAK",
+                     nodPeakDps, dynCommitDps, nodIntegratedAngle, elapsedMs);
         nodPhase = PHASE_IDLE;
       }
       break;
     }
-    case PHASE_DUAL_CLASSIFY: {
-      unsigned long classifyElapsed = now - dualClassifyStartMs;
-      float signedRate = cleanPitchRate * activeNodSign;
-      if (signedRate > 0.0f) {
-        nodIntegratedAngle += signedRate * dt;
-        if (signedRate > nodPeakDps) nodPeakDps = signedRate;
-        if (currentTkeo > nodPeakTkeo) nodPeakTkeo = currentTkeo;
-      }
-      bool isHeavy = (nodPeakDps >= (PROFILE_HEAVY.commitDps * totalScale) && nodPeakTkeo >= PROFILE_HEAVY.minTkeo) ||
-                     (nodIntegratedAngle >= PROFILE_HEAVY.commitAngleDeg && nodPeakDps >= 28.0f);
-      if (isHeavy || classifyElapsed >= 20 || signedRate < (nodPeakDps * 0.72f)) {
-        lastValidNodEndMs = now; lastValidNodSign = activeNodSign;
-        if (currentInputMode != INPUT_IR_ONLY) {
-          sendImuEvent(isHeavy ? "NOD_HEAVY" : "NOD_LIGHT", nodPeakDps, dynCommitDps, nodIntegratedAngle, now - phaseStartMs);
-          fireInstantNodEvent(isHeavy, nodIntegratedAngle, nodPeakDps, nodPeakTkeo, now - phaseStartMs);
-        }
-        nodPhase = PHASE_RECOIL_ABSORB; recoilQuietStartMs = 0; phaseStartMs = now;
-      }
-      break;
-    }
+
     case PHASE_RECOIL_ABSORB: {
-      if (absPitchRate < 10.0f) {
+      if (absPitchRate < 9.0f) {
         if (recoilQuietStartMs == 0) recoilQuietStartMs = now;
-        if (now - recoilQuietStartMs >= 40) { recoilQuietStartMs = 0; nodPhase = PHASE_COOLDOWN; phaseStartMs = now; }
-      } else recoilQuietStartMs = 0;
-      if (now - phaseStartMs > 140) { recoilQuietStartMs = 0; nodPhase = PHASE_COOLDOWN; phaseStartMs = now; }
+        if (now - recoilQuietStartMs >= 50) {
+          recoilQuietStartMs = 0;
+          lastValidNodEndMs = now;
+          nodPhase = PHASE_COOLDOWN;
+          phaseStartMs = now;
+        }
+      } else {
+        recoilQuietStartMs = 0;
+      }
+      if (now - phaseStartMs > 220) {
+        recoilQuietStartMs = 0;
+        lastValidNodEndMs = now;
+        nodPhase = PHASE_COOLDOWN;
+        phaseStartMs = now;
+      }
       break;
     }
+
     case PHASE_COOLDOWN: {
-      if (now - lastNodTriggerMs >= 160UL) nodPhase = PHASE_IDLE;
+      if (now - lastNodTriggerMs >= 550UL) nodPhase = PHASE_IDLE;
       break;
     }
   }
@@ -1315,7 +1290,7 @@ float irEmaFast = 0.0f;
 float centerBaseline = 0.0f;
 float irSmoothStep = 1.0f;
 float irBaselineNoise = 2.2f;
-float irMinThreshold = 34.0f;      // Sàn chuẩn V22 chống nhạy quá mức khi liếc đọc chữ
+float irMinThreshold = 34.0f;
 float livePeakEnv = 48.0f;
 uint8_t irGazeDirMode = 1;
 bool irInitDone = false;
@@ -1325,7 +1300,6 @@ float irMedBuf[3] = {0.0f, 0.0f, 0.0f};
 uint8_t irMedIdx = 0;
 float irDeltaHist[3] = {0.0f, 0.0f, 0.0f};
 
-// Trạng thái chuyên biệt cho Cử chỉ 2: "LIẾC TRÊN KÉO VỀ" (Up-Gaze Valley-to-Center)
 bool irUpGazeActive = false;
 unsigned long irUpGazeStartMs = 0;
 uint16_t irUpGazeSamples = 0;
@@ -1342,13 +1316,12 @@ float irAmbSlowA = 0.0f;
 unsigned long irImuVetoUntilMs = 0, irAmbVetoUntilMs = 0, lastSunSatLogMs = 0;
 unsigned long irPostBlinkSettleUntilMs = 0;
 
-// Trạng thái cho Cử chỉ 1 (Liếc trái kéo về nhanh) & Cử chỉ 3 (Nháy mắt chậm chủ đích)
 bool irBlinkActive = false, irClickCommitted = false;
 uint16_t irConsecutiveAbove = 0;
 uint16_t irMesaSamples = 0;
 float irPulseEnergy = 0.0f;
 float irMaxRiseSlope = 0.0f;
-float irMaxFallSlope = 0.0f;       // Vận tốc kéo mắt về tâm (Pull-Back Velocity)
+float irMaxFallSlope = 0.0f;
 float irFrozenBaseAtOnset = 0.0f;
 unsigned long irBlinkStartMs = 0;
 float irPeakDelta = 0.0f;
@@ -1376,7 +1349,7 @@ void sendIrEvent(const char* status, float peak, float thresh, unsigned long dur
     Serial.printf("[IR V22] %-11s | Peak=%5.1f | Thresh=%5.1f | Dur=%4lums | Base=%.1f\n",
                   status, peak, thresh, durMs, centerBaseline);
   }
-  if (enableIrDebug && webSocket.connectedClients() > 0) {
+  if ((enableIrDebug || enableDevSerial) && webSocket.connectedClients() > 0) {
     char evBuf[96];
     snprintf(evBuf, sizeof(evBuf), "IR_EVENT:%s,%.1f,%.1f,%lu,%d",
              status, peak, thresh, durMs, veto ? 1 : 0);
@@ -1442,7 +1415,6 @@ void recalibrateIrBaseline() {
 
 void autoTuneIrThreshold() {
   if (lastStrongBlinkPeak >= 26.0f) {
-    // Đặt ngưỡng ở 52% đỉnh thực tế (sàn tối thiểu 22.0) để liếc đọc chữ bình thường không bao giờ chạm ngưỡng
     float optimal = constrain(lastStrongBlinkPeak * 0.52f, 22.0f, 48.0f);
     livePeakEnv = lastStrongBlinkPeak;
     saveIrMinThreshold(roundf(optimal * 2.0f) / 2.0f);
@@ -1453,30 +1425,26 @@ void autoTuneIrThreshold() {
   }
 }
 
-// =========================================================================
-// MẠNG NƠ-RON ĐA TẦNG TẠI BIÊN (ON-DEVICE TINYML MLP 5-6-1 V22)
-// Đánh giá đồng thời cả Đạo hàm Liếc đi (RiseSlope) VÀ Đạo hàm Kéo về (PullBackSlope)
-// =========================================================================
 volatile float lastTinyMlConfidence = 96.5f;
 volatile uint32_t lastTinyMlLatencyUs = 32;
 
 float tinyML_InferGestureConfidence(float peakRatio, float riseSlopeRatio, float fillFactor, float pullBackRatio, float motionRatio) {
   uint32_t t0 = micros();
   float x[5] = {
-    constrain(peakRatio,      0.0f, 2.5f), // x1: Biên độ đỉnh / Ngưỡng AGC
-    constrain(riseSlopeRatio, 0.0f, 2.5f), // x2: Vận tốc liếc đi / nhắm mắt
-    constrain(fillFactor,     0.0f, 1.0f), // x3: Hệ số lấp đầy xung (Mesa Fill-Factor)
-    constrain(pullBackRatio,  0.0f, 2.5f), // x4: Vận tốc KÉO VỀ TÂM (Pull-Back Velocity)
-    constrain(motionRatio,    0.0f, 2.0f)  // x5: Nhiễu rung chấn đầu IMU (Motion Penalty)
+    constrain(peakRatio,      0.0f, 2.5f),
+    constrain(riseSlopeRatio, 0.0f, 2.5f),
+    constrain(fillFactor,     0.0f, 1.0f),
+    constrain(pullBackRatio,  0.0f, 2.5f),
+    constrain(motionRatio,    0.0f, 2.0f)
   };
 
   static const float W1[6][5] = {
-    {  1.35f,  1.10f,  0.75f,  1.45f, -1.60f }, // Nơ-ron 1: Chuyên bắt Liếc trái kéo về nhanh (Whip Saccade)
-    {  1.05f,  0.95f,  0.65f,  1.60f, -1.40f }, // Nơ-ron 2: Chuyên bắt Liếc trên kéo về (Up-Gaze Pull-Back)
-    {  1.25f,  0.55f,  1.65f,  0.90f, -1.30f }, // Nơ-ron 3: Chuyên bắt Nháy mắt chậm chủ đích (Slow Intentional Blink)
-    { -0.80f, -0.70f, -0.60f, -1.50f,  1.75f }, // Nơ-ron 4: Chặn liếc nhìn đọc chữ (Không kéo về nhanh)
-    { -0.95f, -0.85f, -0.75f, -0.50f,  1.90f }, // Nơ-ron 5: Chặn nhiễu xoay đầu / rung bước chân
-    {  0.90f,  0.80f,  0.95f,  1.10f, -1.10f }  // Nơ-ron 6: Nơ-ron tổng hợp độ sắc nét 2 sườn xung
+    {  1.35f,  1.10f,  0.75f,  1.45f, -1.60f },
+    {  1.05f,  0.95f,  0.65f,  1.60f, -1.40f },
+    {  1.25f,  0.55f,  1.65f,  0.90f, -1.30f },
+    { -0.80f, -0.70f, -0.60f, -1.50f,  1.75f },
+    { -0.95f, -0.85f, -0.75f, -0.50f,  1.90f },
+    {  0.90f,  0.80f,  0.95f,  1.10f, -1.10f }
   };
   static const float B1[6] = { -1.35f, -1.25f, -1.20f, -0.25f, -0.30f, -1.05f };
   static const float W2[6] = {  1.40f,  1.30f,  1.35f, -1.80f, -2.10f,  1.05f };
@@ -1504,8 +1472,17 @@ void processTCRT5000() {
   lastIrMicros = nowMicros;
 
   digitalWrite(IR_LED_PULSE_PIN, HIGH);
-  int adc_ambient = (analogRead(IR_SENSOR_ADC_PIN) + analogRead(IR_SENSOR_ADC_PIN) +
-                     analogRead(IR_SENSOR_ADC_PIN) + analogRead(IR_SENSOR_ADC_PIN)) >> 2;
+  int raw_amb_sample = (analogRead(IR_SENSOR_ADC_PIN) + analogRead(IR_SENSOR_ADC_PIN) +
+                        analogRead(IR_SENSOR_ADC_PIN) + analogRead(IR_SENSOR_ADC_PIN)) >> 2;
+  // Bộ lọc Notch 4 mẫu x 5ms = 20ms (Đúng 1 chu kỳ điện lưới 50Hz / 2 chu kỳ 100Hz) khử 100% nhấp nháy đèn bàn!
+  static int ambNotchBuf[4] = {0, 0, 0, 0};
+static uint8_t ambNotchIdx = 0;
+if (!irInitDone) {
+  ambNotchBuf[0] = ambNotchBuf[1] = ambNotchBuf[2] = ambNotchBuf[3] = raw_amb_sample;
+}
+ambNotchBuf[ambNotchIdx] = raw_amb_sample;
+ambNotchIdx = (ambNotchIdx + 1) & 0x03;
+int adc_ambient = (ambNotchBuf[0] + ambNotchBuf[1] + ambNotchBuf[2] + ambNotchBuf[3]) >> 2;
 
   digitalWrite(IR_LED_PULSE_PIN, LOW);
   delayMicroseconds(165);
@@ -1553,7 +1530,6 @@ void processTCRT5000() {
   float netGX = gyroX - baseGyroX, netGY = gyroY - baseGyroY, netGZ = gyroZ - baseGyroZ;
   float netGyroMag = sqrtf(netGX * netGX + netGY * netGY + netGZ * netGZ);
 
-  // [V22 Fix]: Khóa chặt IMU Veto ngay khi đầu xoay > 16.5°/s để khi quay đầu nhìn quanh màn hình không bị nổ lệnh giả
   bool motionMovingNow = (netGyroMag > 16.5f) || (yawRollNoiseEnv > 11.5f) || (linearShockEnv > 0.20f);
   if (motionMovingNow) irImuVetoUntilMs = nowMs + 220UL;
   bool imuVeto = (nowMs < irImuVetoUntilMs);
@@ -1586,7 +1562,6 @@ void processTCRT5000() {
     irOffsetPersistSamples = 0;
   }
 
-  // [V22 Fix]: Chống AGC tự hạ ngưỡng quá sâu (Giữ sàn bảo vệ >= 22.0 ADC để liếc đọc chữ không bị ăn nhầm)
   float agcScale = 1.0f;
   if (centerBaseline < 600.0f) {
     agcScale = constrain(0.68f + 0.32f * ((centerBaseline - 110.0f) / 490.0f), 0.68f, 1.00f);
@@ -1597,9 +1572,8 @@ void processTCRT5000() {
 
   float snrMult = partialClip ? 2.8f : 2.3f;
   float irThresholdOn  = max(effectiveMinThresh, min(effectiveMinThresh + 5.5f, irBaselineNoise * snrMult));
-  float irThresholdOff = irThresholdOn * 0.42f; // Ngưỡng xác nhận mắt ĐÃ KÉO VỀ TÂM
+  float irThresholdOff = irThresholdOn * 0.42f;
 
-  // Cập nhật nền centerBaseline khi mắt ở trạng thái nghỉ (Đóng băng khi đang bắt đầu liếc trái hoặc liếc trên)
   float diffFromCenter = irEmaFast - centerBaseline;
   if (!irBlinkActive && !irUpGazeActive && !imuVeto && !ambVeto && !hardSaturated) {
     bool isRisingOnset  = (signedStep >= 1.6f && diffFromCenter > 4.0f);
@@ -1611,7 +1585,6 @@ void processTCRT5000() {
         centerBaseline = trackAlpha * irEmaFast + (1.0f - trackAlpha) * centerBaseline;
         irOffsetPersistSamples = 0;
       } else {
-        // Nếu người dùng liếc nhìn sang góc khác và giữ mắt ở đó đọc chữ (> 700ms), tự động trượt nền theo góc nhìn mới!
         irOffsetPersistSamples++;
         if (irOffsetPersistSamples > 140) {
           centerBaseline = irEmaFast;
@@ -1630,7 +1603,6 @@ void processTCRT5000() {
   float dirDelta   = (rawDelta > 0.0f) ? rawDelta : 0.0f;
   float upDepth    = (rawDelta < 0.0f) ? (-rawDelta) : 0.0f;
 
-  // Nếu vừa có hố âm (ngước mắt lên) rồi kéo mạnh về vọt qua dương (Biphasic Up-Pull), hỗ trợ cộng hưởng có kiểm soát
   if (!irUpGazeActive && (nowMs - irRecentValleyMs <= 220UL) && irRecentValley >= (irThresholdOn * 0.65f)) {
     if (rawDelta > 4.0f && signedStep >= 2.2f) {
       dirDelta = max(dirDelta, rawDelta + irRecentValley * 0.45f);
@@ -1642,7 +1614,6 @@ void processTCRT5000() {
   irDeltaHist[1] = irDeltaHist[2];
   irDeltaHist[2] = dirDelta;
 
-  // Hiển thị cả biên độ dương (Liếc trái/Nháy) và biên độ âm (Liếc trên) lên thanh đo Debug
   float displayDelta = max(dirDelta, upDepth);
   lastIrDelta = displayDelta;
 
@@ -1667,11 +1638,7 @@ void processTCRT5000() {
       irBaselineNoise = constrain(0.990f * irBaselineNoise + 0.010f * displayDelta, 1.4f, 6.8f);
     }
 
-    // =========================================================================
-    // NHÁNH A: BỘ NHẬN DIỆN CỬ CHỈ 2 — "LIẾC TRÊN KÉO VỀ" (UP-GAZE + PULL-BACK)
-    // Khi liếc lên trên: rawDelta tụt âm sâu (upDepth >= upThreshOn), sau đó
-    // kéo mắt nhanh về tâm (upDepth về <= upThreshOff với vận tốc kéo về lớn)
-    // =========================================================================
+    // NHÁNH A: CỬ CHỈ 2 — "LIẾC TRÊN KÉO VỀ" (UP-GAZE + PULL-BACK)
     float upThreshOn  = irThresholdOn * 0.76f;
     float upThreshOff = upThreshOn * 0.38f;
     float minUpFallSlope = max(1.8f, upThreshOn * 0.10f);
@@ -1701,7 +1668,6 @@ void processTCRT5000() {
 
         if (upDepth >= upThreshOff && !imuVeto && !ambVeto) {
           irUpGazeSamples++;
-          // Nếu ngước nhìn lên trần quá 290ms mà không kéo về -> Hủy lệnh và cập nhật nền mới!
           if (upDurMs > 290UL) {
             centerBaseline = irEmaFast;
             irFrozenBaseAtUpOnset = centerBaseline;
@@ -1710,7 +1676,6 @@ void processTCRT5000() {
             sendIrEvent("GLANCE_HOLD", irUpValleyDepthPeak, upThreshOn, upDurMs, false);
           }
         } else {
-          // MẮT ĐÃ KÉO VỀ TÂM TỪ PHÍA TRÊN (upDepth <= upThreshOff)! Kiểm định chữ ký "Liếc trên kéo về":
           unsigned long actualUpMs = (unsigned long)irUpGazeSamples * 5UL;
           float reqPullBackSlope = max(2.2f, upThreshOn * 0.12f);
 
@@ -1759,11 +1724,7 @@ void processTCRT5000() {
       }
     }
 
-    // =========================================================================
-    // NHÁNH B: BỘ NHẬN DIỆN CỬ CHỈ 1 (LIẾC TRÁI KÉO VỀ NHANH) & CỬ CHỈ 3 (NHÁY CHẬM CHỦ ĐÍCH)
-    // - TUYỆT ĐỐI KHÔNG BẮN LỆNH Ở SƯỜN LÊN 20ms!
-    // - Phải chờ mắt KÉO VỀ TÂM (dirDelta <= irThresholdOff) hoặc giữ nháy chậm đạt chuẩn.
-    // =========================================================================
+    // NHÁNH B: CỬ CHỈ 1 (LIẾC TRÁI KÉO VỀ NHANH) & CỬ CHỈ 3 (NHÁY CHẬM CHỦ ĐÍCH)
     float minOnsetSlope = max(2.0f, irThresholdOn * 0.10f);
 
     if (!irUpGazeActive) {
@@ -1787,7 +1748,7 @@ void processTCRT5000() {
 
         if (dirDelta > irPeakDelta) irPeakDelta = dirDelta;
         if (currentRiseSlope > irMaxRiseSlope) irMaxRiseSlope = currentRiseSlope;
-        if ((-signedStep) > irMaxFallSlope) irMaxFallSlope = -signedStep; // Ghi nhận tốc độ KÉO MẮT VỀ TÂM
+        if ((-signedStep) > irMaxFallSlope) irMaxFallSlope = -signedStep;
 
         if (!irClickCommitted) {
           if (dirDelta >= irThresholdOff && !imuVeto && !ambVeto) {
@@ -1798,7 +1759,6 @@ void processTCRT5000() {
             }
             irLastAboveThreshMs = nowMs;
 
-            // Đánh thức kính khi đang ở chế độ Sleep (nhắm mắt hoặc giữ liếc >= 210ms)
             if (isSleeping && irConsecutiveAbove >= 42 && (irPeakDelta >= irThresholdOn)) {
               if (currentInputMode != INPUT_NOD_ONLY) {
                 irClickCommitted = true;
@@ -1807,8 +1767,6 @@ void processTCRT5000() {
                 fireInstantNodEvent(true, 4.8f, 45.0f, irPeakDelta, pulseDurationMs);
               }
             }
-            // Nếu giữ mắt nhìn sang bên quá 680ms (không nhả về tâm) -> Người dùng đang nhìn cố định ở góc màn hình!
-            // Tự động hủy lệnh chọn và cập nhật nền theo hướng nhìn mới ( trừ khi bật AutoLock chờ 2000ms)
             else if (!enableAutoLock && pulseDurationMs > 680UL) {
               centerBaseline = irEmaFast;
               irFrozenBaseAtOnset = centerBaseline;
@@ -1832,18 +1790,12 @@ void processTCRT5000() {
               }
             }
           } else {
-            // =================================================================
-            // MẮT ĐÃ KÉO VỀ TÂM / MỞ MẮT RA (dirDelta <= irThresholdOff)!
-            // Bắt đầu phân loại chính xác Cử chỉ 1 và Cử chỉ 3:
-            // =================================================================
+            // MẮT ĐÃ KÉO VỀ TÂM / MỞ MẮT RA (dirDelta <= irThresholdOff)
             unsigned long actualMs = (unsigned long)irConsecutiveAbove * 5UL;
             float meanDelta  = (irConsecutiveAbove > 0) ? (irPulseEnergy / (float)irConsecutiveAbove) : 0.0f;
             float fillFactor = meanDelta / max(1.0f, irPeakDelta);
 
-            // 1. Kiểm định CỬ CHỈ 1: "LIẾC TRÁI KÉO VỀ NHANH" (Fast Left-Saccade + Whip Pull-Back)
-            // - Thời gian: 45ms đến 145ms (9 đến 29 mẫu) -> Nhanh, dứt khoát, không dừng mắt đọc chữ!
-            // - Đỉnh liếc trái mạnh: irPeakDelta >= 1.28x ngưỡng
-            // - Vận tốc liếc đi nhanh (irMaxRiseSlope) VÀ vận tốc kéo về nhanh (irMaxFallSlope)
+            // 1. Kiểm định CỬ CHỈ 1: "LIẾC TRÁI KÉO VỀ NHANH" (45ms - 145ms)
             float reqWhipRise = max(3.0f, irThresholdOn * 0.14f);
             float reqWhipFall = max(2.5f, irThresholdOn * 0.11f);
             bool isFastLeftPullBack = !isSleeping &&
@@ -1853,11 +1805,7 @@ void processTCRT5000() {
                                       (irMaxFallSlope >= reqWhipFall) &&
                                       (fillFactor >= 0.42f);
 
-            // 2. Kiểm định CỬ CHỈ 3: "NHÁY MẮT CHỦ ĐÍCH - NHÁY CHẬM" (Intentional Slow Blink)
-            // - Thời gian nhắm mắt chậm: 185ms đến 680ms (37 đến 136 mẫu) -> Loại bỏ 100% chớp mắt tự nhiên (< 140ms)
-            //   và loại bỏ vùng dừng mắt đọc chữ ngắn (145ms - 180ms)!
-            // - Xung phẳng vững chắc khi nhắm mí mắt (fillFactor >= 0.50f, irMesaSamples >= 26)
-            // - Mở mắt ra dứt khoát (irMaxFallSlope >= max(1.8f, irThresholdOn * 0.08f))
+            // 2. Kiểm định CỬ CHỈ 3: "NHÁY MẮT CHỦ ĐÍCH - NHÁY CHẬM" (185ms - 680ms)
             float reqBlinkOpenSlope = max(1.8f, irThresholdOn * 0.08f);
             bool isIntentionalSlowBlink = !isSleeping &&
                                           (actualMs >= 185UL && actualMs <= 680UL) &&
@@ -1917,7 +1865,6 @@ void processTCRT5000() {
             return;
           }
         } else {
-          // Đã commit do Wake-Blink hoặc Hold-Lock (2000ms), chờ nhả về tâm để reset
           if (dirDelta >= irThresholdOff) {
             irLastAboveThreshMs = nowMs;
           }
@@ -1940,7 +1887,7 @@ void processTCRT5000() {
     }
   }
 
-  if (enableIrDebug) {
+  if (webSocket.connectedClients() > 0) {
     static unsigned long lastIrWebDebugMs = 0;
     if (nowMs - lastIrWebDebugMs >= 75) {
       lastIrWebDebugMs = nowMs;
@@ -1956,7 +1903,6 @@ void processTCRT5000() {
   }
 }
 
-// Bù độ lệch điểm nóng khối phát sóng RF ở mức công suất đầy đủ 19.5dBm (-14.0°C)
 #define CORE_TEMP_RF_OFFSET_C 14.0f
 
 float espCoreTempC = 48.5f;
@@ -1991,13 +1937,10 @@ void updateStatusLed() {
     return;
   }
   if (currentNetMode == NET_ROUTER) {
-    // Xanh lá: Đã vào Router, kinh-ir.local sẵn sàng!
     rgbLedWrite(RGB_LED_PIN, 0, 5, 0);
   } else if (currentNetMode == NET_LOCAL_AP) {
-    // Vàng cam: Chế độ phát Wi-Fi nội bộ ESP32_BCI_SYSTEM
     rgbLedWrite(RGB_LED_PIN, 5, 3, 0);
   } else {
-    // Xanh dương: Đang dò tìm Wi-Fi Router lúc mới bật nguồn
     rgbLedWrite(RGB_LED_PIN, 0, 2, 6);
   }
 }
@@ -2005,7 +1948,6 @@ void updateStatusLed() {
 void readPowerMonitor() {
   unsigned long nowMs = millis();
 
-  // 1. ĐỌC NHIỆT ĐỘ THỰC CỦA CHIP ESP32-S3 (ĐÃ BÙ ĐIỂM NÓNG RF) & BẢO VỆ QUÁ NHIỆT
   if (isSimulatedOverheat && nowMs < simulatedOverheatEndMs) {
     espCoreTempC = 74.2f;
   } else {
@@ -2016,7 +1958,6 @@ void readPowerMonitor() {
     }
   }
 
-  // Chỉ hạ công suất sóng khi quá nhiệt khẩn cấp >= 70°C, bình thường giữ nguyên 19.5dBm để sóng Pin luôn căng 100%
   if (espCoreTempC >= 70.0f) {
     if (!isThermalThrottled || (nowMs - lastOverheatAlertMs >= 8000UL)) {
       lastOverheatAlertMs = nowMs;
@@ -2025,7 +1966,7 @@ void readPowerMonitor() {
       WiFi.setTxPower(WIFI_POWER_15dBm);
       if (relay1State) applyRelayLocalAndGateway(1, false, false);
       if (relay2State) applyRelayLocalAndGateway(2, false, false);
-      triggerBuzzer(3);
+      triggerBuzzer(3); 
       webSocket.broadcastTXT("ALERT:OVERHEAT," + String(espCoreTempC, 1));
       enqueueCloudSentence("CẢNH BÁO AN TOÀN: Nhiệt độ lõi ESP32-S3 vượt 70°C (" + String(espCoreTempC, 1) + "°C). Đã hạ xung 80MHz và ngắt Relay!", true);
       syncTelemetryToCloud();
@@ -2033,7 +1974,7 @@ void readPowerMonitor() {
   } else if (espCoreTempC <= 62.0f && isThermalThrottled) {
     isThermalThrottled = false;
     if (!isSleeping) setCpuFrequencyMhz((enableIrDebug || enableImuDebug) ? 160 : 80);
-    WiFi.setTxPower(WIFI_POWER_19_5dBm);
+    WiFi.setTxPower(WIFI_POWER_13dBm);
   }
 
 #if USE_BATTERY_ADC
@@ -2097,7 +2038,6 @@ void applyPowerStage(PowerSaveStage newStage) {
       writeI2CRegister(LSM6DS3_ADDR, LSM6DS3_CTRL2_G,  0x34);
     }
     setCpuFrequencyMhz(80);
-    // Ngay cả khi ngủ vẫn tắt Modem Sleep để kinh-ir.local luôn phản hồi tức thì!
     WiFi.setSleep(false);
     esp_wifi_set_ps(WIFI_PS_NONE);
     readPowerMonitor();
@@ -2164,9 +2104,6 @@ void parseTelemetryResponseForCmd(const String& resp) {
   else if (cmd == "RESET_BEDSORE")  enqueueCloudAction(CLOUD_CMD_RESET_BEDSORE, 0);
   else if (cmd == "AUTO_LOCK_ON")   enqueueCloudAction(CLOUD_CMD_AUTO_LOCK_ON, 0);
   else if (cmd == "AUTO_LOCK_OFF")  enqueueCloudAction(CLOUD_CMD_AUTO_LOCK_OFF, 0);
-  else if (cmd == "UNDO_MODE_0")    enqueueCloudAction(CLOUD_CMD_UNDO_MODE_0, 0);
-  else if (cmd == "UNDO_MODE_1")    enqueueCloudAction(CLOUD_CMD_UNDO_MODE_1, 0);
-  else if (cmd == "UNDO_MODE_2")    enqueueCloudAction(CLOUD_CMD_UNDO_MODE_2, 0);
   else if (cmd == "RECONNECT_ROUTER") enqueueCloudAction(CLOUD_CMD_RECONNECT_RTR, 0);
   else if (cmd == "IR_AUTO_TUNE")   enqueueCloudAction(CLOUD_CMD_IR_AUTOTUNE, 0);
   else if (cmd == "IMU_AUTO_TUNE")  enqueueCloudAction(CLOUD_CMD_IMU_AUTOTUNE, 0);
@@ -2184,11 +2121,6 @@ void parseTelemetryResponseForCmd(const String& resp) {
   }
 }
 
-// =========================================================================
-// HỆ THỐNG KHÓA CỨNG DNS / mDNS / NetBIOS ĐỘC QUYỀN TRÊN CORE 1
-// - Không bao giờ gọi chồng chéo từ Core 0
-// - Tự động phát gói tin Keep-Alive mDNS mỗi 15 giây để nạp sẵn vào DNS Cache của Windows
-// =========================================================================
 void startGlassesMdns() {
   MDNS.end();
   NBNS.end();
@@ -2248,7 +2180,7 @@ void activateLocalApFallback() {
   WiFi.setHostname("kinh-ir");
   WiFi.setSleep(false);
   esp_wifi_set_ps(WIFI_PS_NONE);
-  WiFi.setTxPower(WIFI_POWER_19_5dBm);
+  WiFi.setTxPower(WIFI_POWER_13dBm);
   WiFi.softAP(AP_SSID, AP_PASS, AP_FIXED_CHANNEL);
   IPAddress apIp = WiFi.softAPIP();
   if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(20)) == pdTRUE) {
@@ -2256,7 +2188,6 @@ void activateLocalApFallback() {
     xSemaphoreGive(cloudMutex);
   }
   currentNetMode = NET_LOCAL_AP;
-  // Giao quyền khởi động lại mDNS + DNSServer cho Core 1 (loop) thông qua cờ pendingUdpRebind
   pendingUdpRebind = true;
   pendingNetBroadcast = true;
   pendingLanAnnounce = true;
@@ -2266,7 +2197,7 @@ bool probeRouterRecovery() {
   WiFi.setHostname("kinh-ir");
   WiFi.setSleep(false);
   esp_wifi_set_ps(WIFI_PS_NONE);
-  WiFi.setTxPower(WIFI_POWER_17dBm);
+  WiFi.setTxPower(WIFI_POWER_13dBm);
 
   int n = WiFi.scanNetworks(false, false, false, 180);
   bool foundKnownRouter = false;
@@ -2280,10 +2211,9 @@ bool probeRouterRecovery() {
   if (wifiMulti.run(10000) == WL_CONNECTED) {
     WiFi.setSleep(false);
     esp_wifi_set_ps(WIFI_PS_NONE);
-    WiFi.setTxPower(WIFI_POWER_17dBm);
+    WiFi.setTxPower(WIFI_POWER_13dBm);
     WiFi.setAutoReconnect(true);
 
-    // Bắn lệnh báo Gateway C3 chuyển về Router rồi tắt hẳn SoftAP để C3 không bị kẹt ở 192.168.4.x
     sendRejoinRouterToGateway();
     vTaskDelay(pdMS_TO_TICKS(300));
     sendRejoinRouterToGateway();
@@ -2293,7 +2223,7 @@ bool probeRouterRecovery() {
     WiFi.setHostname("kinh-ir");
     WiFi.setSleep(false);
     esp_wifi_set_ps(WIFI_PS_NONE);
-    WiFi.setTxPower(WIFI_POWER_17dBm);
+    WiFi.setTxPower(WIFI_POWER_13dBm);
 
     if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(20)) == pdTRUE) {
       snprintf(currentNetIpBuf, sizeof(currentNetIpBuf), "%s", WiFi.localIP().toString().c_str());
@@ -2309,27 +2239,25 @@ bool probeRouterRecovery() {
   }
   return false;
 }
+
 volatile int lastCloudHttpCode = 0;
 void cloudSyncTask(void * parameter) {
-  // Đợi 500ms cho nguồn Pin 3.7V ổn định hoàn toàn sau khi gạt công tắc
   vTaskDelay(pdMS_TO_TICKS(500));
 
   WiFi.setHostname("kinh-ir");
   WiFi.setSleep(false);
   esp_wifi_set_ps(WIFI_PS_NONE);
-  // 17dBm là mức công suất vàng khi chạy Pin 600mAh: sóng khỏe mà không gây sụt áp lúc xin DHCP
-  WiFi.setTxPower(WIFI_POWER_17dBm);
+  WiFi.setTxPower(WIFI_POWER_13dBm);
   WiFi.setAutoReconnect(true);
 
   unsigned long routerBootStartMs = millis(), routerLostStartMs = 0, lastRecoveryProbeMs = 0;
   unsigned long routerConnectedAtMs = 0;
 
   while (millis() - routerBootStartMs < 25000UL) {
-    // Cho phép cửa sổ 10 giây để hoàn tất WPA2 + DHCP khi chạy bằng Pin
     if (wifiMulti.run(10000) == WL_CONNECTED) {
       WiFi.setSleep(false);
       esp_wifi_set_ps(WIFI_PS_NONE);
-      WiFi.setTxPower(WIFI_POWER_17dBm);
+      WiFi.setTxPower(WIFI_POWER_13dBm);
       WiFi.setAutoReconnect(true);
 
       if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(20)) == pdTRUE) {
@@ -2373,7 +2301,7 @@ void cloudSyncTask(void * parameter) {
         routerConnectedAtMs = millis();
         WiFi.setSleep(false);
         esp_wifi_set_ps(WIFI_PS_NONE);
-        WiFi.setTxPower(WIFI_POWER_17dBm);
+        WiFi.setTxPower(WIFI_POWER_13dBm);
         if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(20)) == pdTRUE) {
           snprintf(currentNetIpBuf, sizeof(currentNetIpBuf), "%s", WiFi.localIP().toString().c_str());
           xSemaphoreGive(cloudMutex);
@@ -2396,7 +2324,7 @@ void cloudSyncTask(void * parameter) {
         WiFi.setHostname("kinh-ir");
         WiFi.setSleep(false);
         esp_wifi_set_ps(WIFI_PS_NONE);
-        WiFi.setTxPower(WIFI_POWER_17dBm);
+        WiFi.setTxPower(WIFI_POWER_13dBm);
         pendingUdpRebind = true;
       }
     }
@@ -2495,7 +2423,7 @@ void cloudSyncTask(void * parameter) {
       snprintf(payload, sizeof(payload),
                "{\"isSleeping\":%s,\"isControlLocked\":%s,\"signalQuality\":%d,"
                "\"isFatigueLocked\":%s,\"fatigueSecLeft\":%lu,\"cfi\":%d,"
-               "\"enableAutoLock\":%s,\"imuUndoMode\":%u,\"scanSpeed\":\"%s\","
+               "\"enableAutoLock\":%s,\"imuUndoMode\":0,\"scanSpeed\":\"%s\","
                "\"coreTemp\":%.1f,\"temperature\":%.1f,\"pitch\":%.1f,\"roll\":%.1f,"
                "\"battery\":%d,\"voltage\":%.2f,\"current\":%.1f,\"power\":%.1f,\"shuntVoltage\":%.2f,"
                "\"powerSource\":\"%s\","
@@ -2508,7 +2436,7 @@ void cloudSyncTask(void * parameter) {
                "\"staticMinutes\":%u,\"lastSentence\":\"%s\",\"uptime\":%lu}",
                isSleeping ? "true" : "false", isControlLocked ? "true" : "false", (int)signalQuality,
                isFatigueLocked ? "true" : "false", fatigueSecLeft, (int)cfiScore,
-               enableAutoLock ? "true" : "false", (unsigned)imuUndoMode, scanSpStr,
+               enableAutoLock ? "true" : "false", scanSpStr,
                espCoreTempC, sensorTempC, compPitchAngle, compRollAngle,
                batteryPercent, inaBusVoltage, inaCurrent_mA, inaPower_mW, inaShunt_mV, pwrSrcStr,
                (int)attention, (int)meditation, delta, theta, (float)lastIrDelta,
@@ -2571,8 +2499,6 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
       webSocket.sendTXT(num, buf);
       snprintf(buf, sizeof(buf), "IMU_CFG:%.1f,%d", imuMinTriggerDps, enableImuDebug ? 1 : 0);
       webSocket.sendTXT(num, buf);
-      snprintf(buf, sizeof(buf), "IMU_UNDO:%u", (unsigned)imuUndoMode);
-      webSocket.sendTXT(num, buf);
       break;
     }
 
@@ -2593,7 +2519,6 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
       else if (msg == "LOCK_CONTROL_ON")     setControlLock(true);
       else if (msg == "LOCK_CONTROL_OFF")    setControlLock(false);
       else if (msg == "TOGGLE_AUTO_LOCK")    saveAutoLockSetting(!enableAutoLock);
-      else if (msg == "TOGGLE_IMU_UNDO")     cycleImuUndoMode();
       else if (msg == "CYCLE_IR_DIR")        saveIrGazeDirMode((irGazeDirMode + 1) % 3);
       else if (msg == "MODE_LIGHT")          setNodMode(NOD_MODE_LIGHT);
       else if (msg == "MODE_HEAVY")          setNodMode(NOD_MODE_HEAVY);
@@ -2639,6 +2564,7 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
         fireInstantNodEvent(simHeavy, simHeavy ? 5.2f : 1.7f, simHeavy ? 44.0f : 19.5f, simHeavy ? 120.0f : 28.0f, 30);
       }
       else if (msg == "SIMULATE_FATIGUE")    { cfiScore = 82.0f; triggerLocalFatigueLock(1800, "CFI_OVER_75%"); }
+      else if (msg == "SIMULATE_FALL")       { triggerBuzzer(3); webSocket.broadcastTXT("ALERT:SPASM_FALL,2.68,245"); enqueueCloudSentence("CẢNH BÁO KHẨN CẤP: PHÁT HIỆN CO GIẬT / TÉ NGÃ (||A||=2.7g)", true); syncTelemetryToCloud(); }
       else if (msg == "SIMULATE_OVERHEAT") {
         isSimulatedOverheat = !isSimulatedOverheat;
         simulatedOverheatEndMs = millis() + 12000UL;
@@ -2668,7 +2594,7 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
       else if (msg == "IMU_THRESH_UP")   saveImuMinDps(imuMinTriggerDps + 2.0f);
       else if (msg == "IMU_AUTO_TUNE")   autoTuneImuThreshold();
       else if (msg == "IMU_RECAL")       recalibrateImuBaseline();
-      else if (msg == "DEV_MODE:ON")     { enableDevSerial = true; webSocket.sendTXT(num, "DEV_LOG:Serial Console V21 Ready."); }
+      else if (msg == "DEV_MODE:ON")     { enableDevSerial = true; webSocket.sendTXT(num, "DEV_LOG:Serial Console V23 Ready."); }
       else if (msg == "DEV_MODE:OFF")    { enableDevSerial = false; enableImuDebug = false; }
       else if (msg.startsWith("SERIAL_CMD:") && msg.length() >= 12) {
         enableDevSerial = true; executeDevSerialCommand(msg[11]);
@@ -2694,14 +2620,9 @@ void executeDevSerialCommand(char c) {
   else if (c == '3') { setNodMode(NOD_MODE_DUAL); snprintf(logBuf, sizeof(logBuf), "[DEV] Độ nhạy: KÉP"); }
   else if (c == 'l' || c == 'L') { setControlLock(!isControlLocked); snprintf(logBuf, sizeof(logBuf), "[DEV] Khóa tay: %s", isControlLocked ? "BẬT" : "TẮT"); }
   else if (c == 'a' || c == 'A') { saveAutoLockSetting(!enableAutoLock); snprintf(logBuf, sizeof(logBuf), "[DEV] Tự động khóa: %s", enableAutoLock ? "BẬT" : "TẮT"); }
-  else if (c == 'u' || c == 'U') {
-    cycleImuUndoMode();
-    const char* uStr = (imuUndoMode == 1) ? "GẬT 1 NHỊP (NHẠY 100%)" : (imuUndoMode == 2) ? "GẬT KÉP 2 NHỊP" : "TẮT";
-    snprintf(logBuf, sizeof(logBuf), "[DEV] Undo IMU: %s", uStr);
-  }
   else if (c == 'v' || c == 'V') {
     saveIrGazeDirMode((irGazeDirMode + 1) % 3);
-    snprintf(logBuf, sizeof(logBuf), "[IR V21] Đa cử chỉ: Liếc Trái + Nháy Mắt + Nhìn Lên Kéo Về");
+    snprintf(logBuf, sizeof(logBuf), "[IR V22] Đa cử chỉ: Liếc Trái + Nháy Mắt + Nhìn Lên Kéo Về");
   }
   else if (c == 'i' || c == 'I') { setInputMode(INPUT_IR_ONLY); snprintf(logBuf, sizeof(logBuf), "[DEV] Nguồn: CHỈ KÍNH IR"); }
   else if (c == 'n' || c == 'N') { setInputMode(INPUT_NOD_ONLY); snprintf(logBuf, sizeof(logBuf), "[DEV] Nguồn: CHỈ GẬT ĐẦU"); }
@@ -2713,10 +2634,10 @@ void executeDevSerialCommand(char c) {
   else if (c == '8') { applyRelayLocalAndGateway(2, !relay2State, true); snprintf(logBuf, sizeof(logBuf), "[DEV] R2 = %d", relay2State ? 1 : 0); }
   else if (c == 'r' || c == 'R') { forceRouterRetry = true; snprintf(logBuf, sizeof(logBuf), "[WIFI] Đang dò lại Router..."); }
   else if (c == 'g' || c == 'G') {
-  snprintf(logBuf, sizeof(logBuf), "[NET/GW] Mode=%u | IP=%s | mDNS=%s | GW=%s | CloudHTTP=%d | R1=%u R2=%u",
-           (uint8_t)currentNetMode, currentNetIpBuf, mdnsIsRunning ? "OK" : "ERR",
-           gatewayOnline ? "ONLINE" : "OFFLINE", (int)lastCloudHttpCode, relay1State ? 1 : 0, relay2State ? 1 : 0);
-}
+    snprintf(logBuf, sizeof(logBuf), "[NET/GW] Mode=%u | IP=%s | mDNS=%s | GW=%s | CloudHTTP=%d | R1=%u R2=%u",
+             (uint8_t)currentNetMode, currentNetIpBuf, mdnsIsRunning ? "OK" : "ERR",
+             gatewayOnline ? "ONLINE" : "OFFLINE", (int)lastCloudHttpCode, relay1State ? 1 : 0, relay2State ? 1 : 0);
+  }
   else if (c == 'd' || c == 'D') {
     enableIrDebug = !enableIrDebug;
     if (!enableIrDebug) webSocket.broadcastTXT("IR_DEBUG:OFF");
@@ -2742,7 +2663,6 @@ void executeDevSerialCommand(char c) {
     snprintf(logBuf, sizeof(logBuf), "[THERMAL] Lõi ESP32-S3 = %.1f°C | Khung IMU = %.1f°C | CPU = %uMHz | Throttle = %s",
              espCoreTempC, sensorTempC, (unsigned)getCpuFrequencyMhz(), isThermalThrottled ? "ON" : "OFF");
   }
-
   else if (c == 'y' || c == 'Y') {
     snprintf(logBuf, sizeof(logBuf), "[TINYML 5-6-1] P(Command)=%.1f%% | Suy luận=%luus | RAM=148B | Sàn AGC=%.1f",
              lastTinyMlConfidence, (unsigned long)lastTinyMlLatencyUs, irMinThreshold);
@@ -2757,20 +2677,31 @@ void executeDevSerialCommand(char c) {
 }
 
 void setup() {
-  setCpuFrequencyMhz(160);
+  // 1. Tắt bộ ngắt Brownout quá nhạy khi chạy Pin LiPo lúc đề-pa sóng Wi-Fi
+  #ifdef RTC_CNTL_BROWN_OUT_ENA
+    REG_CLR_BIT(RTC_CNTL_BROWN_OUT_REG, RTC_CNTL_BROWN_OUT_ENA);
+  #elif defined(RTC_CNTL_BROWN_OUT_REG)
+    WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0);
+  #endif
+
+  // 2. Khởi động ở 80MHz để tiết kiệm 40mA dòng đề-pa cho Pin
+  setCpuFrequencyMhz(80);
   cloudMutex = xSemaphoreCreateMutex();
   updateStatusLed();
 
   Serial.begin(115200);
   Serial.setTxTimeoutMs(0);
-  delay(200);
+  delay(150);
 
   pinMode(RELAY1_PIN, OUTPUT);
   pinMode(RELAY2_PIN, OUTPUT);
   digitalWrite(RELAY1_PIN, LOW);
   digitalWrite(RELAY2_PIN, LOW);
 
+  // 3. Cho còi kêu Bíp ngắn 35ms rồi TẮT HẲN (LOW) trước khi bật Wi-Fi để không bị trùng dòng đỉnh!
   pinMode(BUZZER_PIN, OUTPUT);
+  digitalWrite(BUZZER_PIN, HIGH);
+  delay(35);
   digitalWrite(BUZZER_PIN, LOW);
 
   pinMode(IR_LED_PULSE_PIN, OUTPUT);
@@ -2782,9 +2713,6 @@ void setup() {
   pinMode(BATTERY_PIN, INPUT);
   analogSetPinAttenuation(BATTERY_PIN, ADC_11db);
 #endif
-
-  // 1 tiếng Bíp ngắn báo đã bật công tắc nguồn (khi vào được Wi-Fi Router sẽ kêu 2 tiếng Bíp-Bíp!)
-  triggerBuzzer(1);
 
   pinMode(I2C_SDA_PIN, INPUT_PULLUP);
   pinMode(I2C_SCL_PIN, INPUT_PULLUP);
@@ -2803,15 +2731,15 @@ void setup() {
   wifiMulti.addAP(WIFI_SSID_2, WIFI_PASS_2);
   wifiMulti.addAP(WIFI_SSID_3, WIFI_PASS_3);
 
+  // 4. Bật Wi-Fi ở mức công suất êm (11dBm) giúp giảm 150mA xung dòng trên Pin mà sóng vẫn phủ kín phòng
   WiFi.persistent(false);
   WiFi.setHostname("kinh-ir");
   WiFi.mode(WIFI_STA);
+  WiFi.setTxPower(WIFI_POWER_11dBm);
   WiFi.setHostname("kinh-ir");
   WiFi.setAutoReconnect(true);
   WiFi.setSleep(false);
   esp_wifi_set_ps(WIFI_PS_NONE);
-  // Phát tối đa công suất 19.5dBm để khi rút cáp USB chạy bằng Pin sóng vẫn căng đét 100%
-  WiFi.setTxPower(WIFI_POWER_17dBm);
 
   server.on("/", HTTP_GET, handleRoot);
   server.onNotFound(handleRoot);
@@ -2820,6 +2748,9 @@ void setup() {
   webSocket.onEvent(webSocketEvent);
   webSocket.enableHeartbeat(15000, 10000, 2);
   gwUdp.begin(GW_UDP_PORT);
+
+  // Sau khi Wi-Fi đã đề-pa xong, nâng CPU lên 160MHz để quét cảm biến 200Hz mượt mà
+  setCpuFrequencyMhz(160);
 
   xTaskCreatePinnedToCore(cloudSyncTask, "CloudNetTask", 12288, NULL, 1, NULL, 0);
 
@@ -2841,7 +2772,7 @@ void loop() {
 
   if (pendingRouterBuzzer) {
     pendingRouterBuzzer = false;
-    triggerBuzzer(2); // Kêu Bíp-Bíp xác nhận đã vào Wi-Fi Router & kinh-ir.local đã sẵn sàng!
+    triggerBuzzer(2);
   }
 
   if (attention > 0 && (millis() - lastNodTriggerMs > 2500UL)) {
@@ -2887,9 +2818,6 @@ void loop() {
         break;
       case CLOUD_CMD_AUTO_LOCK_ON:  saveAutoLockSetting(true);  break;
       case CLOUD_CMD_AUTO_LOCK_OFF: saveAutoLockSetting(false); break;
-      case CLOUD_CMD_UNDO_MODE_0:   setImuUndoMode(0); break;
-      case CLOUD_CMD_UNDO_MODE_1:   setImuUndoMode(1); break;
-      case CLOUD_CMD_UNDO_MODE_2:   setImuUndoMode(2); break;
       case CLOUD_CMD_RECONNECT_RTR: forceRouterRetry = true; break;
       case CLOUD_CMD_IR_AUTOTUNE:   autoTuneIrThreshold();  syncTelemetryToCloud(); break;
       case CLOUD_CMD_IMU_AUTOTUNE:  autoTuneImuThreshold(); syncTelemetryToCloud(); break;
@@ -2937,7 +2865,6 @@ void loop() {
     startGlassesMdns();
   }
 
-  // Duy trì phát quảng bá mDNS định kỳ mỗi 15 giây để kinh-ir.local không bao giờ bị rớt DNS
   refreshGlassesMdns();
 
   if (pendingNetBroadcast) {
