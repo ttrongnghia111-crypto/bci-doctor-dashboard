@@ -1910,7 +1910,7 @@
         function setText(id, text) { const el = document.getElementById(id); if (el) el.innerText = text; }
         function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
-        const API_BASE = window.location.protocol.startsWith('http') ? '' : 'https://bci-api-server.onrender.com';
+        const API_BASE = window.location.protocol.startsWith('http') ? '' : 'https://kinh-ir.onrender.com';
         const CLOUD_COMMAND_URL = `${API_BASE}/api/command`;
 
         let isDemoMode = false, lastServerTelemetryAt = 0;
@@ -2305,7 +2305,7 @@
             if (s.includes('NƯỚC') || s.includes('UỐNG') || s.includes('ĂN') || s.includes('CƠM') || s.includes('CHÁO') || s.includes('SỮA') || s.includes('THUỐC') || s.includes('TRÁI CÂY') || s.includes('KHÁT') || s.includes('ĐÓI')) return 'food';
             if (s.includes('CHỐNG LOÉT') || s.includes('120 PHÚT') || s.includes('VỆ SINH') || s.includes('NGỒI') || s.includes('NẰM') || s.includes('NGHIÊNG') || s.includes('LẬT') || s.includes('TRỞ MÌNH') || s.includes('CHĂN') || s.includes('GỐI') || s.includes('GIƯỜNG') || s.includes('THAY ÁO') || s.includes('LAU')) return 'hygiene';
             if (s.includes('BÁC SĨ') || s.includes('Y TÁ') || s.includes('ĐIỀU DƯỠNG') || s.includes('NGƯỜI NHÀ') || s.includes('HUYẾT ÁP') || s.includes('HÔ HẤP') || s.includes('ĐỜM') || s.includes('XOA BÓP') || s.includes('GỌI')) return 'care';
-            if (s.includes('ĐÈN') || s.includes('QUẠT') || s.includes('NÓNG') || s.includes('LẠNH') || s.includes('ĐỌC BÁO') || s.includes('SÁCH BÁO') || s.includes('KHÓA') || s.includes('BẬT') || s.includes('TẮT')) return 'iot';
+            if (s.includes('ĐÈN') || s.includes('QUẠT') || s.includes('NÓNG') || s.includes('LẠNH') || s.includes('ĐỌC BÁO') || s.includes('SÁCH BÁO') || s.includes('KHÓA') || s.includes('BẬT') || s.includes('TẮT') || s.includes('NHẠC') || s.includes('TRUYỆN') || s.includes('TIVI') || s.includes('THỜI SỰ') || s.includes('THIỀN') || s.includes('CỬA SỔ')) return 'iot';
             return 'feel';
         }
         function getTagHtml(cat, sentence) {

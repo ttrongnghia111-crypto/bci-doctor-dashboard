@@ -41,7 +41,7 @@ void initArduinoOta();
   const char* WIFI_PASS_2 = "109876543";
   const char* WIFI_SSID_3 = "Tuyet Nghia";
   const char* WIFI_PASS_3 = "@tuyet1003@";
-  const char* AP_SSID     = "ESP32_BCI_SYSTEM";
+  const char* AP_SSID     = "kinh-ir";
   const char* AP_PASS     = "12345678";
 #endif
 
@@ -157,9 +157,9 @@ WiFiClientSecure secureClient;
 WiFiUDP gwUdp;
 DNSServer dnsServer;
 
-const char* CLOUD_SERVER_URL    = "https://bci-api-server.onrender.com/api/logs";
-const char* CLOUD_TELEMETRY_URL = "https://bci-api-server.onrender.com/api/telemetry";
-const char* CLOUD_COMMAND_URL   = "https://bci-api-server.onrender.com/api/command";
+const char* CLOUD_SERVER_URL    = "https://kinh-ir.onrender.com/api/logs";
+const char* CLOUD_TELEMETRY_URL = "https://kinh-ir.onrender.com/api/telemetry";
+const char* CLOUD_COMMAND_URL   = "https://kinh-ir.onrender.com/api/command";
 
 volatile bool enableAutoLock = false;
 volatile bool isFatigueLocked = false;
@@ -1394,13 +1394,14 @@ void sendIrEvent(const char* status, float peak, float thresh, unsigned long dur
     Serial.printf("[IR V22] %-11s | Peak=%5.1f | Thresh=%5.1f | Dur=%4lums | Base=%.1f\n",
                   status, peak, thresh, durMs, centerBaseline);
   }
-  if ((enableIrDebug || enableDevSerial) && webSocket.connectedClients() > 0) {
+  bool isEnvAlert = veto || (strcmp(status, "LIGHT_CHG") == 0) || (strcmp(status, "SUN_SAT") == 0) || (strcmp(status, "IMU_VETO") == 0);
+  if ((enableIrDebug || enableDevSerial || isEnvAlert) && webSocket.connectedClients() > 0) {
     char evBuf[96];
     snprintf(evBuf, sizeof(evBuf), "IR_EVENT:%s,%.1f,%.1f,%lu,%d",
              status, peak, thresh, durMs, veto ? 1 : 0);
     webSocket.broadcastTXT(evBuf);
   }
-}
+} 
 
 static void broadcastIrConfig() {
   char cfgBuf[56];
@@ -1926,18 +1927,16 @@ void processTCRT5000() {
     }
   }
 
-  if (webSocket.connectedClients() > 0) {
+  if (enableIrDebug && webSocket.connectedClients() > 0) {
     static unsigned long lastIrWebDebugMs = 0;
     if (nowMs - lastIrWebDebugMs >= 75) {
       lastIrWebDebugMs = nowMs;
-      if (webSocket.connectedClients() > 0) {
-        float peak5s = 0.0f;
-        for (uint8_t i = 0; i < 10; i++) { if (irPeakBuckets[i] > peak5s) peak5s = irPeakBuckets[i]; }
-        char irMsg[96];
-        snprintf(irMsg, sizeof(irMsg), "IR_DEBUG:%d,%d,%.1f,%.1f,%.1f,%.1f,%.1f",
-                 adc_ambient, adc_on, displayDelta, irThresholdOn, irBaselineNoise, peak5s, irMinThreshold);
-        webSocket.broadcastTXT(irMsg);
-      }
+      float peak5s = 0.0f;
+      for (uint8_t i = 0; i < 10; i++) { if (irPeakBuckets[i] > peak5s) peak5s = irPeakBuckets[i]; }
+      char irMsg[96];
+      snprintf(irMsg, sizeof(irMsg), "IR_DEBUG:%d,%d,%.1f,%.1f,%.1f,%.1f,%.1f",
+               adc_ambient, adc_on, displayDelta, irThresholdOn, irBaselineNoise, peak5s, irMinThreshold);
+      webSocket.broadcastTXT(irMsg);
     }
   }
 }
@@ -1957,11 +1956,12 @@ void initPowerMonitor() {
 }
 
 static int lipoVoltageToPercent(float v) {
-  if (v >= 4.18f) return 100;
-  if (v <= 3.15f) return 0;
-  static const float vPts[] = { 3.15f, 3.30f, 3.50f, 3.65f, 3.75f, 3.85f, 3.98f, 4.10f, 4.18f };
-  static const int   pPts[] = {     0,     3,    10,    22,    40,    62,    80,    93,   100 };
-  for (uint8_t i = 0; i < 8; i++) {
+  if (v >= 4.15f) return 100;
+  if (v <= 3.42f) return 0;
+  // Bảng xả thực tế dưới tải hoạt động của kính (ESP32-S3 + TCRT5000 + LSM6DS3 + Wi-Fi)
+  static const float vPts[] = { 3.42f, 3.52f, 3.60f, 3.70f, 3.78f, 3.84f, 3.90f, 3.98f, 4.08f, 4.15f };
+  static const int   pPts[] = {     0,     3,     7,    15,    28,    44,    60,    76,    90,   100 };
+  for (uint8_t i = 0; i < 9; i++) {
     if (v <= vPts[i + 1]) {
       float ratio = (v - vPts[i]) / (vPts[i + 1] - vPts[i]);
       return pPts[i] + (int)roundf(ratio * (pPts[i + 1] - pPts[i]));
@@ -2033,8 +2033,8 @@ void readPowerMonitor() {
 
 #if USE_BATTERY_ADC
   uint32_t mvSum = 0;
-  for (uint8_t i = 0; i < 8; i++) mvSum += analogReadMilliVolts(BATTERY_PIN);
-  batPinMv = mvSum / 8.0f;
+  for (uint8_t i = 0; i < 16; i++) mvSum += analogReadMilliVolts(BATTERY_PIN);
+  batPinMv = mvSum / 16.0f;
   float measuredVolt = (batPinMv * 2.0f * BAT_CALIB_FACTOR) / 1000.0f;
   rawMeasuredBatVolt = measuredVolt;
 
@@ -2044,33 +2044,48 @@ void readPowerMonitor() {
   if (relay2State) estCur += 10.0f;
   inaCurrent_mA = estCur;
 
-  static bool batEmaInit = false;
-  static float consumedMah = 0.0f;
-  static unsigned long lastCoulombMs = 0;
-  if (lastCoulombMs > 0 && nowMs > lastCoulombMs) {
-    float dtHours = (nowMs - lastCoulombMs) / 3600000.0f;
-    consumedMah += (inaCurrent_mA * dtHours);
-  }
-  lastCoulombMs = nowMs;
+  static bool batInitDone = false;
+  static float filteredVolt = 4.00f;
+  static int latchedBatPercent = 100;
 
-  if (measuredVolt >= 2.50f && measuredVolt <= 4.26f) {
+  if (measuredVolt >= 2.50f && measuredVolt <= 4.30f) {
     batAdcFallback = false;
     batPowerMode = 0;
-    inaBusVoltage = batEmaInit ? (0.85f * inaBusVoltage + 0.15f * measuredVolt) : measuredVolt;
-    batEmaInit = true;
-    batteryPercent = lipoVoltageToPercent(inaBusVoltage);
-  } else if (measuredVolt > 4.26f && measuredVolt <= 5.50f) {
+
+    if (!batInitDone) {
+      filteredVolt = measuredVolt;
+      batInitDone = true;
+      latchedBatPercent = lipoVoltageToPercent(filteredVolt);
+    } else {
+      // Tụt áp: bám nhanh (0.25); hồi áp giả: lọc rất chậm (0.02)
+      float alpha = (measuredVolt < filteredVolt) ? 0.25f : 0.02f;
+      filteredVolt = (1.0f - alpha) * filteredVolt + alpha * measuredVolt;
+    }
+
+    int currentCalcPct = lipoVoltageToPercent(filteredVolt);
+
+    // Nếu điện áp tăng thật sự >= 0.08V (trường hợp hiếm: vừa bật công tắc vừa cắm sạc)
+    // thì cho phép cập nhật tăng, còn bình thường chỉ cho GIẢM ĐƠN ĐIỆU (không nhảy lùi nhảy tới)
+    if (currentCalcPct < latchedBatPercent) {
+      latchedBatPercent = currentCalcPct;
+    } else if (measuredVolt - filteredVolt >= 0.08f) {
+      latchedBatPercent = currentCalcPct;
+    }
+
+    batteryPercent = constrain(latchedBatPercent, 0, 100);
+    inaBusVoltage = filteredVolt;
+
+  } else if (measuredVolt > 4.30f && measuredVolt <= 5.50f) {
     batAdcFallback = false;
     batPowerMode = 1;
-    inaBusVoltage = batEmaInit ? (0.80f * inaBusVoltage + 0.20f * measuredVolt) : measuredVolt;
-    batEmaInit = true;
+    inaBusVoltage = measuredVolt;
     batteryPercent = 100;
+    latchedBatPercent = 100;
   } else {
     batAdcFallback = true;
     batPowerMode = 0;
-    float remMah = max(0.0f, (BAT_FIXED_CAPACITY_MAH * 0.96f) - consumedMah);
-    batteryPercent = constrain((int)roundf((remMah / BAT_FIXED_CAPACITY_MAH) * 100.0f), 5, 98);
-    inaBusVoltage = 3.45f + (batteryPercent / 100.0f) * 0.72f;
+    batteryPercent = 50;
+    inaBusVoltage = 3.70f;
   }
 
   inaPower_mW = inaBusVoltage * inaCurrent_mA;
@@ -2187,7 +2202,7 @@ void startGlassesMdns() {
   esp_wifi_set_ps(WIFI_PS_NONE);
 
   if (MDNS.begin("kinh-ir")) {
-    MDNS.setInstanceName("Kinh IR BCI System");
+    MDNS.setInstanceName("kinh-ir");
     MDNS.enableArduino(3232, false);
     MDNS.addService("http", "tcp", 80);
     MDNS.addService("ws", "tcp", 81);
@@ -2650,6 +2665,17 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
         if (!enableIrDebug) webSocket.broadcastTXT("IR_DEBUG:OFF");
         broadcastIrConfig();
       }
+      else if (msg == "IR_DEBUG:ON") {
+        enableIrDebug = true;
+        setCpuFrequencyMhz(160);
+        broadcastIrConfig();
+      }
+      else if (msg == "IR_DEBUG:OFF") {
+        enableIrDebug = false;
+        setCpuFrequencyMhz((enableIrDebug || enableImuDebug) ? 160 : 80);
+        webSocket.broadcastTXT("IR_DEBUG:OFF");
+        broadcastIrConfig();
+      }
       else if (msg == "IR_THRESH_DOWN") saveIrMinThreshold(irMinThreshold - 2.0f);
       else if (msg == "IR_THRESH_UP")   saveIrMinThreshold(irMinThreshold + 2.0f);
       else if (msg == "IR_AUTO_TUNE")   autoTuneIrThreshold();
@@ -2842,8 +2868,6 @@ void setup() {
   WiFi.setSleep(false);
   esp_wifi_set_ps(WIFI_PS_NONE);
 
-  server.on("/", HTTP_GET, handleRoot);
-  server.onNotFound(handleRoot);
   server.on("/", HTTP_GET, handleRoot);
   server.on("/update", HTTP_POST, []() {
     bool ok = !Update.hasError();
