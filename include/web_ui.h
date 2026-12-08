@@ -8,21 +8,25 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Hệ Thống Giao Tiếp Bằng Mắt</title>
-<style>:root{--bg-sky-top:#e0f2fe;--bg-sky-bottom:#f8fafc;--bg-card:rgba(255,255,255,0.94);--text-main:#0f172a;--text-muted:#475569;--primary:#0284c7;--primary-glow:rgba(2,132,199,0.25);--key-bg:rgba(255,255,255,0.98);--key-border:#cbd5e1;--key-shadow:rgba(15,23,42,0.08);--key-sys-bg:#f1f5f9;--grass-top:#4ade80;--grass-bottom:#16a34a;--scenery-brightness:1;--success:#059669;--danger:#e11d48;--warning:#d97706;--scan-border:#f59e0b}[data-theme="dark"]{--bg-sky-top:#030712;--bg-sky-bottom:#0b1120;--bg-card:rgba(15,23,42,0.95);--text-main:#f1f5f9;--text-muted:#94a3b8;--primary:#0d9488;--primary-glow:rgba(13,148,136,0.25);--key-bg:rgba(15,23,42,0.98);--key-border:#1e293b;--key-shadow:rgba(0,0,0,0.55);--key-sys-bg:#020617;--grass-top:#064e3b;--grass-bottom:#022c22;--scenery-brightness:0.5;--success:#10b981;--danger:#f43f5e;--warning:#f59e0b;--scan-border:#fde047}*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',Roboto,sans-serif;background:linear-gradient(180deg,var(--bg-sky-top) 0%,var(--bg-sky-bottom) 100%);color:var(--text-main);overflow:hidden;display:flex;flex-direction:column;align-items:center;height:100vh;width:100vw;user-select:none;-webkit-user-select:none}.scenery-layer{position:fixed;bottom:0;left:0;width:100%;height:100vh;pointer-events:none;z-index:0;overflow:hidden;filter:brightness(var(--scenery-brightness))}.grass{position:absolute;bottom:-2vh;left:-5%;width:110%;height:12vh;background:linear-gradient(to bottom,var(--grass-top),var(--grass-bottom));border-top-left-radius:50% 10vh;border-top-right-radius:50% 10vh;opacity:0.75}button,.cell{touch-action:manipulation;cursor:pointer;border:none;outline:none;font-family:inherit}.top-bar{width:100%;max-width:1360px;padding:10px 18px 0 18px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:100}.widget-pill{background:var(--bg-card);backdrop-filter:blur(14px);border:1.5px solid var(--key-border);padding:6px 14px;border-radius:20px;box-shadow:0 6px 20px var(--key-shadow);display:flex;align-items:center;gap:8px;flex-wrap:wrap}.clock-group{display:flex;align-items:baseline;gap:8px;padding-right:10px;border-right:1.5px solid var(--key-border)}#clock-time{font-size:18px;font-weight:900;color:var(--primary);font-variant-numeric:tabular-nums}#clock-date{font-size:12px;color:var(--text-muted);font-weight:700}.pill-btn{background:var(--key-sys-bg);color:var(--text-main);border:1.5px solid var(--key-border);font-weight:700;font-size:13px;padding:6px 13px;border-radius:14px;transition:0.15s}.pill-btn:hover{border-color:var(--primary)}.pill-btn.accent{background:var(--primary);color:#fff;border-color:transparent}.pill-btn.scan-mode-pill{background:#3730a3;color:#fff;border-color:transparent}.pill-btn.photo-mode-active{background:#047857;color:#fff;border-color:transparent}.pill-btn.lock-btn{background:rgba(16,185,129,0.14);color:var(--success);border-color:var(--success)}.pill-btn.lock-btn.locked{background:var(--danger);color:#fff;border-color:transparent}#control-lock-banner{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--danger);color:#fff;padding:10px 24px;border-radius:24px;font-size:15px;font-weight:800;z-index:950;display:none;align-items:center;gap:14px;box-shadow:0 12px 30px rgba(225,29,72,0.45)}#control-lock-banner button{background:#fff;color:var(--danger);font-weight:900;font-size:13px;padding:6px 14px;border-radius:10px}#clinical-local-banner{position:fixed;top:68px;left:50%;transform:translateX(-50%);width:min(92vw,760px);background:#9f1239;color:#fff;padding:14px 22px;border-radius:16px;border:2px solid #fde047;z-index:960;display:none;align-items:center;justify-content:space-between;gap:12px}#clinical-local-banner.warn{background:#92400e}#clinical-local-banner .cb-title{font-size:16px;font-weight:900}#clinical-local-banner .cb-btn{background:#fde047;color:#0f172a;font-weight:900;font-size:13px;padding:8px 14px;border-radius:10px}#view-menu{display:flex;flex-direction:column;justify-content:space-between;width:100%;flex:1;max-width:1280px;padding:10px 20px 18px 20px;z-index:10}.last-utterance-bar{width:100%;background:var(--bg-card);border:1.5px solid var(--primary);border-radius:16px;padding:10px 18px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:12px}.last-utterance-bar .lu-text{font-size:18px;font-weight:800;color:var(--text-main);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.last-utterance-bar .lu-replay{background:var(--primary);color:#fff;font-size:13.5px;font-weight:800;padding:7px 16px;border-radius:12px}.dash-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;width:100%}.dash-card{background:var(--bg-card);border:1.5px solid var(--key-border);border-radius:18px;padding:14px;text-align:center;box-shadow:0 6px 20px var(--key-shadow);display:flex;flex-direction:column;justify-content:center;gap:4px}.dash-title{font-size:12px;color:var(--text-muted);font-weight:800;text-transform:uppercase;letter-spacing:0.4px}.dash-value{font-size:26px;font-weight:900;color:var(--primary);font-variant-numeric:tabular-nums}.dash-value.good{color:var(--success);font-size:24px}.dash-value.bad{color:var(--warning);font-size:22px}.dash-sub{font-size:12.5px;color:var(--text-muted);font-weight:700}.menu-actions{display:flex;flex-direction:column;gap:12px;width:100%;flex:1;margin-top:10px}.dual-track-container{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:100%;flex:1}.track-card-btn{border-radius:22px;color:#fff;display:flex;align-items:center;justify-content:center;gap:20px;padding:18px 24px;box-shadow:0 10px 24px rgba(0,0,0,0.18);border:2.5px solid rgba(255,255,255,0.4)}.track-visual{width:100px;height:100px;min-width:100px;background:rgba(255,255,255,0.2);border:2.5px solid #fff;border-radius:18px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}.track-visual svg{width:78%;height:78%}.track-visual img.real-photo-img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0;z-index:2}.track-visual img.real-photo-img.loaded{opacity:1}.track-card-btn .track-title{font-size:25px;font-weight:900;text-transform:uppercase;text-align:left;line-height:1.25}.track-aac{background:linear-gradient(135deg,#0369a1,#075985)}.track-kb{background:linear-gradient(135deg,#0f766e,#115e59)}.btn-reader-menu{background:linear-gradient(135deg,#3730a3,#312e81);color:#fff;padding:14px;font-size:18px;font-weight:900;text-transform:uppercase;border-radius:18px;border:2px solid rgba(255,255,255,0.3);width:100%;letter-spacing:0.5px}.sub-actions-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;width:100%}.btn-sub{background:var(--bg-card);border:1.5px solid var(--key-border);color:var(--text-main);padding:12px 10px;font-size:14.5px;font-weight:800;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:6px}.btn-sub span{color:var(--primary);font-weight:900}#view-quick{display:none;flex-direction:column;width:100%;flex:1;max-width:1340px;padding:8px 20px 16px 20px;gap:8px;z-index:10}.aac-header-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%}.aac-nav-btn{flex:1;background:var(--bg-card);color:var(--text-main);padding:10px 14px;border-radius:14px;font-size:14.5px;font-weight:800;border:1.5px solid var(--key-border)}.recent-phrases-bar{display:flex;gap:8px;width:100%}.recent-chip{flex:1;background:var(--bg-card);border:1.5px solid var(--key-border);color:var(--text-main);padding:8px 12px;border-radius:12px;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}.aac-grid-2x2{display:flex;flex-direction:column;gap:10px;flex:1;width:100%}.aac-row-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;width:100%}.aac-card{border-radius:20px;color:#fff;display:flex;align-items:center;padding:10px 20px;gap:18px;text-align:left;position:relative;border:2.5px solid rgba(255,255,255,0.45);box-shadow:0 8px 20px rgba(0,0,0,0.2);overflow:hidden}.aac-visual-box{width:108px;height:108px;min-width:108px;background:rgba(255,255,255,0.22);border:2.5px solid #fff;border-radius:16px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}.aac-visual-box img.real-photo-img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0;z-index:2}.aac-visual-box img.real-photo-img.loaded{opacity:1}.aac-visual-box .svg-fallback{width:80%;height:80%;display:flex;align-items:center;justify-content:center;z-index:1}.aac-visual-box .svg-fallback svg{width:100%;height:100%}.aac-title{font-size:25px;font-weight:900;line-height:1.2;text-transform:uppercase;flex:1}#view-keyboard{display:none;flex-direction:column;width:100%;flex:1;max-width:1320px;padding:8px 20px 18px 20px;gap:7px;z-index:10}#top-controls{width:100%;display:flex;gap:10px}.top-btn{flex:1;background:var(--bg-card);color:var(--text-main);padding:9px 14px;border-radius:14px;font-size:14px;font-weight:800;border:1.5px solid var(--key-border)}#output-box{width:100%;min-height:58px;padding:8px 22px;background:var(--bg-card);border-radius:16px;border:2px solid var(--primary);color:var(--text-main);font-size:28px;font-weight:900;display:flex;align-items:center;justify-content:center;text-align:center}.nlp-bar{width:100%;background:var(--bg-card);border:1.5px solid var(--key-border);border-radius:12px;padding:5px 16px;font-size:13.5px;font-weight:700;color:var(--text-muted);display:flex;justify-content:space-between;align-items:center}.grid{display:flex;flex-direction:column;gap:7px;width:100%;flex:1}.row{display:flex;gap:7px;flex:1}.cell{flex:1;background:var(--key-bg);border:1.5px solid var(--key-border);border-radius:14px;font-size:23px;font-weight:900;color:var(--text-main);display:flex;justify-content:center;align-items:center;padding:0 6px;text-align:center}.cell.suggest{background:rgba(16,185,129,0.14);border-color:var(--success);color:var(--success);font-size:19px}.cell.sys{background:var(--key-sys-bg);font-size:15px}.cell.iot{background:rgba(217,119,6,0.14);border-color:var(--warning);color:var(--warning);font-size:15px}.cell.danger{background:rgba(225,29,72,0.15);border-color:var(--danger);color:var(--danger);font-size:16px}.cell.action{background:var(--primary);border-color:var(--primary);color:#fff;font-size:17px}#view-reader{display:none;flex-direction:column;width:100%;flex:1;max-width:1080px;padding:12px 20px 24px 20px;gap:12px;z-index:10;overflow:hidden}.reader-nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:var(--bg-card);padding:12px 20px;border-radius:18px;border:1.5px solid var(--key-border)}.reader-nav h2{font-size:20px;font-weight:900}.reader-controls{display:flex;gap:8px;flex-wrap:wrap}.btn-reader-action{padding:9px 14px;background:var(--key-sys-bg);border:1.5px solid var(--key-border);color:var(--text-main);border-radius:12px;font-size:14px;font-weight:800}.btn-reader-action.active{background:var(--success);border-color:var(--success);color:#fff}.reader-viewport{background:var(--bg-card);border:1.5px solid var(--key-border);border-radius:20px;padding:26px 32px;line-height:2;font-size:26px;font-weight:600;flex:1;overflow-y:auto}.reader-viewport p{margin-bottom:18px;text-align:justify}.scan-group{border:3px solid transparent;border-radius:18px;padding:2px}.scanning-row{border-color:var(--scan-border)!important;background:rgba(250,204,21,0.14)!important}.scanning-cell{outline:4px solid #fde047!important;box-shadow:0 0 0 6px rgba(255,255,255,0.9),0 10px 26px rgba(0,0,0,0.45)!important;transform:translateY(-2px) scale(1.01)!important;z-index:25}.cell.scanning-cell,.btn-sub.scanning-cell,.top-btn.scanning-cell,.aac-nav-btn.scanning-cell,.btn-reader-action.scanning-cell,.recent-chip.scanning-cell{background:#facc15!important;color:#0f172a!important;border-color:#fff!important}.btn-sub.scanning-cell span{color:#0f172a!important}.overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,0.92);z-index:1000;display:none;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(12px)}.sleep-text{font-size:26px;font-weight:900;color:#f8fafc;margin-bottom:18px;text-align:center}.wake-hint{font-size:17px;color:var(--success);font-weight:800;background:rgba(16,185,129,0.15);padding:14px 28px;border-radius:22px;border:2px solid var(--success)}#settings-panel{background:var(--bg-card);border:2px solid var(--primary);border-radius:20px;padding:24px;width:92%;max-width:480px}.set-title{font-size:19px;font-weight:900;margin-bottom:16px;text-align:center}.set-group{margin-bottom:14px}.set-label{font-size:14px;font-weight:800;margin-bottom:6px;display:block}.set-select,.set-slider{width:100%;padding:9px;font-size:14.5px;font-weight:700;background:var(--key-sys-bg);color:var(--text-main);border:1.5px solid var(--key-border);border-radius:10px}.set-val{float:right;color:var(--primary)}.set-btns{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}.set-btns button{flex:1;min-width:105px;padding:11px 10px;border-radius:12px;font-size:13.5px;font-weight:800;color:#fff}.btn-test{background:var(--key-sys-bg);color:var(--text-main)!important;border:1.5px solid var(--key-border)}.btn-cache{background:#047857}.btn-close{background:var(--primary)}#blink-counter{position:fixed;top:66px;right:22px;background:var(--success);color:#fff;border:2px solid #fff;padding:7px 16px;border-radius:20px;font-size:13.5px;font-weight:900;z-index:200;display:none}.toast{position:fixed;top:24px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;padding:11px 26px;border-radius:24px;font-size:17px;font-weight:800;z-index:9999;display:none;border:2px solid #fff;text-align:center}#dev-corner-trigger{position:fixed;bottom:10px;right:12px;padding:5px 12px;border-radius:14px;background:rgba(15,23,42,0.75);color:#94a3b8;border:1px solid rgba(148,163,184,0.3);font-size:11.5px;font-weight:800;z-index:995;opacity:0.45}#dev-corner-trigger:hover,#dev-corner-trigger.active{opacity:1;background:#0f172a;color:#fde047;border-color:#fde047}#dev-corner-drawer{position:fixed;bottom:44px;right:12px;width:min(94vw,470px);max-height:85vh;overflow-y:auto;background:rgba(15,23,42,0.98);color:#f8fafc;border:1.5px solid #334155;border-radius:16px;padding:14px;z-index:994;display:none;flex-direction:column;gap:9px;box-shadow:0 18px 42px rgba(0,0,0,0.7)}.dev-sec-title{font-size:11px;font-weight:900;color:#38bdf8;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:4px}.dev-pill-grid{display:flex;flex-wrap:wrap;gap:6px}.dev-serial-box{background:#020617;border:1px solid #1e293b;border-radius:10px;padding:8px;font-family:Consolas,monospace;font-size:11.5px;color:#34d399;height:125px;overflow-y:auto;white-space:pre-wrap}.dev-serial-bar{display:flex;gap:6px}.dev-serial-input{flex:1;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-family:Consolas,monospace;font-size:12px}#ir-debug-banner,#imu-debug-banner{position:fixed;top:64px;width:min(94vw,425px);background:rgba(15,23,42,0.97);color:#f8fafc;padding:13px 15px;border-radius:14px;font-size:12px;z-index:990;display:none;box-shadow:0 16px 38px rgba(0,0,0,0.6)}#ir-debug-banner{left:16px;border:2px solid #f59e0b}#imu-debug-banner{right:16px;border:2px solid #38bdf8}.ird-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:900;color:#fbbf24}.ird-close{background:transparent;color:#94a3b8;font-size:15px;font-weight:900}.ird-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}.ird-stat{background:rgba(30,41,59,0.9);border:1px solid #334155;border-radius:8px;padding:5px;text-align:center}.ird-stat small{display:block;font-size:9.5px;color:#94a3b8;font-weight:700}.ird-stat b{font-size:14px;font-weight:900}.ird-gauge{position:relative;height:12px;background:#1e293b;border-radius:6px;overflow:hidden;border:1px solid #334155;margin-bottom:8px}.ird-fill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#34d399)}.ird-mark{position:absolute;top:0;bottom:0;width:3px;background:#facc15}.ird-btns{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}.ird-btn{flex:1;min-width:68px;background:#1e293b;color:#f8fafc;border:1px solid #475569;border-radius:8px;padding:6px 8px;font-size:11.5px;font-weight:800}.ird-btn.hi{background:#059669;border-color:#10b981;color:#fff}.ird-hist-title{font-size:10.5px;font-weight:800;color:#94a3b8;margin-bottom:5px;display:flex;justify-content:space-between}.ird-hist{max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}.ird-row{display:flex;justify-content:space-between;align-items:center;gap:5px;background:rgba(30,41,59,0.75);border:1px solid #334155;border-radius:7px;padding:5px 8px;font-size:11px}.ird-badge{padding:2px 6px;border-radius:5px;font-size:10px;font-weight:900}.b-ok{background:rgba(16,185,129,0.22);color:#34d399;border:1px solid #10b981}.b-low{background:rgba(245,158,11,0.22);color:#fbbf24;border:1px solid #f59e0b}.b-err{background:rgba(244,63,94,0.22);color:#fb7185;border:1px solid #f43f5e}.b-dim{background:rgba(148,163,184,0.18);color:#cbd5e1;border:1px solid #64748b}#bat-chart-panel{background:var(--bg-card);border:2px solid var(--primary);border-radius:20px;padding:20px;width:94%;max-width:760px;color:var(--text-main)}.bc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px}.bc-title{font-size:18px;font-weight:900;color:var(--primary)}.bc-stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.bc-stat-box{background:var(--key-sys-bg);border:1.5px solid var(--key-border);border-radius:12px;padding:8px;text-align:center}.bc-stat-box small{display:block;font-size:10.5px;color:var(--text-muted);font-weight:800}.bc-stat-box b{font-size:15px;font-weight:900}.bc-canvas-wrap{background:#090f1f;border:1.5px solid #334155;border-radius:14px;padding:10px;margin-bottom:10px}#bat-history-canvas{width:100%;height:195px;display:block}.bc-legend{display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;color:#94a3b8;padding:0 4px 4px 4px}.bc-controls{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.bc-btn{padding:7px 12px;border-radius:10px;font-size:12px;font-weight:900;background:var(--key-sys-bg);color:var(--text-main);border:1.5px solid var(--key-border)}.bc-btn.active{background:var(--primary);color:#fff;border-color:transparent}.bc-hourly-log{max-height:95px;overflow-y:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-bottom:10px}.bc-log-item{background:var(--key-sys-bg);border:1px solid var(--key-border);border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:700;display:flex;justify-content:space-between}</style>
+<style>:root{--bg-sky-top:#e0f2fe;--bg-sky-bottom:#f8fafc;--bg-card:rgba(255,255,255,0.94);--text-main:#0f172a;--text-muted:#475569;--primary:#0284c7;--primary-glow:rgba(2,132,199,0.25);--key-bg:rgba(255,255,255,0.98);--key-border:#cbd5e1;--key-shadow:rgba(15,23,42,0.08);--key-sys-bg:#f1f5f9;--grass-top:#4ade80;--grass-bottom:#16a34a;--scenery-brightness:1;--success:#059669;--danger:#e11d48;--warning:#d97706;--scan-border:#f59e0b}[data-theme="dark"]{--bg-sky-top:#030712;--bg-sky-bottom:#0b1120;--bg-card:rgba(15,23,42,0.95);--text-main:#f1f5f9;--text-muted:#94a3b8;--primary:#0d9488;--primary-glow:rgba(13,148,136,0.25);--key-bg:rgba(15,23,42,0.98);--key-border:#1e293b;--key-shadow:rgba(0,0,0,0.55);--key-sys-bg:#020617;--grass-top:#064e3b;--grass-bottom:#022c22;--scenery-brightness:0.5;--success:#10b981;--danger:#f43f5e;--warning:#f59e0b;--scan-border:#fde047}*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',Roboto,sans-serif;background:linear-gradient(180deg,var(--bg-sky-top) 0%,var(--bg-sky-bottom) 100%);color:var(--text-main);overflow:hidden;display:flex;flex-direction:column;align-items:center;height:100vh;width:100vw;user-select:none;-webkit-user-select:none}.scenery-layer{position:fixed;bottom:0;left:0;width:100%;height:100vh;pointer-events:none;z-index:0;overflow:hidden;filter:brightness(var(--scenery-brightness))}.grass{position:absolute;bottom:-2vh;left:-5%;width:110%;height:12vh;background:linear-gradient(to bottom,var(--grass-top),var(--grass-bottom));border-top-left-radius:50% 10vh;border-top-right-radius:50% 10vh;opacity:0.75}button,.cell{touch-action:manipulation;cursor:pointer;border:none;outline:none;font-family:inherit}.top-bar{width:100%;max-width:1360px;padding:10px 18px 0 18px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:100}.widget-pill{background:var(--bg-card);backdrop-filter:blur(14px);border:1.5px solid var(--key-border);padding:6px 12px;border-radius:20px;box-shadow:0 6px 20px var(--key-shadow);display:flex;align-items:center;gap:6px;flex-wrap:wrap}.clock-group{display:flex;align-items:baseline;gap:8px;padding-right:10px;border-right:1.5px solid var(--key-border)}#clock-time{font-size:18px;font-weight:900;color:var(--primary);font-variant-numeric:tabular-nums}#clock-date{font-size:12px;color:var(--text-muted);font-weight:700}.pill-btn{background:var(--key-sys-bg);color:var(--text-main);border:1.5px solid var(--key-border);font-weight:700;font-size:12.5px;padding:6px 11px;border-radius:12px;transition:0.15s}.pill-btn:hover{border-color:var(--primary)}.pill-btn.accent{background:var(--primary);color:#fff;border-color:transparent}.pill-btn.scan-mode-pill{background:#3730a3;color:#fff;border-color:transparent}.pill-btn.photo-mode-active{background:#047857;color:#fff;border-color:transparent}.pill-btn.lock-btn{background:rgba(16,185,129,0.14);color:var(--success);border-color:var(--success)}.pill-btn.lock-btn.locked{background:var(--danger);color:#fff;border-color:transparent}#control-lock-banner{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--danger);color:#fff;padding:10px 24px;border-radius:24px;font-size:15px;font-weight:800;z-index:950;display:none;align-items:center;gap:14px;box-shadow:0 12px 30px rgba(225,29,72,0.45)}#control-lock-banner button{background:#fff;color:var(--danger);font-weight:900;font-size:13px;padding:6px 14px;border-radius:10px}#clinical-local-banner{position:fixed;top:68px;left:50%;transform:translateX(-50%);width:min(92vw,760px);background:#9f1239;color:#fff;padding:14px 22px;border-radius:16px;border:2px solid #fde047;z-index:960;display:none;align-items:center;justify-content:space-between;gap:12px}#clinical-local-banner.warn{background:#92400e}#clinical-local-banner .cb-title{font-size:16px;font-weight:900}#clinical-local-banner .cb-btn{background:#fde047;color:#0f172a;font-weight:900;font-size:13px;padding:8px 14px;border-radius:10px}#view-menu{display:flex;flex-direction:column;justify-content:space-between;width:100%;flex:1;max-width:1280px;padding:10px 20px 18px 20px;z-index:10}.last-utterance-bar{width:100%;background:var(--bg-card);border:1.5px solid var(--primary);border-radius:16px;padding:10px 18px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:12px}.last-utterance-bar .lu-text{font-size:18px;font-weight:800;color:var(--text-main);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.last-utterance-bar .lu-replay{background:var(--primary);color:#fff;font-size:13.5px;font-weight:800;padding:7px 16px;border-radius:12px}.dash-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;width:100%}.dash-card{background:var(--bg-card);border:1.5px solid var(--key-border);border-radius:18px;padding:14px;text-align:center;box-shadow:0 6px 20px var(--key-shadow);display:flex;flex-direction:column;justify-content:center;gap:4px}.dash-title{font-size:12px;color:var(--text-muted);font-weight:800;text-transform:uppercase;letter-spacing:0.4px}.dash-value{font-size:26px;font-weight:900;color:var(--primary);font-variant-numeric:tabular-nums}.dash-value.good{color:var(--success);font-size:24px}.dash-value.bad{color:var(--warning);font-size:22px}.dash-sub{font-size:12.5px;color:var(--text-muted);font-weight:700}.menu-actions{display:flex;flex-direction:column;gap:12px;width:100%;flex:1;margin-top:10px}.dual-track-container{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:100%;flex:1}.track-card-btn{border-radius:22px;color:#fff;display:flex;align-items:center;justify-content:center;padding:18px 24px;box-shadow:0 10px 24px rgba(0,0,0,0.18);border:2.5px solid rgba(255,255,255,0.4)}.track-card-btn .track-title{font-size:26px;font-weight:900;text-transform:uppercase;text-align:center;line-height:1.25}.track-aac{background:linear-gradient(135deg,#0369a1,#075985)}.track-kb{background:linear-gradient(135deg,#0f766e,#115e59)}.btn-reader-menu{background:linear-gradient(135deg,#3730a3,#312e81);color:#fff;padding:14px;font-size:18px;font-weight:900;text-transform:uppercase;border-radius:18px;border:2px solid rgba(255,255,255,0.3);width:100%;letter-spacing:0.5px}.sub-actions-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;width:100%}.btn-sub{background:var(--bg-card);border:1.5px solid var(--key-border);color:var(--text-main);padding:12px 10px;font-size:14.5px;font-weight:800;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:6px}.btn-sub span{color:var(--primary);font-weight:900}#view-quick{display:none;flex-direction:column;width:100%;flex:1;max-width:1340px;padding:8px 20px 16px 20px;gap:8px;z-index:10}.aac-header-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%}.aac-nav-btn{flex:1;background:var(--bg-card);color:var(--text-main);padding:10px 14px;border-radius:14px;font-size:14.5px;font-weight:800;border:1.5px solid var(--key-border)}.recent-phrases-bar{display:flex;gap:8px;width:100%}.recent-chip{flex:1;background:var(--bg-card);border:1.5px solid var(--key-border);color:var(--text-main);padding:8px 12px;border-radius:12px;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}.aac-grid-2x2{display:flex;flex-direction:column;gap:10px;flex:1;width:100%}.aac-row-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;width:100%}.aac-card{border-radius:20px;color:#fff;display:flex;align-items:center;justify-content:center;padding:10px 20px;gap:18px;text-align:left;position:relative;border:2.5px solid rgba(255,255,255,0.45);box-shadow:0 8px 20px rgba(0,0,0,0.2);overflow:hidden}.aac-visual-box{display:none;width:108px;height:108px;min-width:108px;background:rgba(255,255,255,0.22);border:2.5px solid #fff;border-radius:16px;align-items:center;justify-content:center;overflow:hidden;position:relative}.aac-visual-box.has-photo{display:flex}.aac-visual-box img.real-photo-img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0;z-index:2}.aac-visual-box img.real-photo-img.loaded{opacity:1}.aac-title{font-size:25px;font-weight:900;line-height:1.2;text-transform:uppercase;flex:1}#view-keyboard{display:none;flex-direction:column;width:100%;flex:1;max-width:1320px;padding:8px 20px 18px 20px;gap:7px;z-index:10}#top-controls{width:100%;display:flex;gap:10px}.top-btn{flex:1;background:var(--bg-card);color:var(--text-main);padding:9px 14px;border-radius:14px;font-size:14px;font-weight:800;border:1.5px solid var(--key-border)}#output-box{width:100%;min-height:58px;padding:8px 22px;background:var(--bg-card);border-radius:16px;border:2px solid var(--primary);color:var(--text-main);font-size:28px;font-weight:900;display:flex;align-items:center;justify-content:center;text-align:center}.nlp-bar{width:100%;background:var(--bg-card);border:1.5px solid var(--key-border);border-radius:12px;padding:5px 16px;font-size:13.5px;font-weight:700;color:var(--text-muted);display:flex;justify-content:space-between;align-items:center}.grid{display:flex;flex-direction:column;gap:7px;width:100%;flex:1}.row{display:flex;gap:7px;flex:1}.cell{flex:1;background:var(--key-bg);border:1.5px solid var(--key-border);border-radius:14px;font-size:23px;font-weight:900;color:var(--text-main);display:flex;justify-content:center;align-items:center;padding:0 6px;text-align:center}.cell.suggest{background:rgba(16,185,129,0.14);border-color:var(--success);color:var(--success);font-size:19px}.cell.sys{background:var(--key-sys-bg);font-size:15px}.cell.iot{background:rgba(217,119,6,0.14);border-color:var(--warning);color:var(--warning);font-size:15px}.cell.danger{background:rgba(225,29,72,0.15);border-color:var(--danger);color:var(--danger);font-size:16px}.cell.action{background:var(--primary);border-color:var(--primary);color:#fff;font-size:17px}#view-reader{display:none;flex-direction:column;width:100%;flex:1;max-width:1080px;padding:12px 20px 24px 20px;gap:12px;z-index:10;overflow:hidden}.reader-nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:var(--bg-card);padding:12px 20px;border-radius:18px;border:1.5px solid var(--key-border)}.reader-nav h2{font-size:20px;font-weight:900}.reader-controls{display:flex;gap:8px;flex-wrap:wrap}.btn-reader-action{padding:9px 14px;background:var(--key-sys-bg);border:1.5px solid var(--key-border);color:var(--text-main);border-radius:12px;font-size:14px;font-weight:800}.btn-reader-action.active{background:var(--success);border-color:var(--success);color:#fff}.reader-viewport{background:var(--bg-card);border:1.5px solid var(--key-border);border-radius:20px;padding:26px 32px;line-height:2;font-size:26px;font-weight:600;flex:1;overflow-y:auto}.reader-viewport p{margin-bottom:18px;text-align:justify}.scan-group{border:3px solid transparent;border-radius:18px;padding:2px}.scanning-row{border-color:var(--scan-border)!important;background:rgba(250,204,21,0.14)!important}.scanning-cell{outline:4px solid #fde047!important;box-shadow:0 0 0 6px rgba(255,255,255,0.9),0 10px 26px rgba(0,0,0,0.45)!important;transform:translateY(-2px) scale(1.01)!important;z-index:25}.cell.scanning-cell,.btn-sub.scanning-cell,.top-btn.scanning-cell,.aac-nav-btn.scanning-cell,.btn-reader-action.scanning-cell,.recent-chip.scanning-cell{background:#facc15!important;color:#0f172a!important;border-color:#fff!important}.btn-sub.scanning-cell span{color:#0f172a!important}.overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,0.92);z-index:1000;display:none;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(12px)}.sleep-text{font-size:26px;font-weight:900;color:#f8fafc;margin-bottom:18px;text-align:center}.wake-hint{font-size:17px;color:var(--success);font-weight:800;background:rgba(16,185,129,0.15);padding:14px 28px;border-radius:22px;border:2px solid var(--success)}.settings-card{background:var(--bg-card);border:2px solid var(--primary);border-radius:20px;padding:22px;width:94%;max-width:560px;max-height:92vh;overflow-y:auto}.set-title{font-size:19px;font-weight:900;margin-bottom:14px;text-align:center}.set-group{margin-bottom:12px}.set-label{font-size:13px;font-weight:800;margin-bottom:5px;display:block}.set-select,.set-slider{width:100%;padding:7px 10px;font-size:13px;font-weight:700;background:var(--key-sys-bg);color:var(--text-main);border:1.5px solid var(--key-border);border-radius:10px}.set-val{float:right;color:var(--primary)}.set-btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.set-btns button{flex:1;min-width:105px;padding:10px;border-radius:12px;font-size:13px;font-weight:800;color:#fff}.btn-test{background:var(--key-sys-bg);color:var(--text-main)!important;border:1.5px solid var(--key-border)}.btn-close{background:var(--primary)}#blink-counter{position:fixed;top:66px;right:22px;background:var(--success);color:#fff;border:2px solid #fff;padding:7px 16px;border-radius:20px;font-size:13.5px;font-weight:900;z-index:200;display:none}.toast{position:fixed;top:24px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;padding:11px 26px;border-radius:24px;font-size:17px;font-weight:800;z-index:9999;display:none;border:2px solid #fff;text-align:center}#dev-corner-trigger{position:fixed;bottom:10px;right:12px;padding:6px 14px;border-radius:14px;background:rgba(15,23,42,0.85);color:#cbd5e1;border:1px solid rgba(148,163,184,0.4);font-size:12px;font-weight:800;z-index:995;opacity:0.7}#dev-corner-trigger:hover,#dev-corner-trigger.active{opacity:1;background:#0f172a;color:#fde047;border-color:#fde047}#dev-corner-drawer{position:fixed;bottom:44px;right:12px;width:min(94vw,490px);max-height:86vh;overflow-y:auto;background:rgba(15,23,42,0.98);color:#f8fafc;border:1.5px solid #334155;border-radius:16px;padding:14px;z-index:994;display:none;flex-direction:column;gap:9px;box-shadow:0 18px 42px rgba(0,0,0,0.7)}.dev-sec-title{font-size:11px;font-weight:900;color:#38bdf8;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:4px}.dev-pill-grid{display:flex;flex-wrap:wrap;gap:6px}.dev-serial-box{background:#020617;border:1px solid #1e293b;border-radius:10px;padding:8px;font-family:Consolas,monospace;font-size:11.5px;color:#34d399;height:110px;overflow-y:auto;white-space:pre-wrap}.dev-serial-bar{display:flex;gap:6px}.dev-serial-input{flex:1;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-family:Consolas,monospace;font-size:12px}#ir-debug-banner,#imu-debug-banner{position:fixed;bottom:48px;width:min(92vw,375px);background:rgba(15,23,42,0.96);color:#f8fafc;padding:11px 13px;border-radius:14px;font-size:12px;z-index:990;display:none;box-shadow:0 16px 38px rgba(0,0,0,0.6)}#ir-debug-banner{left:14px;border:2px solid #f59e0b}#imu-debug-banner{right:14px;border:2px solid #38bdf8}.dbg-collapsed .ird-body{display:none}.ird-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:900;color:#fbbf24;cursor:move;user-select:none}.dbg-collapsed .ird-head{margin-bottom:0}.ird-close{background:transparent;color:#94a3b8;font-size:13px;font-weight:900;margin-left:8px}.ird-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}.ird-stat{background:rgba(30,41,59,0.9);border:1px solid #334155;border-radius:8px;padding:5px;text-align:center}.ird-stat small{display:block;font-size:9.5px;color:#94a3b8;font-weight:700}.ird-stat b{font-size:14px;font-weight:900}.ird-gauge{position:relative;height:12px;background:#1e293b;border-radius:6px;overflow:hidden;border:1px solid #334155;margin-bottom:8px}.ird-fill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#34d399)}.ird-mark{position:absolute;top:0;bottom:0;width:3px;background:#facc15}.ird-btns{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}.ird-btn{flex:1;min-width:68px;background:#1e293b;color:#f8fafc;border:1px solid #475569;border-radius:8px;padding:6px 8px;font-size:11.5px;font-weight:800}.ird-btn.hi{background:#059669;border-color:#10b981;color:#fff}.ird-hist-title{font-size:10.5px;font-weight:800;color:#94a3b8;margin-bottom:5px;display:flex;justify-content:space-between}.ird-hist{max-height:135px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}.ird-row{display:flex;justify-content:space-between;align-items:center;gap:5px;background:rgba(30,41,59,0.75);border:1px solid #334155;border-radius:7px;padding:5px 8px;font-size:11px}.ird-badge{padding:2px 6px;border-radius:5px;font-size:10px;font-weight:900}.b-ok{background:rgba(16,185,129,0.22);color:#34d399;border:1px solid #10b981}.b-low{background:rgba(245,158,11,0.22);color:#fbbf24;border:1px solid #f59e0b}.b-err{background:rgba(244,63,94,0.22);color:#fb7185;border:1px solid #f43f5e}.b-dim{background:rgba(148,163,184,0.18);color:#cbd5e1;border:1px solid #64748b}#bat-chart-panel{background:var(--bg-card);border:2px solid var(--primary);border-radius:20px;padding:20px;width:94%;max-width:760px;color:var(--text-main)}.bc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px}.bc-title{font-size:18px;font-weight:900;color:var(--primary)}.bc-stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.bc-stat-box{background:var(--key-sys-bg);border:1.5px solid var(--key-border);border-radius:12px;padding:8px;text-align:center}.bc-stat-box small{display:block;font-size:10.5px;color:var(--text-muted);font-weight:800}.bc-stat-box b{font-size:15px;font-weight:900}.bc-canvas-wrap{background:#090f1f;border:1.5px solid #334155;border-radius:14px;padding:10px;margin-bottom:10px}#bat-history-canvas{width:100%;height:195px;display:block}.bc-legend{display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;color:#94a3b8;padding:0 4px 4px 4px}.bc-controls{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.bc-btn{padding:7px 12px;border-radius:10px;font-size:12px;font-weight:900;background:var(--key-sys-bg);color:var(--text-main);border:1.5px solid var(--key-border)}.bc-btn.active{background:var(--primary);color:#fff;border-color:transparent}.bc-hourly-log{max-height:95px;overflow-y:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-bottom:10px}.bc-log-item{background:var(--key-sys-bg);border:1px solid var(--key-border);border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:700;display:flex;justify-content:space-between}</style>
 </head>
 <body>
 <div class="scenery-layer"><div class="grass"></div></div>
 <input type="file" id="real-photo-input" accept="image/*" style="display:none">
 
-<!-- THANH CÔNG CỤ DÀNH CHO NGƯỜI DÙNG & NGƯỜI NHÀ -->
+<!-- THANH TRẢI NGHIỆM TRỰC TIẾP CHO NGƯỜI DÙNG -->
 <div class="top-bar">
 <div class="widget-pill">
 <div class="clock-group"><div id="clock-time">--:--</div><div id="clock-date">--/--/----</div></div>
 <button class="pill-btn" onclick="toggleTheme()" id="theme-icon">Giao Diện: Tối</button>
 <button class="pill-btn accent" onclick="toggleHybridTrack()" id="top-track-pill">Bảng Hình Ảnh / Phím</button>
+<button class="pill-btn" onclick="cycleInputSource()" id="ux-input-pill">Điều Khiển: Mắt + Đầu</button>
 <button class="pill-btn" onclick="toggleAudioScan()" id="top-audio-pill">Âm Thanh: Khi Chọn</button>
-<button class="pill-btn" onclick="showGatewayInfo()" id="top-gw-quick-pill" style="border-color:var(--warning);color:var(--warning)">Đèn &amp; Quạt Phòng</button>
-<button class="pill-btn" onclick="openSettings()">Giọng Đọc</button>
+<button class="pill-btn" onclick="toggleBeepSound()" id="ux-beep-pill">Bíp: Bật</button>
+<button class="pill-btn" onclick="cycleVolumeQuick()" id="ux-vol-pill">Loa: 100%</button>
+<button class="pill-btn" onclick="cycleSpeechRateQuick()" id="ux-rate-pill">Đọc: Vừa</button>
+<button class="pill-btn" onclick="cycleSleepTimeoutQuick()" id="ux-sleep-pill">Tự Nghỉ: 5p</button>
+<button class="pill-btn" onclick="showGatewayInfo()" id="top-gw-quick-pill" style="border-color:var(--warning);color:var(--warning)">Đèn &amp; Quạt</button>
 <button class="pill-btn lock-btn" onclick="sendCommand('TOGGLE_CONTROL_LOCK')" id="top-lock-pill">Đang Mở</button>
 </div>
 
@@ -36,28 +40,51 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
 </div>
 </div>
 
-<!-- NÚT MỞ BẢNG KỸ THUẬT DÀNH CHO DEV & BAN GIÁM KHẢO -->
-<button id="dev-corner-trigger" onclick="toggleDevCorner()">Kỹ Thuật / Giám Khảo</button>
+<!-- NÚT SETTING (CÀI ĐẶT HỆ THỐNG & KỸ THUẬT) -->
+<button id="dev-corner-trigger" onclick="toggleDevCorner()">Setting</button>
 <div id="dev-corner-drawer">
 <div class="dev-sec-title">
-<span>BẢNG KỸ THUẬT &amp; THÔNG SỐ TINYML (V23.0)</span>
-<span id="dev-power-gate-banner" style="color:#34d399;font-size:10.5px">USB Dev Mode</span>
+<span>SETTING</span>
+<span id="dev-power-gate-banner" style="color:#34d399;font-size:10.5px">USB</span>
 <button onclick="toggleDevCorner()" style="background:transparent;color:#94a3b8;font-weight:900;font-size:14px">Đóng</button>
 </div>
+
 <div style="background:#020617;border:1px solid #1e293b;border-radius:10px;padding:8px 10px;font-size:11.5px;display:flex;flex-direction:column;gap:4px">
 <div style="display:flex;justify-content:space-between">
-  <span>TinyML (5-6-1): <b id="dev-tinyml-val" style="color:#34d399">96.5% (32µs)</b></span>
-  <span>Mỏi cơ (CFI): <b id="cfi-mini" style="color:#fbbf24">12%</b></span>
+  <span>TinyML: <b id="dev-tinyml-val" style="color:#34d399">96.5% (32µs)</b></span>
+  <span>Mỏi cơ: <b id="cfi-mini" style="color:#fbbf24">12%</b></span>
 </div>
 <div style="display:flex;justify-content:space-between">
-  <span>Lõi S3 / IMU: <b id="temp-mini" style="color:#38bdf8">--°C</b></span>
-  <span>Lực phản hồi: <b id="att-mini" style="color:#f8fafc">0%</b></span>
+  <span>Lõi / IMU: <b id="temp-mini" style="color:#38bdf8">--°C</b></span>
+  <span>Lực: <b id="att-mini" style="color:#f8fafc">0%</b></span>
 </div>
 <div style="display:flex;justify-content:space-between">
-  <span>Gateway C3: <b id="dev-c3-meta" style="color:#94a3b8">Offline</b></span>
-  <span id="dev-raw-bat" style="color:#fbbf24">GPIO7: --mV</span>
+  <span>Gateway: <b id="dev-c3-meta" style="color:#94a3b8">Offline</b></span>
+  <span id="dev-raw-bat" style="color:#fbbf24">--mV</span>
 </div>
 </div>
+
+<div class="dev-sec-title"><span>GIỌNG ĐỌC &amp; HÌNH ẢNH</span></div>
+<div style="display:flex;flex-direction:column;gap:6px;background:#020617;border:1px solid #1e293b;border-radius:10px;padding:8px 10px">
+  <select id="voice-select" class="set-select" style="background:#0f172a;color:#f8fafc;border-color:#334155"></select>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <div>
+      <label class="set-label" style="color:#cbd5e1;font-size:11.5px">Tốc độ đọc <span id="rate-val" class="set-val">1.00</span></label>
+      <input type="range" id="rate-slider" class="set-slider" min="0.7" max="1.4" step="0.05" value="1.00">
+    </div>
+    <div>
+      <label class="set-label" style="color:#cbd5e1;font-size:11.5px">Âm lượng <span id="vol-val" class="set-val">100%</span></label>
+      <input type="range" id="vol-slider" class="set-slider" min="0" max="1" step="0.1" value="1.0">
+    </div>
+  </div>
+  <div class="dev-pill-grid">
+    <button class="ird-btn" onclick="testVoice()">Nghe Thử</button>
+    <button class="ird-btn hi" onclick="preloadAllRealPhotos(true)" id="btn-preload-cache">Lưu Ảnh Offline</button>
+    <button class="ird-btn" onclick="resetAllCustomPhotos()">Ảnh Gốc</button>
+  </div>
+</div>
+
+<div class="dev-sec-title"><span>CẤU HÌNH HỆ THỐNG</span></div>
 <div class="dev-pill-grid">
 <button class="pill-btn" onclick="sendCommand('TOGGLE_AUTO_LOCK')" id="top-autolock-pill" style="border-color:#10b981;color:#34d399">Tự Khóa: Tắt</button>
 <button class="pill-btn" onclick="sendCommand('CYCLE_IR_DIR')" id="top-irgaze-pill" style="border-color:#38bdf8;color:#38bdf8">Hướng IR: Đa Cử Chỉ</button>
@@ -66,43 +93,55 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
 <button class="pill-btn" onclick="togglePhotoEditMode()" id="top-photo-pill">Tải Ảnh: Tắt</button>
 <button class="pill-btn" onclick="cycleNodMode()" id="top-mode-pill">Độ Nhạy: Kép</button>
 <button class="pill-btn" onclick="cycleInputSource()" id="top-input-pill">Kính IR + IMU</button>
-<button class="pill-btn" onclick="toggleIrDebug()" id="top-irdbg-pill">Đồ Thị Sóng IR</button>
-<button class="pill-btn" onclick="toggleImuDebug()" id="top-imudbg-pill">Đồ Thị Sóng IMU</button>
+<button class="pill-btn" onclick="toggleIrDebug()" id="top-irdbg-pill">Sóng IR</button>
+<button class="pill-btn" onclick="toggleImuDebug()" id="top-imudbg-pill">Sóng IMU</button>
+<button class="pill-btn" onclick="sendCommand('TOGGLE_RGB')" id="top-rgb-pill">LED Kính: Bật</button>
 <button class="pill-btn" onclick="sendCommand('RECONNECT_ROUTER')" id="top-net-pill">WiFi: --</button>
 <button class="pill-btn" onclick="showGatewayInfo()" id="top-gw-pill">GW: Offline</button>
 </div>
-<div class="dev-sec-title"><span>LỆNH KIỂM ĐỊNH NHANH (SERIAL &amp; TELEMETRY)</span></div>
+
+<div class="dev-sec-title"><span>KIỂM ĐỊNH &amp; SERIAL</span></div>
 <div class="dev-pill-grid">
-<button class="ird-btn hi" onclick="sendSerialCmd('y')">y: Test TinyML 5-6-1</button>
-<button class="ird-btn" onclick="sendSerialCmd('c')">c: Auto-Tune IR</button>
-<button class="ird-btn" onclick="openBatteryChartModal()">Biểu Đồ Xả Pin</button>
-<button class="ird-btn hi" style="background:#0284c7;border-color:#38bdf8" onclick="openLabBenchmarkModal()">📊 Phòng Lab Đo Số Liệu (N=50)</button>
-<button class="ird-btn" onclick="sendSerialCmd('g')">g: Trạng Thái Mạng</button>
-<button class="ird-btn" onclick="sendSerialCmd('t')">t: Nhiệt Độ Lõi</button>
-<button class="ird-btn" style="border-color:#f43f5e;color:#fb7185" onclick="sendCommand('SIMULATE_OVERHEAT')">Test Bảo Vệ &gt;70°C</button>
+<button class="ird-btn hi" onclick="sendSerialCmd('y')">Test TinyML</button>
+<button class="ird-btn" onclick="sendSerialCmd('c')">Auto-Tune IR</button>
+<button class="ird-btn" onclick="openBatteryChartModal()">Biểu Đồ Pin</button>
+<button class="ird-btn hi" style="background:#0284c7;border-color:#38bdf8" onclick="openLabBenchmarkModal()">Phòng Lab (N=50)</button>
+<button class="ird-btn" onclick="sendSerialCmd('g')">Mạng</button>
+<button class="ird-btn" onclick="sendSerialCmd('t')">Nhiệt Độ</button>
+<button class="ird-btn" style="border-color:#f43f5e;color:#fb7185" onclick="sendCommand('SIMULATE_OVERHEAT')">Test Quá Nhiệt</button>
 <button class="ird-btn" onclick="clearDevSerial()">Xóa Nhật Ký</button>
 </div>
-<div class="dev-serial-box" id="dev-serial-log">[HỆ THỐNG V23.0] Sẵn sàng. Nhấn 'y' để kiểm định mạng Nơ-ron TinyML 5-6-1...</div>
+<div class="dev-serial-box" id="dev-serial-log">[SYSTEM] Ready</div>
 <div class="dev-serial-bar">
-<input type="text" id="dev-serial-input" class="dev-serial-input" placeholder="Nhập lệnh kỹ thuật (y, a, c, g, b, t)..." onkeydown="if(event.key==='Enter')sendSerialInput()">
+<input type="text" id="dev-serial-input" class="dev-serial-input" placeholder="Lệnh (y, a, c, g, b, k, t)..." onkeydown="if(event.key==='Enter')sendSerialInput()">
 <button class="ird-btn hi" style="flex:0 0 58px" onclick="sendSerialInput()">Gửi</button>
+</div>
+
+<div class="dev-sec-title"><span>CẬP NHẬT OTA (.BIN)</span><span id="ota-status-lbl" style="color:#34d399;font-size:10.5px">Sẵn sàng</span></div>
+<div class="dev-serial-bar">
+<input type="file" id="ota-file-input" accept=".bin" class="dev-serial-input" style="padding:4px 6px">
+<button class="ird-btn hi" id="ota-upload-btn" style="flex:0 0 92px" onclick="uploadOtaFirmware()">Nạp OTA</button>
 </div>
 </div>
 
 <div id="ir-debug-banner">
-<div class="ird-head">
-<span>ĐỒ THỊ SÓNG HỒNG NGOẠI TCRT5000 (200Hz &amp; TINYML)</span>
+<div class="ird-head" id="ir-debug-drag">
+<span>SÓNG IR</span>
+<div>
+<button class="ird-close" onclick="toggleDbgCollapse('ir-debug-banner',this)">Thu gọn</button>
 <button class="ird-close" onclick="toggleIrDebug()">Đóng</button>
 </div>
+</div>
+<div class="ird-body">
 <div class="ird-grid">
 <div class="ird-stat"><small>Nền/Phản xạ</small><b style="color:#38bdf8"><span id="ir-amb">0</span>/<span id="ir-on">0</span></b></div>
-<div class="ird-stat"><small>Biên độ Delta</small><b id="ir-delta" style="color:#34d399">0.0</b></div>
+<div class="ird-stat"><small>Delta</small><b id="ir-delta" style="color:#34d399">0.0</b></div>
 <div class="ird-stat"><small>Đỉnh 5s</small><b id="ir-peak5s" style="color:#f472b6">0.0</b></div>
-<div class="ird-stat"><small>Ngưỡng AGC</small><b style="color:#fbbf24"><span id="ir-thresh">24.0</span> <span style="font-size:10px;color:#94a3b8">(<span id="ir-noise">1.8</span>)</span></b></div>
+<div class="ird-stat"><small>Ngưỡng</small><b style="color:#fbbf24"><span id="ir-thresh">24.0</span> <span style="font-size:10px;color:#94a3b8">(<span id="ir-noise">1.8</span>)</span></b></div>
 </div>
 <div class="ird-gauge"><div class="ird-fill" id="ir-bar-fill"></div><div class="ird-mark" id="ir-bar-mark" style="left:50%"></div></div>
 <div style="background:#050b16;border:1px solid #334155;border-radius:10px;padding:5px 7px;margin-bottom:8px">
-<canvas id="ir-wave-canvas" width="390" height="98" style="width:100%;height:98px;display:block"></canvas>
+<canvas id="ir-wave-canvas" width="350" height="86" style="width:100%;height:86px;display:block"></canvas>
 </div>
 <div class="ird-btns">
 <button class="ird-btn" onclick="sendCommand('IR_THRESH_DOWN')">Ngưỡng -2</button>
@@ -111,24 +150,29 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
 <button class="ird-btn" onclick="sendCommand('IR_RECAL')">Lấy Lại Nền</button>
 <button class="ird-btn" onclick="clearIrHistory()">Xóa</button>
 </div>
-<div class="ird-hist-title"><span>LỊCH SỬ &bull; <b id="ir-tinyml-lbl" style="color:#38bdf8">TinyML: 96.5% (32µs)</b></span><span>Sàn: <b id="ir-min-th" style="color:#fbbf24">30.0</b></span></div>
+<div class="ird-hist-title"><span>LỊCH SỬ &bull; <b id="ir-tinyml-lbl" style="color:#38bdf8">TinyML: 96.5%</b></span><span>Sàn: <b id="ir-min-th" style="color:#fbbf24">30.0</b></span></div>
 <div class="ird-hist" id="ir-hist-list"></div>
+</div>
 </div>
 
 <div id="imu-debug-banner">
-<div class="ird-head" style="color:#38bdf8">
-<span>ĐỒ THỊ GIA TỐC GÓC IMU LSM6DS3 (V23 BIPHASIC RETURN-LOCK)</span>
+<div class="ird-head" id="imu-debug-drag" style="color:#38bdf8">
+<span>SÓNG IMU</span>
+<div>
+<button class="ird-close" onclick="toggleDbgCollapse('imu-debug-banner',this)">Thu gọn</button>
 <button class="ird-close" onclick="toggleImuDebug()">Đóng</button>
 </div>
+</div>
+<div class="ird-body">
 <div class="ird-grid">
-<div class="ird-stat"><small>Góc Nghiêng</small><b style="color:#38bdf8"><span id="imu-pitch">0.0</span>°/<span id="imu-roll">0.0</span>°</b></div>
-<div class="ird-stat"><small>Tốc độ (°/s)</small><b id="imu-rate" style="color:#34d399">0.0</b></div>
+<div class="ird-stat"><small>Nghiêng</small><b style="color:#38bdf8"><span id="imu-pitch">0.0</span>°/<span id="imu-roll">0.0</span>°</b></div>
+<div class="ird-stat"><small>Tốc độ</small><b id="imu-rate" style="color:#34d399">0.0</b></div>
 <div class="ird-stat"><small>Đỉnh 5s</small><b id="imu-peak5s" style="color:#f472b6">0.0</b></div>
 <div class="ird-stat"><small>Ngưỡng</small><b style="color:#fbbf24"><span id="imu-thresh">17.5</span> <span style="font-size:10px;color:#94a3b8">(<span id="imu-yaw">0.0</span>)</span></b></div>
 </div>
 <div class="ird-gauge"><div class="ird-fill" id="imu-bar-fill"></div><div class="ird-mark" id="imu-bar-mark" style="left:50%"></div></div>
 <div style="background:#050b16;border:1px solid #334155;border-radius:10px;padding:5px 7px;margin-bottom:8px">
-<canvas id="imu-wave-canvas" width="390" height="98" style="width:100%;height:98px;display:block"></canvas>
+<canvas id="imu-wave-canvas" width="350" height="86" style="width:100%;height:86px;display:block"></canvas>
 </div>
 <div class="ird-btns">
 <button class="ird-btn" onclick="sendCommand('IMU_THRESH_DOWN')">Ngưỡng -2</button>
@@ -137,19 +181,20 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
 <button class="ird-btn" onclick="sendCommand('IMU_RECAL')">Đặt Gốc 0°</button>
 <button class="ird-btn" onclick="clearImuHistory()">Xóa</button>
 </div>
-<div class="ird-hist-title"><span>LỊCH SỬ GẬT ĐẦU (TRỤC <b id="imu-axis-lbl" style="color:#38bdf8">X</b>)</span><span>Sàn: <b id="imu-min-th" style="color:#fbbf24">17.5</b>°/s</span></div>
+<div class="ird-hist-title"><span>LỊCH SỬ (TRỤC <b id="imu-axis-lbl" style="color:#38bdf8">X</b>)</span><span>Sàn: <b id="imu-min-th" style="color:#fbbf24">17.5</b>°/s</span></div>
 <div class="ird-hist" id="imu-hist-list"></div>
+</div>
 </div>
 
 <div id="control-lock-banner">
-<span id="lock-banner-text">Đang tạm nghỉ điều khiển (Gật đầu 3 lần để mở: 0/3)</span>
-<button onclick="sendCommand('TOGGLE_CONTROL_LOCK')">Mở Lại Ngay</button>
+<span id="lock-banner-text">Đang tạm nghỉ (0/3)</span>
+<button onclick="sendCommand('TOGGLE_CONTROL_LOCK')">Mở Lại</button>
 </div>
 
 <div id="clinical-local-banner">
-<div><div class="cb-title" id="cb-title">CẢNH BÁO AN TOÀN</div><div style="font-size:13px" id="cb-sub"></div></div>
+<div><div class="cb-title" id="cb-title">CẢNH BÁO</div><div style="font-size:13px" id="cb-sub"></div></div>
 <div style="display:flex;gap:8px">
-<button class="cb-btn" id="cb-action-ir" onclick="switchToIrFromBanner()" style="display:none">Chuyển Chỉ Dùng Mắt</button>
+<button class="cb-btn" id="cb-action-ir" onclick="switchToIrFromBanner()" style="display:none">Chỉ Dùng Mắt</button>
 <button class="cb-btn" onclick="dismissLocalClinicalBanner()" style="background:#fff">Đã Hiểu</button>
 </div>
 </div>
@@ -159,78 +204,63 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
 
 <div id="sleep-overlay" class="overlay" style="background:#020617" onclick="sendCommand('W')">
 <div id="sleep-clock" style="font-size:72px;font-weight:900;color:#f8fafc">--:--</div>
-<div class="sleep-text">Đang Ở Chế Độ Nghỉ Tiết Kiệm Điện (<span id="sleep-bat-pct" style="color:#34d399">--%</span> &bull; <span id="sleep-bat-rem" style="color:#38bdf8">--</span>)</div>
-<div class="wake-hint">Nháy mắt giữ nhẹ &bull; Gật đầu &bull; Hoặc chạm màn hình để tiếp tục sử dụng</div>
+<div class="sleep-text">Đang Nghỉ (<span id="sleep-bat-pct" style="color:#34d399">--%</span> &bull; <span id="sleep-bat-rem" style="color:#38bdf8">--</span>)</div>
+<div class="wake-hint">Chạm màn hình để tiếp tục</div>
 </div>
 
 <div id="fatigue-lock-overlay" class="overlay">
-<div class="sleep-text" style="color:var(--warning)">Tạm Nghỉ Thư Giãn Mắt &amp; Cơ Cổ</div>
+<div class="sleep-text" style="color:var(--warning)">Tạm Nghỉ Mắt &amp; Cơ Cổ</div>
 <div id="fatigue-timer-display" style="font-size:54px;font-weight:900;color:#fff;margin-bottom:18px">30:00</div>
 <div style="display:flex;gap:12px">
-<button type="button" onclick="switchToIrAndUnlock()" style="padding:13px 22px;font-size:15px;font-weight:900;border-radius:14px;background:var(--success);color:#fff">Chỉ Dùng Mắt &amp; Tiếp Tục</button>
-<button type="button" onclick="sendCommand('UNLOCK_FATIGUE')" style="padding:13px 22px;font-size:15px;font-weight:900;border-radius:14px;background:var(--primary);color:#fff">Mở Lại Ngay</button>
-</div>
-</div>
-
-<div id="settings-overlay" class="overlay">
-<div id="settings-panel">
-<div class="set-title">Cài Đặt Giọng Đọc &amp; Hình Ảnh</div>
-<div class="set-group"><label class="set-label">Giọng đọc Tiếng Việt:</label><select id="voice-select" class="set-select"></select></div>
-<div class="set-group"><label class="set-label">Tốc độ đọc câu: <span id="rate-val" class="set-val">1.00</span></label><input type="range" id="rate-slider" class="set-slider" min="0.7" max="1.4" step="0.05" value="1.00"></div>
-<div class="set-group"><label class="set-label">Âm lượng loa: <span id="vol-val" class="set-val">100%</span></label><input type="range" id="vol-slider" class="set-slider" min="0" max="1" step="0.1" value="1.0"></div>
-<div class="set-btns">
-<button class="btn-cache" onclick="preloadAllRealPhotos(true)" id="btn-preload-cache">Lưu Ảnh Khi Mất Mạng</button>
-<button class="btn-test" onclick="resetAllCustomPhotos()">Khôi Phục Ảnh Gốc</button>
-<button class="btn-test" onclick="testVoice()">Nghe Thử Giọng</button>
-<button class="btn-close" onclick="closeSettings()">Lưu &amp; Đóng</button>
-</div>
+<button type="button" onclick="switchToIrAndUnlock()" style="padding:13px 22px;font-size:15px;font-weight:900;border-radius:14px;background:var(--success);color:#fff">Chỉ Dùng Mắt</button>
+<button type="button" onclick="sendCommand('UNLOCK_FATIGUE')" style="padding:13px 22px;font-size:15px;font-weight:900;border-radius:14px;background:var(--primary);color:#fff">Mở Lại</button>
 </div>
 </div>
 
 <div id="battery-chart-overlay" class="overlay">
 <div id="bat-chart-panel">
 <div class="bc-header">
-<div class="bc-title">THEO DÕI DUNG LƯỢNG PIN (600mAh)</div>
+<div class="bc-title">BIỂU ĐỒ PIN</div>
 <div style="display:flex;gap:6px;flex-wrap:wrap">
 <select id="sleep-timeout-select" class="bc-btn" onchange="changeAutoSleepTimeout(this.value)">
-<option value="1">Tự nghỉ: 1 phút</option><option value="3">Tự nghỉ: 3 phút</option><option value="5" selected>Tự nghỉ: 5 phút</option><option value="10">Tự nghỉ: 10 phút</option><option value="15">Tự nghỉ: 15 phút</option>
+<option value="1">Nghỉ: 1 phút</option><option value="3">Nghỉ: 3 phút</option><option value="5" selected>Nghỉ: 5 phút</option><option value="10">Nghỉ: 10 phút</option><option value="15">Nghỉ: 15 phút</option>
 </select>
-<button class="bc-btn" style="background:#3730a3;color:#fff;border:none" onclick="closeBatteryChartModal();sendCommand('S')">Chuyển Sang Nghỉ</button>
+<button class="bc-btn" style="background:#3730a3;color:#fff;border:none" onclick="closeBatteryChartModal();sendCommand('S')">Nghỉ Ngay</button>
 <button class="bc-btn" style="background:var(--danger);color:#fff;border:none" onclick="closeBatteryChartModal()">Đóng</button>
 </div>
 </div>
 <div class="bc-stats-grid">
-<div class="bc-stat-box"><small>Mức Pin Hiện Tại</small><b id="bc-cur-pct" style="color:var(--success)">--%</b></div>
-<div class="bc-stat-box"><small>Thời Gian Còn Lại</small><b id="bc-time-rem" style="color:var(--primary)">--</b></div>
-<div class="bc-stat-box"><small>Mức Tiêu Hao</small><b id="bc-drain-rate" style="color:var(--warning)">--%/giờ</b></div>
-<div class="bc-stat-box"><small>Khung Giờ Dùng Nhiều</small><b id="bc-peak-hour" style="color:var(--danger)">--</b></div>
+<div class="bc-stat-box"><small>Mức Pin</small><b id="bc-cur-pct" style="color:var(--success)">--%</b></div>
+<div class="bc-stat-box"><small>Còn Lại</small><b id="bc-time-rem" style="color:var(--primary)">--</b></div>
+<div class="bc-stat-box"><small>Tiêu Hao</small><b id="bc-drain-rate" style="color:var(--warning)">--%/h</b></div>
+<div class="bc-stat-box"><small>Giờ Cao Điểm</small><b id="bc-peak-hour" style="color:var(--danger)">--</b></div>
 </div>
 <div class="bc-canvas-wrap">
-<div class="bc-legend"><span><span style="color:#34d399">Đường liền:</span> Phần trăm Pin (%) &nbsp;|&nbsp; <span style="color:#38bdf8">Đường đứt:</span> Điện áp (V)</span><span id="bc-sample-count">0 mẫu</span></div>
+<div class="bc-legend"><span><span style="color:#34d399">Đường liền:</span> Pin (%) &nbsp;|&nbsp; <span style="color:#38bdf8">Đường đứt:</span> Điện áp (V)</span><span id="bc-sample-count">0 mẫu</span></div>
 <canvas id="bat-history-canvas" width="720" height="195"></canvas>
 </div>
 <div class="bc-hourly-log" id="bc-hourly-list"></div>
 <div class="bc-controls">
 <div style="display:flex;gap:6px">
-<button class="bc-btn active" id="bc-range-1h" onclick="setBatChartRange(60)">1 Giờ Qua</button>
-<button class="bc-btn" id="bc-range-6h" onclick="setBatChartRange(360)">6 Giờ Qua</button>
-<button class="bc-btn" id="bc-range-24h" onclick="setBatChartRange(1440)">24 Giờ Qua</button>
+<button class="bc-btn active" id="bc-range-1h" onclick="setBatChartRange(60)">1 Giờ</button>
+<button class="bc-btn" id="bc-range-6h" onclick="setBatChartRange(360)">6 Giờ</button>
+<button class="bc-btn" id="bc-range-24h" onclick="setBatChartRange(1440)">24 Giờ</button>
 </div>
 <div style="display:flex;gap:6px">
-<button class="bc-btn" onclick="simulateBatteryDrainDemo()">Xem Mẫu Thử</button>
-<button class="bc-btn" onclick="clearBatteryHistory()">Làm Mới Lịch Sử</button>
+<button class="bc-btn" onclick="simulateBatteryDrainDemo()">Mẫu Thử</button>
+<button class="bc-btn" onclick="clearBatteryHistory()">Làm Mới</button>
 </div>
 </div>
 </div>
 </div>
 
-<!-- BẢNG ĐIỀU KHIỂN ĐÈN PHÒNG & QUẠT MÁY THÂN THIỆN CHO NGƯỜI LỚN -->
+<!-- ĐÈN PHÒNG & QUẠT MÁY -->
 <div id="gateway-mosfet-overlay" class="overlay">
-<div id="settings-panel" style="max-width:540px">
-<div class="set-title" style="color:var(--primary)">ĐIỀU KHIỂN ĐÈN PHÒNG &amp; QUẠT MÁY</div>
+<div class="settings-card" style="max-width:540px">
+<div class="set-title" style="color:var(--primary)">ĐÈN PHÒNG &amp; QUẠT MÁY</div>
 <div style="display:flex;justify-content:space-between;background:var(--key-sys-bg);padding:10px 14px;border-radius:12px;margin-bottom:14px;font-size:13.5px;font-weight:700">
-  <span>Hộp điều khiển phòng: <b id="gwm-status" style="color:var(--danger)">Đang tìm thiết bị...</b></span>
-  <span>Hẹn giờ tắt: <b id="gwm-timer-lbl" style="color:var(--warning)">Không hẹn</b></span>
+  <span>Gateway: <b id="gwm-status" style="color:var(--danger)">Offline</b></span>
+  <span>Hẹn giờ: <b id="gwm-timer-lbl" style="color:var(--warning)">Không</b></span>
 </div>
 
 <div class="set-group" style="background:var(--key-sys-bg);padding:14px;border-radius:14px;border:1.5px solid var(--key-border)">
@@ -238,12 +268,12 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
     <span style="font-size:16px;font-weight:900">ĐÈN PHÒNG</span>
     <button class="pill-btn accent" id="gwm-btn-r1" onclick="toggleRelay(1)">Bật / Tắt</button>
   </div>
-  <label class="set-label">Mức sáng đèn phòng: <span id="gwm-l-val" class="set-val">100%</span></label>
+  <label class="set-label">Mức sáng: <span id="gwm-l-val" class="set-val">100%</span></label>
   <input type="range" id="gwm-l-slider" class="set-slider" min="15" max="100" step="5" value="100" onchange="setGatewayPwm(1,this.value)">
   <div style="display:flex;gap:8px;margin-top:10px">
-    <button class="ird-btn" onclick="setGatewayPwm(1,30)">Đèn Ngủ (30%)</button>
-    <button class="ird-btn" onclick="setGatewayPwm(1,65)">Dịu Mắt (65%)</button>
-    <button class="ird-btn hi" onclick="setGatewayPwm(1,100)">Sáng Rõ (100%)</button>
+    <button class="ird-btn" onclick="setGatewayPwm(1,30)">30%</button>
+    <button class="ird-btn" onclick="setGatewayPwm(1,65)">65%</button>
+    <button class="ird-btn hi" onclick="setGatewayPwm(1,100)">100%</button>
   </div>
 </div>
 
@@ -252,59 +282,59 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
     <span style="font-size:16px;font-weight:900">QUẠT MÁY</span>
     <button class="pill-btn accent" id="gwm-btn-r2" onclick="toggleRelay(2)">Bật / Tắt</button>
   </div>
-  <label class="set-label">Mức gió quạt máy: <span id="gwm-f-val" class="set-val">100%</span></label>
+  <label class="set-label">Mức gió: <span id="gwm-f-val" class="set-val">100%</span></label>
   <input type="range" id="gwm-f-slider" class="set-slider" min="35" max="100" step="5" value="100" onchange="setGatewayPwm(2,this.value)">
   <div style="display:flex;gap:8px;margin-top:10px">
-    <button class="ird-btn" onclick="setGatewayPwm(2,45)">Gió Nhẹ (45%)</button>
-    <button class="ird-btn" onclick="setGatewayPwm(2,70)">Gió Vừa (70%)</button>
-    <button class="ird-btn hi" onclick="setGatewayPwm(2,100)">Gió Mạnh (100%)</button>
+    <button class="ird-btn" onclick="setGatewayPwm(2,45)">45%</button>
+    <button class="ird-btn" onclick="setGatewayPwm(2,70)">70%</button>
+    <button class="ird-btn hi" onclick="setGatewayPwm(2,100)">100%</button>
   </div>
 </div>
 
 <div class="set-group" style="background:var(--key-sys-bg);padding:12px 14px;border-radius:14px;border:1.5px solid var(--key-border)">
-  <div style="font-size:13.5px;font-weight:800;margin-bottom:8px">Hẹn giờ tự động tắt Đèn &amp; Quạt (chống lạnh ban đêm):</div>
+  <div style="font-size:13.5px;font-weight:800;margin-bottom:8px">Hẹn giờ tắt Đèn &amp; Quạt</div>
   <div style="display:flex;gap:8px">
-    <button class="ird-btn" onclick="setGatewayTimer(30)">Sau 30 Phút</button>
-    <button class="ird-btn" onclick="setGatewayTimer(60)">Sau 1 Tiếng</button>
-    <button class="ird-btn" onclick="setGatewayTimer(120)">Sau 2 Tiếng</button>
-    <button class="ird-btn" style="color:var(--danger)" onclick="setGatewayTimer(0)">Tắt Hẹn Giờ</button>
+    <button class="ird-btn" onclick="setGatewayTimer(30)">30 Phút</button>
+    <button class="ird-btn" onclick="setGatewayTimer(60)">1 Tiếng</button>
+    <button class="ird-btn" onclick="setGatewayTimer(120)">2 Tiếng</button>
+    <button class="ird-btn" style="color:var(--danger)" onclick="setGatewayTimer(0)">Tắt Hẹn</button>
   </div>
 </div>
 
 <div class="set-btns">
-  <button class="btn-test" onclick="sendCommand('PING_GATEWAY')">Kết Nối Lại Hộp Điều Khiển</button>
-  <button class="btn-close" onclick="closeGatewayModal()">Đóng Bảng</button>
+  <button class="btn-test" onclick="sendCommand('PING_GATEWAY')">Kết Nối Lại</button>
+  <button class="btn-close" onclick="closeGatewayModal()">Đóng</button>
 </div>
 </div>
 </div>
 
-<!-- VIEW 1: TRANG CHỦ DÀNH CHO NGƯỜI LỚN -->
+<!-- VIEW 1: TRANG CHỦ -->
 <div id="view-menu">
 <div class="last-utterance-bar">
-<span class="lu-text" id="menu-last-sentence">Câu vừa nói: Chưa có câu giao tiếp</span>
-<button class="lu-replay" onclick="replayLastSentence()">Đọc Lại Câu Này</button>
+<span class="lu-text" id="menu-last-sentence">Câu vừa nói: Chưa có</span>
+<button class="lu-replay" onclick="replayLastSentence()">Đọc Lại</button>
 </div>
 
 <div class="dash-row">
 <div class="dash-card">
-<div class="dash-title">Trạng Thái Thiết Bị</div>
+<div class="dash-title">Trạng Thái</div>
 <div class="dash-value good" id="sig-val">Sẵn Sàng</div>
-<div class="dash-sub" id="core-temp-val">Cảm biến mắt hoạt động tốt</div>
+<div class="dash-sub" id="core-temp-val">Lõi: --°C</div>
 </div>
 <div class="dash-card" onclick="showGatewayInfo()" style="cursor:pointer">
 <div class="dash-title">Đèn Phòng</div>
 <div class="dash-value" id="home-r1-val" style="color:var(--text-muted)">Đang Tắt</div>
-<div class="dash-sub">Chạm để chỉnh mức sáng</div>
+<div class="dash-sub">Mức sáng</div>
 </div>
 <div class="dash-card" onclick="showGatewayInfo()" style="cursor:pointer">
 <div class="dash-title">Quạt Máy</div>
 <div class="dash-value" id="home-r2-val" style="color:var(--text-muted)">Đang Tắt</div>
-<div class="dash-sub">Chạm để chỉnh mức gió</div>
+<div class="dash-sub">Mức gió</div>
 </div>
 <div class="dash-card" onclick="openBatteryChartModal()" style="cursor:pointer">
 <div class="dash-title" id="bat-title">Thời Lượng Pin</div>
 <div class="dash-value" id="bat-val" style="color:var(--success)">--%</div>
-<div class="dash-sub" id="bat-time-left">Đang kiểm tra...</div>
+<div class="dash-sub" id="bat-time-left">--</div>
 <div id="att-val" style="display:none">0%</div>
 <div id="cfi-val" style="display:none">12%</div>
 </div>
@@ -313,15 +343,9 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
 <div class="menu-actions">
 <div class="dual-track-container scan-group">
 <button class="track-card-btn track-aac scan-item" data-voice="Giao tiếp bằng hình ảnh" onclick="showQuick()">
-<div class="track-visual" id="home-visual-aac">
-<svg viewBox="0 0 100 100" fill="none"><rect x="10" y="10" width="36" height="36" rx="8" fill="#fde047" stroke="#fff" stroke-width="5"/><rect x="54" y="10" width="36" height="36" rx="8" fill="#fff" stroke="#fff" stroke-width="5"/><rect x="10" y="54" width="36" height="36" rx="8" fill="#fff" stroke="#fff" stroke-width="5"/><rect x="54" y="54" width="36" height="36" rx="8" fill="#fde047" stroke="#fff" stroke-width="5"/></svg>
-</div>
 <span class="track-title">GIAO TIẾP BẰNG HÌNH ẢNH</span>
 </button>
 <button class="track-card-btn track-kb scan-item" data-voice="Bàn phím gõ chữ thông minh" onclick="showKeyboard()">
-<div class="track-visual" id="home-visual-kb">
-<svg viewBox="0 0 100 100" fill="none"><rect x="8" y="20" width="84" height="60" rx="12" stroke="#fff" stroke-width="6" fill="rgba(255,255,255,0.15)"/><text x="50" y="62" text-anchor="middle" fill="#fde047" font-size="34" font-weight="900">ABC</text></svg>
-</div>
 <span class="track-title">BÀN PHÍM GÕ CHỮ THÔNG MINH</span>
 </button>
 </div>
@@ -331,41 +355,41 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
 </div>
 
 <div class="sub-actions-row scan-group">
-<button class="btn-sub scan-item" data-voice="Tạm nghỉ điều khiển" onclick="sendCommand('TOGGLE_CONTROL_LOCK')">Tạm Nghỉ</button>
-<button class="btn-sub scan-item" data-voice="Đổi tốc độ quét" onclick="toggleSpeed()">Tốc Độ Quét: <span id="menu-speed-label">Vừa</span></button>
-<button class="btn-sub scan-item" data-voice="Đổi độ nhạy" onclick="cycleNodMode()">Độ Nhạy: <span id="menu-mode-label">Kép</span></button>
-<button class="btn-sub scan-item" data-voice="Bật tắt đèn phòng" onclick="toggleRelay(1)">Đèn Phòng: <span id="menu-r1">Tắt</span></button>
-<button class="btn-sub scan-item" data-voice="Bật tắt quạt máy" onclick="toggleRelay(2)">Quạt Máy: <span id="menu-r2">Tắt</span></button>
+<button class="btn-sub scan-item" data-voice="Tạm nghỉ" onclick="sendCommand('TOGGLE_CONTROL_LOCK')">Tạm Nghỉ</button>
+<button class="btn-sub scan-item" data-voice="Tốc độ quét" onclick="toggleSpeed()">Tốc Độ Quét: <span id="menu-speed-label">Vừa</span></button>
+<button class="btn-sub scan-item" data-voice="Độ nhạy" onclick="cycleNodMode()">Độ Nhạy: <span id="menu-mode-label">Kép</span></button>
+<button class="btn-sub scan-item" data-voice="Đèn phòng" onclick="toggleRelay(1)">Đèn Phòng: <span id="menu-r1">Tắt</span></button>
+<button class="btn-sub scan-item" data-voice="Quạt máy" onclick="toggleRelay(2)">Quạt Máy: <span id="menu-r2">Tắt</span></button>
 </div>
 </div>
 </div>
 
-<!-- VIEW 2: BẢNG HÌNH ẢNH GIAO TIẾP -->
+<!-- VIEW 2: BẢNG HÌNH ẢNH -->
 <div id="view-quick">
 <div class="aac-header-bar scan-group" id="quick-nav-group">
 <button class="aac-nav-btn scan-item" data-voice="Về trang chủ" onclick="showMenu()">Về Trang Chủ</button>
-<button class="aac-nav-btn scan-item" id="btn-quick-back" data-voice="Quay lại nhóm chính" onclick="renderQuickGrid('main')" style="display:none;background:var(--warning);color:#0f172a;border-color:transparent">Quay Lại Nhóm Chính</button>
-<button class="aac-nav-btn scan-item" data-voice="Đọc lại câu vừa nói" onclick="replayLastSentence()" style="background:var(--success);color:#fff;border-color:transparent">Đọc Lại Câu Vừa Nói</button>
+<button class="aac-nav-btn scan-item" id="btn-quick-back" data-voice="Quay lại nhóm chính" onclick="renderQuickGrid('main')" style="display:none;background:var(--warning);color:#0f172a;border-color:transparent">Nhóm Chính</button>
+<button class="aac-nav-btn scan-item" data-voice="Đọc lại câu vừa nói" onclick="replayLastSentence()" style="background:var(--success);color:#fff;border-color:transparent">Đọc Lại Câu</button>
 <button class="aac-nav-btn scan-item" data-voice="Tạm nghỉ" onclick="sendCommand('TOGGLE_CONTROL_LOCK')" style="background:var(--danger);color:#fff;border-color:transparent">Tạm Nghỉ</button>
-<button class="aac-nav-btn scan-item" data-voice="Mở bàn phím gõ chữ" onclick="showKeyboard()" style="background:var(--primary);color:#fff;border-color:transparent">Mở Bàn Phím</button>
+<button class="aac-nav-btn scan-item" data-voice="Mở bàn phím" onclick="showKeyboard()" style="background:var(--primary);color:#fff;border-color:transparent">Bàn Phím</button>
 </div>
 <div class="recent-phrases-bar scan-group" id="quick-recent-group"></div>
 <div class="aac-grid-2x2" id="quick-grid"></div>
 </div>
 
-<!-- VIEW 3: BÀN PHÍM GÕ CHỮ THÔNG MINH -->
+<!-- VIEW 3: BÀN PHÍM GÕ CHỮ -->
 <div id="view-keyboard">
 <div id="top-controls" class="scan-group">
-<button class="top-btn scan-item" data-voice="Sửa lại bước trước" onclick="executeUndo('Nút Sửa Lại')" style="background:var(--warning);color:#0f172a;border-color:transparent">Sửa Lại Bước Trước</button>
-<button class="top-btn scan-item" data-voice="Sang bảng hình ảnh" onclick="showQuick()" style="background:var(--primary);color:#fff;border-color:transparent">Sang Bảng Hình Ảnh</button>
-<button class="top-btn scan-item" data-voice="Lưu câu hay dùng" onclick="saveCurrentPhraseToRecent()" style="background:var(--success);color:#fff;border-color:transparent">Lưu Câu Hay Dùng</button>
-<button class="top-btn scan-item" id="top-btn-speed" data-voice="Đổi tốc độ quét" onclick="toggleSpeed()">Tốc Độ: Vừa</button>
-<button class="top-btn scan-item" data-voice="Về trang chủ" onclick="showMenu()">Về Trang Chủ</button>
+<button class="top-btn scan-item" data-voice="Sửa lại" onclick="executeUndo('Sửa Lại')" style="background:var(--warning);color:#0f172a;border-color:transparent">Sửa Lại</button>
+<button class="top-btn scan-item" data-voice="Bảng hình ảnh" onclick="showQuick()" style="background:var(--primary);color:#fff;border-color:transparent">Bảng Hình Ảnh</button>
+<button class="top-btn scan-item" data-voice="Lưu câu" onclick="saveCurrentPhraseToRecent()" style="background:var(--success);color:#fff;border-color:transparent">Lưu Câu</button>
+<button class="top-btn scan-item" id="top-btn-speed" data-voice="Tốc độ" onclick="toggleSpeed()">Tốc Độ: Vừa</button>
+<button class="top-btn scan-item" data-voice="Trang chủ" onclick="showMenu()">Trang Chủ</button>
 </div>
 <div id="output-box"></div>
 <div class="nlp-bar" id="nlp-status-bar">
-  <span id="nlp-status-text">Hỗ trợ gõ nhanh: Tự động thêm dấu Tiếng Việt &amp; sửa chữ viết nhầm theo ngữ cảnh</span>
-  <span id="nlp-fix-badge" style="background:rgba(16,185,129,0.2);color:var(--success);padding:2px 10px;border-radius:8px;font-weight:800;display:none">Đã tự động sửa</span>
+  <span id="nlp-status-text">Gõ nhanh Tiếng Việt</span>
+  <span id="nlp-fix-badge" style="background:rgba(16,185,129,0.2);color:var(--success);padding:2px 10px;border-radius:8px;font-weight:800;display:none">Đã sửa</span>
 </div>
 <div class="grid" id="main-grid">
 <div class="row scan-group" data-row-voice="Hàng 1, Từ gợi ý">
@@ -396,15 +420,15 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
 <div class="row scan-group" data-row-voice="Hàng 5, Dấu thanh">
 <button class="cell char scan-item">Ê</button><button class="cell char scan-item">Ô</button><button class="cell char scan-item">Ơ</button>
 <button class="cell char scan-item">Ư</button><button class="cell char scan-item">F</button><button class="cell char scan-item">J</button>
-<button class="cell char scan-item">W</button><button class="cell char scan-item">Z</button><button class="cell sys scan-item" data-voice="Xóa hết câu">XÓA HẾT</button>
+<button class="cell char scan-item">W</button><button class="cell char scan-item">Z</button><button class="cell sys scan-item" data-voice="Xóa hết">XÓA HẾT</button>
 </div>
 <div class="row scan-group" data-row-voice="Hàng 6, Điều khiển phòng">
-<button class="cell iot scan-item" data-voice="Sửa lại bước trước">SỬA LẠI</button>
-<button class="cell sys scan-item" id="grid-btn-speed" data-voice="Đổi tốc độ">TỐC ĐỘ</button>
-<button class="cell iot scan-item" id="grid-btn-r1" data-voice="Bật tắt đèn phòng">BẬT ĐÈN</button>
-<button class="cell iot scan-item" id="grid-btn-r2" data-voice="Bật tắt quạt máy">BẬT QUẠT</button>
-<button class="cell sys scan-item" data-voice="Mở đọc sách báo">ĐỌC BÁO</button>
-<button class="cell danger scan-item" data-voice="Gọi cấp cứu">CẤP CỨU</button>
+<button class="cell iot scan-item" data-voice="Sửa lại">SỬA LẠI</button>
+<button class="cell sys scan-item" id="grid-btn-speed" data-voice="Tốc độ">TỐC ĐỘ</button>
+<button class="cell iot scan-item" id="grid-btn-r1" data-voice="Đèn phòng">BẬT ĐÈN</button>
+<button class="cell iot scan-item" id="grid-btn-r2" data-voice="Quạt máy">BẬT QUẠT</button>
+<button class="cell sys scan-item" data-voice="Đọc báo">ĐỌC BÁO</button>
+<button class="cell danger scan-item" data-voice="Cấp cứu">CẤP CỨU</button>
 </div>
 </div>
 </div>
@@ -417,14 +441,14 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
 <div class="reader-controls scan-group">
 <button class="btn-reader-action scan-item" data-voice="Cuộn lên" onclick="scrollReader(-1)">Cuộn Lên</button>
 <button class="btn-reader-action scan-item" data-voice="Cuộn xuống" onclick="scrollReader(1)">Cuộn Xuống</button>
-<button class="btn-reader-action scan-item" id="btn-auto-scroll" data-voice="Tự động cuộn" onclick="toggleAutoScroll()">Tự Cuộn</button>
-<button class="btn-reader-action scan-item" data-voice="Chữ lớn hơn" onclick="changeReaderFontSize(3)">Chữ To +</button>
-<button class="btn-reader-action scan-item" data-voice="Chữ nhỏ hơn" onclick="changeReaderFontSize(-3)">Chữ Nhỏ -</button>
+<button class="btn-reader-action scan-item" id="btn-auto-scroll" data-voice="Tự cuộn" onclick="toggleAutoScroll()">Tự Cuộn</button>
+<button class="btn-reader-action scan-item" data-voice="Chữ to" onclick="changeReaderFontSize(3)">Chữ +</button>
+<button class="btn-reader-action scan-item" data-voice="Chữ nhỏ" onclick="changeReaderFontSize(-3)">Chữ -</button>
 </div>
 <div class="reader-controls scan-group">
-<button class="btn-reader-action scan-item" data-voice="Đổi bài đọc khác" onclick="cycleStory()">Đổi Bài Khác</button>
-<button class="btn-reader-action scan-item" data-voice="Đọc thành tiếng" onclick="readArticleTTS()">Đọc Thành Tiếng</button>
-<button class="btn-reader-action scan-item" data-voice="Về trang chủ" onclick="showMenu()">Về Trang Chủ</button>
+<button class="btn-reader-action scan-item" data-voice="Đổi bài" onclick="cycleStory()">Đổi Bài</button>
+<button class="btn-reader-action scan-item" data-voice="Đọc tiếng" onclick="readArticleTTS()">Đọc Tiếng</button>
+<button class="btn-reader-action scan-item" data-voice="Trang chủ" onclick="showMenu()">Trang Chủ</button>
 </div>
 </div>
 </div>
@@ -432,8 +456,28 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
 </div>
 
 <script>
+const CLOUD_API_ORIGIN = "https://bci-api-server.onrender.com";
 let audioCtx = null;
+let isBeepEnabled = localStorage.getItem('aac_beep_en') !== '0';
+let lastCfiScore = 12, lastCoreTemp = 46.5, lastImuTemp = 34.5, lastSignalQuality = 0;
+let lastTinyMlConf = 96.5, lastTinyMlUs = 32, lastForcePct = 0, lastRgbLedOn = true;
+let curSleepMins = 5;
+
+function updateBeepButtonUI() {
+  const b = document.getElementById('ux-beep-pill');
+  if (!b) return;
+  b.innerText = isBeepEnabled ? "Bíp: Bật" : "Bíp: Tắt";
+  b.classList.toggle('accent', isBeepEnabled);
+}
+function toggleBeepSound() {
+  isBeepEnabled = !isBeepEnabled;
+  try { localStorage.setItem('aac_beep_en', isBeepEnabled ? '1' : '0'); } catch(e) {}
+  updateBeepButtonUI();
+  if (isBeepEnabled) playClickBeep('LIGHT');
+}
+
 function playClickBeep(type = 'LIGHT') {
+  if (!isBeepEnabled && type !== 'SOS') return;
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -457,17 +501,40 @@ function playClickBeep(type = 'LIGHT') {
   } catch(e) {}
 }
 
-const pictograms = {
-  cat_pain: `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="#fff"/><rect x="46" y="22" width="28" height="76" rx="6" fill="#e11d48"/><rect x="22" y="46" width="76" height="28" rx="6" fill="#e11d48"/></svg>`,
-  cat_food: `<svg viewBox="0 0 120 120"><path d="M16 58 H80 C80 84 64 98 48 98 C32 98 16 84 16 58 Z" fill="#fff"/><rect x="32" y="96" width="32" height="8" rx="4" fill="#fde047"/><path d="M84 24 H108 L102 96 H88 Z" fill="#38bdf8" stroke="#fff" stroke-width="4"/></svg>`,
-  cat_life: `<svg viewBox="0 0 120 120"><path d="M14 44 V96 M106 64 V96 M14 76 H106" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cx="36" cy="52" r="12" fill="#fde047"/><path d="M52 64 H102 C102 48 84 46 52 46 Z" fill="#fff"/></svg>`,
-  cat_help: `<svg viewBox="0 0 120 120"><circle cx="44" cy="40" r="16" fill="#fff"/><path d="M18 96 C18 70 70 70 70 96" fill="#fff"/><circle cx="82" cy="46" r="14" fill="#fde047"/><path d="M60 96 C60 74 104 74 104 96" fill="#fde047"/></svg>`,
-  cat_room: `<svg viewBox="0 0 120 120"><circle cx="60" cy="48" r="28" fill="#fde047" stroke="#fff" stroke-width="5"/><rect x="48" y="78" width="24" height="16" rx="4" fill="#fff"/></svg>`,
-  cat_feel: `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="#fde047" stroke="#fff" stroke-width="5"/><circle cx="44" cy="48" r="6" fill="#0f172a"/><circle cx="76" cy="48" r="6" fill="#0f172a"/><path d="M38 70 Q60 90 82 70" stroke="#0f172a" stroke-width="7" fill="none" stroke-linecap="round"/></svg>`
-};
+function toggleDbgCollapse(boxId, btn) {
+  const el = document.getElementById(boxId);
+  if (!el) return;
+  el.classList.toggle('dbg-collapsed');
+  if (btn) btn.innerText = el.classList.contains('dbg-collapsed') ? 'Mở rộng' : 'Thu gọn';
+}
+
+function makePanelDraggable(boxId, handleId) {
+  const box = document.getElementById(boxId), handle = document.getElementById(handleId);
+  if (!box || !handle) return;
+  let dragging = false, startX = 0, startY = 0, startLeft = 0, startTop = 0;
+  const startDrag = (cx, cy) => {
+    const r = box.getBoundingClientRect();
+    box.style.left = r.left + 'px'; box.style.top = r.top + 'px';
+    box.style.right = 'auto'; box.style.bottom = 'auto';
+    dragging = true; startX = cx; startY = cy; startLeft = r.left; startTop = r.top;
+  };
+  const moveDrag = (cx, cy) => {
+    if (!dragging) return;
+    const nl = Math.max(4, Math.min(window.innerWidth - box.offsetWidth - 4, startLeft + (cx - startX)));
+    const nt = Math.max(4, Math.min(window.innerHeight - 48, startTop + (cy - startY)));
+    box.style.left = nl + 'px'; box.style.top = nt + 'px';
+  };
+  handle.addEventListener('mousedown', (e) => { if (e.target.tagName === 'BUTTON') return; startDrag(e.clientX, e.clientY); });
+  window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+  window.addEventListener('mouseup', () => { dragging = false; });
+  handle.addEventListener('touchstart', (e) => { if (e.target.tagName === 'BUTTON' || !e.touches[0]) return; startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+  window.addEventListener('touchmove', (e) => { if (dragging && e.touches[0]) moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+  window.addEventListener('touchend', () => { dragging = false; });
+}
+makePanelDraggable('ir-debug-banner', 'ir-debug-drag');
+makePanelDraggable('imu-debug-banner', 'imu-debug-drag');
 
 const photoIds = {
-  home_aac:"plus.unsplash.com/premium_photo-1751376886737-2414079cf546",home_kb:"images.unsplash.com/photo-1587829741301-dc798b83add3",
   cat_pain:"images.unsplash.com/photo-1696243144337-cb0532507e9a",cat_food:"images.unsplash.com/photo-1512621776951-a57141f2eefd",
   cat_life:"images.unsplash.com/photo-1765222385397-6c2ea556086f",cat_help:"images.unsplash.com/photo-1559839734-2b71ea197ec2",
   cat_room:"images.unsplash.com/photo-1513506003901-1e6a229e2d15",cat_feel:"images.unsplash.com/photo-1507003211169-0a1dd7228f2d",
@@ -590,6 +657,23 @@ let lastSpokenSentence = recentPhrases[0];
 const initMenuSent = document.getElementById('menu-last-sentence');
 if (initMenuSent && lastSpokenSentence) initMenuSent.innerText = `Câu vừa nói: "${lastSpokenSentence}"`;
 
+function forwardSentenceToCloudIfBridge(sentenceText) {
+  if (window._glassNetMode !== 'LOCAL_AP' || !navigator.onLine || !sentenceText) return;
+  try {
+    fetch(`${CLOUD_API_ORIGIN}/api/logs`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sentence: sentenceText,
+        attention: lastForcePct || 75,
+        meditation: 96,
+        signalQuality: lastSignalQuality || 0,
+        cfi: lastCfiScore || 12
+      })
+    }).catch(() => {});
+  } catch(e) {}
+}
+
 function recordSpokenSentence(sentence) {
   if (!sentence || !sentence.trim()) return;
   const clean = sentence.trim();
@@ -604,6 +688,7 @@ function recordSpokenSentence(sentence) {
 function replayLastSentence() {
   if (!lastSpokenSentence) return;
   sendCommand("SENTENCE:" + lastSpokenSentence);
+  forwardSentenceToCloudIfBridge(lastSpokenSentence);
   showToastAlert("Đang đọc: " + lastSpokenSentence);
   speakActionFeedback(lastSpokenSentence, () => { if (!isSleeping && !isSettingsOpen && !isControlLocked) startScanning(); });
 }
@@ -613,7 +698,7 @@ function saveCurrentPhraseToRecent() {
   const phrase = outBox ? outBox.textContent.trim() : '';
   if (!phrase) { showToastAlert("Chưa có câu để lưu"); return; }
   recordSpokenSentence(phrase);
-  showToastAlert("Đã lưu vào câu hay dùng: " + phrase);
+  showToastAlert("Đã lưu: " + phrase);
   speakActionFeedback("Đã lưu câu", resumeScanningAfterAction);
 }
 
@@ -622,7 +707,7 @@ function renderRecentPhrasesBar() {
   if (!bar) return;
   bar.innerHTML = recentPhrases.slice(0, 3).map(p => {
     const safe = p.replace(/"/g, '&quot;');
-    return `<button class="recent-chip scan-item" data-voice="${safe}" data-replay="${safe}">Câu đã lưu: ${p}</button>`;
+    return `<button class="recent-chip scan-item" data-voice="${safe}" data-replay="${safe}">Đã lưu: ${p}</button>`;
   }).join('');
   bar.querySelectorAll('.recent-chip').forEach(btn => {
     btn.addEventListener('click', (e) => {
@@ -631,6 +716,7 @@ function renderRecentPhrasesBar() {
       if (phrase) {
         recordSpokenSentence(phrase);
         sendCommand("SENTENCE:" + phrase);
+        forwardSentenceToCloudIfBridge(phrase);
         showToastAlert(phrase);
         speakActionFeedback(phrase, () => { if (!isSleeping && !isSettingsOpen && !isControlLocked) startScanning(); });
       }
@@ -662,31 +748,8 @@ function cycleScanStrategy() {
 function updateRealModeButtonUI() {
   const btn = document.getElementById('top-realmode-pill');
   if (!btn) return;
-  btn.innerText = useRealPhotoMode ? "Ảnh: Chân Thực" : "Ảnh: Minh Họa";
+  btn.innerText = useRealPhotoMode ? "Ảnh: Hiện" : "Ảnh: Ẩn";
   btn.classList.toggle('photo-mode-active', useRealPhotoMode);
-  renderHomeTrackPhotos();
-}
-
-function renderHomeTrackPhotos() {
-  [
-    { box: document.getElementById('home-visual-aac'), key: 'home_aac' },
-    { box: document.getElementById('home-visual-kb'),  key: 'home_kb' }
-  ].forEach(cfg => {
-    if (!cfg.box) return;
-    const oldImg = cfg.box.querySelector('img.real-photo-img');
-    if (oldImg) oldImg.remove();
-    if (useRealPhotoMode) {
-      const url = localStorage.getItem('aac_photo_' + cfg.key) || defaultRealPhotos[cfg.key];
-      if (url) {
-        const img = document.createElement('img');
-        img.className = 'real-photo-img';
-        img.onload = function() { this.classList.add('loaded'); };
-        img.onerror = function() { this.remove(); };
-        img.src = url;
-        cfg.box.appendChild(img);
-      }
-    }
-  });
 }
 
 function toggleRealPhotoMode() {
@@ -703,7 +766,7 @@ function togglePhotoEditMode() {
     pill.innerText = "Tải Ảnh: Bật";
     pill.style.background = "var(--warning)"; pill.style.color = "#0f172a";
     if (currentView !== 'QUICK') showQuick();
-    showToastAlert("Chạm vào ô bất kỳ để thay hình ảnh riêng");
+    showToastAlert("Chạm vào ô để đổi ảnh");
   } else {
     pill.innerText = "Tải Ảnh: Tắt";
     pill.style.background = "var(--key-sys-bg)"; pill.style.color = "var(--text-main)";
@@ -716,7 +779,7 @@ function resetAllCustomPhotos() {
   localStorage.setItem('aac_real_mode', '1');
   updateRealModeButtonUI();
   if (currentView === 'QUICK') renderQuickGrid(currentQuickSubView);
-  showToastAlert("Đã khôi phục hình ảnh gốc");
+  showToastAlert("Đã khôi phục ảnh gốc");
 }
 
 function preloadAllRealPhotos(showFeedback = false) {
@@ -728,7 +791,7 @@ function preloadAllRealPhotos(showFeedback = false) {
     const img = new Image();
     img.onload = img.onerror = () => {
       loadedCount++;
-      if (showFeedback && btn) btn.innerText = (loadedCount < keys.length) ? `Đang lưu ${loadedCount}/${keys.length}...` : `Đã Lưu Xong`;
+      if (showFeedback && btn) btn.innerText = (loadedCount < keys.length) ? `Đang lưu ${loadedCount}/${keys.length}` : `Đã Lưu`;
     };
     img.src = defaultRealPhotos[k];
   });
@@ -752,7 +815,7 @@ document.getElementById('real-photo-input').addEventListener('change', function(
         localStorage.setItem('aac_real_mode', '1');
         updateRealModeButtonUI();
         if (currentView === 'QUICK') renderQuickGrid(currentQuickSubView);
-        showToastAlert("Đã lưu hình ảnh mới");
+        showToastAlert("Đã lưu ảnh mới");
       } catch(err) {}
     };
     img.src = evt.target.result;
@@ -762,12 +825,11 @@ document.getElementById('real-photo-input').addEventListener('change', function(
 });
 
 function buildVisualBoxHTML(item) {
-  const svgCode = pictograms[item.id] || pictograms.cat_help;
   const photoSrc = localStorage.getItem('aac_photo_' + item.id) || defaultRealPhotos[item.id];
   if (useRealPhotoMode && photoSrc) {
-    return `<div class="svg-fallback">${svgCode}</div><img class="real-photo-img" src="${photoSrc}" alt="" onload="this.classList.add('loaded');if(this.previousElementSibling)this.previousElementSibling.style.opacity='0';" onerror="this.remove();">`;
+    return `<div class="aac-visual-box"><img class="real-photo-img" src="${photoSrc}" alt="" onload="this.classList.add('loaded');if(this.parentElement)this.parentElement.classList.add('has-photo');" onerror="if(this.parentElement)this.parentElement.remove();"></div>`;
   }
-  return `<div class="svg-fallback">${svgCode}</div>`;
+  return '';
 }
 
 let activeClinicalBannerKind = '';
@@ -821,13 +883,13 @@ function setGatewayPwm(ch, pct) {
 
 function setGatewayTimer(mins) {
   sendCommand(`GW_TIMER:${mins}`);
-  showToastAlert(mins > 0 ? `Đã hẹn giờ tắt Đèn & Quạt sau ${mins} phút` : "Đã tắt hẹn giờ");
+  showToastAlert(mins > 0 ? `Hẹn tắt sau ${mins} phút` : "Đã tắt hẹn giờ");
 }
 
 function refreshGatewayModalUI() {
   const stEl = document.getElementById('gwm-status');
   if (stEl) {
-    stEl.innerText = gatewayOnlineState ? `Đã kết nối (${gatewayIpStr})` : 'Đang tìm hộp điều khiển...';
+    stEl.innerText = gatewayOnlineState ? `Online (${gatewayIpStr})` : 'Offline';
     stEl.style.color = gatewayOnlineState ? 'var(--success)' : 'var(--danger)';
   }
   const devMeta = document.getElementById('dev-c3-meta');
@@ -845,7 +907,7 @@ function refreshGatewayModalUI() {
   if (fRng) fRng.value = gwFanPctVal;
 
   const tmEl = document.getElementById('gwm-timer-lbl');
-  if (tmEl) tmEl.innerText = gwTimerSecVal > 0 ? `Còn ${Math.ceil(gwTimerSecVal / 60)} phút` : 'Không hẹn';
+  if (tmEl) tmEl.innerText = gwTimerSecVal > 0 ? `${Math.ceil(gwTimerSecVal / 60)} phút` : 'Không';
 
   updateRelayUI(1, r1CurState);
   updateRelayUI(2, r2CurState);
@@ -902,9 +964,9 @@ document.getElementById('theme-icon').innerText = savedTheme === 'dark' ? 'Giao 
 function toggleAudioScan() {
   isAudioScanEnabled = !isAudioScanEnabled;
   const pill = document.getElementById('top-audio-pill');
-  pill.innerText = isAudioScanEnabled ? "Âm Thanh: Đọc Từng Ô" : "Âm Thanh: Khi Chọn";
+  pill.innerText = isAudioScanEnabled ? "Âm Thanh: Đọc Ô" : "Âm Thanh: Khi Chọn";
   if (!isAudioScanEnabled && 'speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch(e) {} }
-  showToastAlert(isAudioScanEnabled ? "Đã bật đọc tên từng ô khi quét" : "Chỉ phát giọng nói khi chọn ô");
+  showToastAlert(isAudioScanEnabled ? "Âm thanh: Đọc từng ô" : "Âm thanh: Khi chọn");
   if (!isSleeping && !isSettingsOpen && !isControlLocked) startScanning();
 }
 
@@ -931,7 +993,7 @@ function applyControlLockState(locked, announce = true) {
     lockPill.classList.add('locked'); lockPill.innerText = "Đang Tạm Nghỉ";
     banner.style.display = 'flex';
     if (sigVal) { sigVal.innerText = "Tạm Nghỉ"; sigVal.className = "dash-value bad"; }
-    if (announce) showToastAlert("Đã tạm nghỉ điều khiển");
+    if (announce) showToastAlert("Đã tạm nghỉ");
   } else {
     lockPill.classList.remove('locked'); lockPill.innerText = "Đang Mở";
     banner.style.display = 'none';
@@ -957,18 +1019,31 @@ let currentInputSource = "HYBRID";
 function updateInputSourceUI(modeStr) {
   currentInputSource = modeStr;
   const topPill = document.getElementById('top-input-pill');
-  if (!topPill) return;
+  const uxPill = document.getElementById('ux-input-pill');
   if (modeStr === "IR_ONLY" || modeStr === "IR") {
-    currentInputSource = "IR_ONLY"; topPill.innerText = "Chỉ Kính IR";
+    currentInputSource = "IR_ONLY";
+    if (topPill) topPill.innerText = "Chỉ Kính IR";
+    if (uxPill) uxPill.innerText = "Điều Khiển: Chỉ Mắt";
   } else if (modeStr === "NOD_ONLY" || modeStr === "NOD") {
-    currentInputSource = "NOD_ONLY"; topPill.innerText = "Chỉ Gật Đầu";
+    currentInputSource = "NOD_ONLY";
+    if (topPill) topPill.innerText = "Chỉ Gật Đầu";
+    if (uxPill) uxPill.innerText = "Điều Khiển: Chỉ Đầu";
   } else {
-    currentInputSource = "HYBRID"; topPill.innerText = "Kính IR + IMU";
+    currentInputSource = "HYBRID";
+    if (topPill) topPill.innerText = "Kính IR + IMU";
+    if (uxPill) uxPill.innerText = "Điều Khiển: Mắt + Đầu";
   }
 }
 
 function cycleInputSource() {
   sendCommand((currentInputSource === "HYBRID") ? "INPUT_IR" : (currentInputSource === "IR_ONLY") ? "INPUT_NOD" : "INPUT_HYBRID");
+}
+
+function syncSpeedLabelsUI() {
+  const lbl = speedLabels[speedIdx] || "Vừa";
+  const mEl = document.getElementById('menu-speed-label'); if (mEl) mEl.innerText = lbl;
+  const tEl = document.getElementById('top-btn-speed'); if (tEl) tEl.innerText = "Tốc Độ: " + lbl;
+  const gEl = document.getElementById('grid-btn-speed'); if (gEl) gEl.innerText = "TỐC ĐỘ: " + lbl.toUpperCase();
 }
 
 let hasInitializedLockUI = false;
@@ -985,32 +1060,45 @@ function connectWebSocket() {
   ws.onmessage = (event) => {
     const data = event.data;
     if (typeof window.labOnWsMessage === 'function') window.labOnWsMessage(data);
-    
+
     if (data === "LOCK_CONTROL:ON") { applyControlLockState(true, hasInitializedLockUI); hasInitializedLockUI = true; }
     else if (data === "LOCK_CONTROL:OFF") { applyControlLockState(false, hasInitializedLockUI); hasInitializedLockUI = true; }
+    else if (data === "REMOTE_UNDO") { executeUndo("Điều Khiển Từ Xa"); }
+    else if (data.startsWith("SLEEP_TIMEOUT:")) {
+      const m = parseInt(data.substring(14).trim()) || 5;
+      curSleepMins = m;
+      const s1 = document.getElementById('sleep-timeout-select'); if (s1) s1.value = String(m);
+      const u1 = document.getElementById('ux-sleep-pill'); if (u1) u1.innerText = `Tự Nghỉ: ${m}p`;
+    }
+    else if (data.startsWith("RGB_LED:")) {
+      lastRgbLedOn = (data.substring(8).trim() === "ON");
+      const rgbBtn = document.getElementById('top-rgb-pill');
+      if (rgbBtn) rgbBtn.innerText = lastRgbLedOn ? "LED Kính: Bật" : "LED Kính: Tắt";
+    }
     else if (data.startsWith("UNLOCK_PROGRESS:")) {
       let cnt = data.split(':')[1] || "1";
       playClickBeep('LIGHT');
-      document.getElementById('lock-banner-text').innerText = `Đang mở khóa điều khiển (${cnt}/3)`;
+      document.getElementById('lock-banner-text').innerText = `Đang mở (${cnt}/3)`;
     }
     else if (data.startsWith("ALERT:")) {
       let payload = data.substring(6);
       if (payload.startsWith("SPASM_FALL")) {
         playClickBeep('SOS');
-        showLocalClinicalBanner('DANGER', 'CẢNH BÁO RUNG CHẤN MẠNH / TÉ NGÃ', 'Phát hiện chuyển động mạnh bất thường, cần kiểm tra ngay.', false);
+        showLocalClinicalBanner('DANGER', 'CẢNH BÁO TÉ NGÃ', 'Phát hiện va chạm mạnh', false);
       } else if (payload.startsWith("BEDSORE_120M")) {
         playClickBeep('HEAVY');
-        showLocalClinicalBanner('WARN', 'NHẮC HỖ TRỢ NGHIÊNG NGƯỜI (120 PHÚT)', 'Người bệnh đã nằm một tư thế quá 2 tiếng.', false, 'BEDSORE');
+        showLocalClinicalBanner('WARN', 'NHẮC NGHIÊNG NGƯỜI (120P)', 'Nằm một tư thế quá 2 giờ', false, 'BEDSORE');
       } else if (payload.startsWith("OVERHEAT")) {
         let tVal = payload.split(',')[1] || "72.0";
         playClickBeep('SOS');
-        showLocalClinicalBanner('DANGER', `BẢO VỆ QUÁ NHIỆT THIẾT BỊ (${tVal}°C)`, 'Hệ thống đã tự động hạ công suất để đảm bảo an toàn.', false);
+        showLocalClinicalBanner('DANGER', `QUÁ NHIỆT (${tVal}°C)`, 'Đã tự hạ công suất', false);
       }
     }
     else if (data.startsWith("BLINK:")) {
       if (isControlLocked) return;
       let parts = data.substring(6).split(',');
       let strength = parts[0] || "80", nodType = parts[1] || "LIGHT";
+      lastForcePct = parseInt(strength) || 75;
       playClickBeep(nodType);
       const elMini = document.getElementById('att-mini');
       if (elMini) elMini.innerText = `${strength}%`;
@@ -1020,43 +1108,42 @@ function connectWebSocket() {
       let p = data.substring(7).split(',');
       let prob = parseFloat(p[0]) || 95.0;
       let us = p[1] || "32";
+      lastTinyMlConf = prob; lastTinyMlUs = parseInt(us) || 32;
       let col = (prob >= 75.0) ? "#34d399" : "#fbbf24";
       const devEl = document.getElementById('dev-tinyml-val');
       if (devEl) { devEl.innerText = `${prob.toFixed(1)}% (${us}µs)`; devEl.style.color = col; }
       const irAiEl = document.getElementById('ir-tinyml-lbl');
       if (irAiEl) { irAiEl.innerText = `TinyML: ${prob.toFixed(1)}% (${us}µs)`; irAiEl.style.color = col; }
-      appendDevSerialLog(`[TINYML 5-6-1] P(Cmd)=${prob.toFixed(1)}% | Latency=${us}us | x=[${p[2]||1.2},${p[3]||1.4},${p[4]||0.7}]`);
+      appendDevSerialLog(`[TINYML] P=${prob.toFixed(1)}% | ${us}us`);
     }
     else if (data.startsWith("MODE:")) updateNodModeUI(data.substring(5).trim());
     else if (data.startsWith("INPUT_MODE:")) updateInputSourceUI(data.substring(11).trim());
     else if (data.startsWith("SCAN_SPEED:")) {
       let sp = data.substring(11).trim();
-      speedIdx = (sp === "SLOW") ? 0 : (sp === "FAST") ? 2 : 1;
+      speedIdx = (sp === "SLOW") ? 0 : (sp === "FAST") ? 2 : (sp === "VFAST") ? 3 : 1;
+      syncSpeedLabelsUI();
       if (!isSleeping && !isSettingsOpen && !isControlLocked) startScanning();
-      const lbl = speedLabels[speedIdx];
-      const mEl = document.getElementById('menu-speed-label'); if (mEl) mEl.innerText = lbl;
-      const tEl = document.getElementById('top-btn-speed'); if (tEl) tEl.innerText = "Tốc Độ: " + lbl;
-      const gEl = document.getElementById('grid-btn-speed'); if (gEl) gEl.innerText = "TỐC ĐỘ: " + lbl.toUpperCase();
     }
     else if (data.startsWith("TGAM:")) {
       let parts = data.substring(5).split(',');
-      if (parts.length >= 1) updateSensorDisplay(parseInt(parts[0]));
+      if (parts.length >= 1) { lastSignalQuality = parseInt(parts[0]) || 0; updateSensorDisplay(lastSignalQuality); }
       if (parts.length >= 2) {
+        lastForcePct = parseInt(parts[1]) || 0;
         const elMini = document.getElementById('att-mini');
-        if (elMini) elMini.innerText = `${parseInt(parts[1]) || 0}%`;
+        if (elMini) elMini.innerText = `${lastForcePct}%`;
       }
       if (parts.length >= 4) {
-        let cfi = parseInt(parts[3]) || 0;
+        lastCfiScore = parseInt(parts[3]) || 0;
         const cfiMini = document.getElementById('cfi-mini');
-        if (cfiMini) cfiMini.innerText = `${cfi}%`;
+        if (cfiMini) cfiMini.innerText = `${lastCfiScore}%`;
       }
       if (parts.length >= 6) {
-        let imuT = parseFloat(parts[4]) || 34.5;
-        let coreT = parseFloat(parts[5]) || 45.0;
+        lastImuTemp = parseFloat(parts[4]) || 34.5;
+        lastCoreTemp = parseFloat(parts[5]) || 45.0;
         const tmMini = document.getElementById('temp-mini');
-        if (tmMini) tmMini.innerText = `${coreT.toFixed(1)}°C / ${imuT.toFixed(1)}°C`;
+        if (tmMini) tmMini.innerText = `${lastCoreTemp.toFixed(1)}°C / ${lastImuTemp.toFixed(1)}°C`;
         const coreHome = document.getElementById('core-temp-val');
-        if (coreHome) coreHome.innerText = `🌡️ Lõi S3: ${coreT.toFixed(1)}°C (Khung: ${imuT.toFixed(1)}°C)`;
+        if (coreHome) coreHome.innerText = `Lõi: ${lastCoreTemp.toFixed(1)}°C | Khung: ${lastImuTemp.toFixed(1)}°C`;
       }
     }
     else if (data.startsWith("INA:")) {
@@ -1102,7 +1189,7 @@ function connectWebSocket() {
       }
       const gwQuickBtn = document.getElementById('top-gw-quick-pill');
       if (gwQuickBtn) {
-        gwQuickBtn.innerText = gatewayOnlineState ? `Đèn & Quạt (${gwLightPctVal}%/${gwFanPctVal}%)` : "Đèn & Quạt Phòng";
+        gwQuickBtn.innerText = gatewayOnlineState ? `Đèn & Quạt (${gwLightPctVal}%/${gwFanPctVal}%)` : "Đèn & Quạt";
         gwQuickBtn.style.borderColor = gatewayOnlineState ? "var(--success)" : "var(--warning)";
         gwQuickBtn.style.color = gatewayOnlineState ? "var(--success)" : "var(--warning)";
       }
@@ -1114,6 +1201,7 @@ function connectWebSocket() {
       if (p[1] !== undefined) setIrDebugPillUI(p[1] === '1');
       if (p[2] !== undefined) {
         const autoOn = (p[2] === '1');
+        window._autoLockState = autoOn;
         const alBtn = document.getElementById('top-autolock-pill');
         if (alBtn) {
           alBtn.innerText = autoOn ? "Tự Khóa: Bật" : "Tự Khóa: Tắt";
@@ -1148,7 +1236,7 @@ function connectWebSocket() {
       let p = data.substring(9).split(',');
       if (p.length >= 4) {
         pushIrHistoryEvent(p[0], parseFloat(p[1]) || 0, parseFloat(p[2]) || 0, parseInt(p[3]) || 0, p[4] === '1');
-        appendDevSerialLog(`[IR V22] ${p[0]} | Peak=${p[1]}/${p[2]} | ${p[3]}ms`);
+        appendDevSerialLog(`[IR] ${p[0]} | ${p[1]}/${p[2]} | ${p[3]}ms`);
       }
     }
     else if (data.startsWith("IMU_CFG:")) {
@@ -1191,13 +1279,16 @@ connectWebSocket();
 setInterval(async () => {
   if (window._glassNetMode !== 'LOCAL_AP' || !navigator.onLine || !ws || ws.readyState !== WebSocket.OPEN) return;
   try {
-    const res = await fetch('https://bci-api-server.onrender.com/api/telemetry', {
+    const res = await fetch(`${CLOUD_API_ORIGIN}/api/telemetry`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         isSleeping, isControlLocked, isFatigueLocked,
-        signalQuality: isControlLocked ? 200 : 0,
-        cfi: parseInt(document.getElementById('cfi-mini')?.innerText) || 12,
+        enableAutoLock: Boolean(window._autoLockState),
+        signalQuality: isControlLocked ? 200 : lastSignalQuality,
+        cfi: lastCfiScore, coreTemp: lastCoreTemp, temperature: lastImuTemp,
+        tinymlConf: lastTinyMlConf, tinymlUs: lastTinyMlUs,
+        attention: lastForcePct, meditation: 96,
         battery: lastBatTelemetry.batPct,
         voltage: lastBatTelemetry.volt,
         current: lastBatTelemetry.curMa,
@@ -1205,8 +1296,8 @@ setInterval(async () => {
         powerSource: lastBatTelemetry.pMode === 0 ? 'LIPO' : 'USB_5V',
         inputMode: currentInputSource,
         nodMode: currentNodMode,
-        scanSpeed: speedIdx === 0 ? 'SLOW' : (speedIdx === 2 ? 'FAST' : 'MEDIUM'),
-        relay1: r1CurState, relay2: r2CurState,
+        scanSpeed: speedIdx === 0 ? 'SLOW' : (speedIdx === 2 ? 'FAST' : (speedIdx === 3 ? 'VFAST' : 'MEDIUM')),
+        relay1: r1CurState, relay2: r2CurState, rgbLed: lastRgbLedOn,
         gwLightPct: gwLightPctVal, gwFanPct: gwFanPctVal, gwTimerSec: gwTimerSecVal,
         gatewayOnline: gatewayOnlineState, gatewayIp: gatewayIpStr,
         netMode: 'LOCAL_AP', localIp: window._glassLocalIp || '192.168.4.1',
@@ -1227,8 +1318,19 @@ setInterval(async () => {
           SENS_LIGHT: () => sendCommand('MODE_LIGHT'),
           SENS_HEAVY: () => sendCommand('MODE_HEAVY'),
           SENS_DUAL: () => sendCommand('MODE_DUAL'),
+          SPEED_SLOW: () => applyScanSpeedValue(0),
+          SPEED_MEDIUM: () => applyScanSpeedValue(1),
+          SPEED_FAST: () => applyScanSpeedValue(2),
+          SPEED_VFAST: () => applyScanSpeedValue(3),
           LOCK_CONTROL: () => sendCommand('LOCK_CONTROL_ON'),
           UNLOCK_CONTROL: () => sendCommand('LOCK_CONTROL_OFF'),
+          AUTO_LOCK_ON: () => { if (!window._autoLockState) sendCommand('TOGGLE_AUTO_LOCK'); },
+          AUTO_LOCK_OFF: () => { if (window._autoLockState) sendCommand('TOGGLE_AUTO_LOCK'); },
+          RESET_BEDSORE: () => sendCommand('RESET_BEDSORE'),
+          REMOTE_UNDO: () => executeUndo('Web Global'),
+          RGB_ON: () => { if (!lastRgbLedOn) sendCommand('TOGGLE_RGB'); },
+          RGB_OFF: () => { if (lastRgbLedOn) sendCommand('TOGGLE_RGB'); },
+          LOCK_REST: () => sendCommand('SIMULATE_FATIGUE'),
           UNLOCK_REST: () => sendCommand('UNLOCK_FATIGUE')
         };
         if (map[d.cmd]) map[d.cmd]();
@@ -1238,12 +1340,20 @@ setInterval(async () => {
   } catch (e) {}
 }, 4000);
 
+function applyScanSpeedValue(idx) {
+  speedIdx = Math.max(0, Math.min(3, parseInt(idx) || 1));
+  const cmdMap = ["SPEED_SLOW", "SPEED_MEDIUM", "SPEED_FAST", "SPEED_VFAST"];
+  sendCommand(cmdMap[speedIdx]);
+  syncSpeedLabelsUI();
+}
+
 function toggleDevCorner() {
   const drawer = document.getElementById('dev-corner-drawer');
   const btn = document.getElementById('dev-corner-trigger');
   const isOpen = drawer.style.display === 'flex';
   drawer.style.display = isOpen ? 'none' : 'flex';
   btn.classList.toggle('active', !isOpen);
+  if (!isOpen) populateVoices();
   sendCommand(isOpen ? 'DEV_MODE:OFF' : 'DEV_MODE:ON');
 }
 function appendDevSerialLog(line) {
@@ -1255,12 +1365,52 @@ function appendDevSerialLog(line) {
   if (lines.length > 50) box.textContent = lines.slice(lines.length - 50).join('\n');
   box.scrollTop = box.scrollHeight;
 }
-function clearDevSerial() { document.getElementById('dev-serial-log').textContent = '[DEV] Đã xóa nhật ký.'; }
+function clearDevSerial() { document.getElementById('dev-serial-log').textContent = '[SYSTEM] Cleared'; }
 function sendSerialCmd(ch) { sendCommand('SERIAL_CMD:' + ch); }
 function sendSerialInput() {
   const inp = document.getElementById('dev-serial-input');
   if (!inp || !inp.value.trim()) return;
   sendSerialCmd(inp.value.trim()[0]); inp.value = '';
+}
+
+function uploadOtaFirmware() {
+  const fileEl = document.getElementById('ota-file-input');
+  const statusEl = document.getElementById('ota-status-lbl');
+  const btn = document.getElementById('ota-upload-btn');
+  if (!fileEl || !fileEl.files || !fileEl.files[0]) {
+    showToastAlert("Chọn file .bin trước");
+    return;
+  }
+  const file = fileEl.files[0];
+  const form = new FormData();
+  form.append("update", file, file.name);
+  if (btn) btn.disabled = true;
+  if (statusEl) { statusEl.innerText = "Đang nạp 0%"; statusEl.style.color = "#fbbf24"; }
+
+  const xhr = new XMLHttpRequest();
+  xhr.open("POST", "/update", true);
+  xhr.upload.onprogress = (e) => {
+    if (e.lengthComputable && statusEl) {
+      const pct = Math.round((e.loaded / e.total) * 100);
+      statusEl.innerText = `Đang nạp ${pct}%`;
+    }
+  };
+  xhr.onload = () => {
+    if (btn) btn.disabled = false;
+    if (xhr.status === 200) {
+      if (statusEl) { statusEl.innerText = "Xong, đang khởi động lại"; statusEl.style.color = "#34d399"; }
+      showToastAlert("Nạp OTA thành công, đang khởi động lại", 4000);
+      setTimeout(() => window.location.reload(), 5500);
+    } else {
+      if (statusEl) { statusEl.innerText = "Lỗi nạp OTA"; statusEl.style.color = "#fb7185"; }
+      showToastAlert("Lỗi nạp OTA");
+    }
+  };
+  xhr.onerror = () => {
+    if (btn) btn.disabled = false;
+    if (statusEl) { statusEl.innerText = "Mất kết nối"; statusEl.style.color = "#fb7185"; }
+  };
+  xhr.send(form);
 }
 
 const batCapacityMah = 600;
@@ -1271,8 +1421,18 @@ let lastBatTelemetry = { volt: 4.10, curMa: 56, batPct: 95, pinMv: 2050, pMode: 
 
 function changeAutoSleepTimeout(mins) {
   const m = parseInt(mins) || 5;
+  curSleepMins = m;
   sendCommand('SLEEP_TIMEOUT:' + m);
-  showToastAlert(`Đã đặt tự chuyển sang nghỉ sau ${m} phút`);
+  const s1 = document.getElementById('sleep-timeout-select'); if (s1) s1.value = String(m);
+  const u1 = document.getElementById('ux-sleep-pill'); if (u1) u1.innerText = `Tự Nghỉ: ${m}p`;
+  showToastAlert(`Tự nghỉ: ${m} phút`);
+}
+
+function cycleSleepTimeoutQuick() {
+  const opts = [1, 3, 5, 10, 15];
+  const idx = opts.indexOf(curSleepMins);
+  const nextM = opts[(idx + 1) % opts.length];
+  changeAutoSleepTimeout(nextM);
 }
 
 function formatDurationHours(hoursFloat) {
@@ -1310,7 +1470,7 @@ function computeDischargeStats() {
 function updateBatteryAnalytics(volt, curMa, batPct, pinMv, pMode, pStage = 0) {
   lastBatTelemetry = { volt, curMa, batPct, pinMv, pMode, pStage };
   const batEl = document.getElementById('bat-val'), timeEl = document.getElementById('bat-time-left'), elMini = document.getElementById('bat-mini'), devBatEl = document.getElementById('dev-raw-bat');
-  if (devBatEl) devBatEl.innerText = `${volt.toFixed(2)}V • ${pinMv}mV (${curMa.toFixed(0)}mA)`;
+  if (devBatEl) devBatEl.innerText = `${volt.toFixed(2)}V | ${pinMv}mV (${curMa.toFixed(0)}mA)`;
 
   const nowMs = Date.now();
   if (nowMs - lastBatRecordMs >= 60000 || Math.abs(batPct - lastRecordedPct) >= 1 || batHistory.length === 0) {
@@ -1330,21 +1490,21 @@ function updateBatteryAnalytics(volt, curMa, batPct, pinMv, pMode, pStage = 0) {
 
   if (pMode !== 0) {
     if (batEl) { batEl.innerText = "Cắm Nguồn"; batEl.style.color = "var(--primary)"; }
-    if (timeEl) timeEl.innerText = `Điện áp: ${volt.toFixed(2)}V`;
+    if (timeEl) timeEl.innerText = `${volt.toFixed(2)}V`;
     if (elMini) elMini.innerText = `Cắm nguồn`;
   } else {
     let batColor = (batPct < 20) ? "var(--danger)" : (batPct < 45 ? "var(--warning)" : "var(--success)");
     if (batEl) { batEl.innerText = `${batPct}%`; batEl.style.color = batColor; }
-    if (timeEl) timeEl.innerText = `Còn khoảng ${timeStr}`;
+    if (timeEl) timeEl.innerText = `${timeStr}`;
     if (elMini) { elMini.innerText = `${batPct}%`; elMini.style.color = batColor; }
   }
 
   if (document.getElementById('battery-chart-overlay').style.display === 'flex') renderBatteryChart();
   document.getElementById('sleep-clock').innerText = document.getElementById('clock-time').innerText;
   document.getElementById('sleep-bat-pct').innerText = (pMode === 0) ? `${batPct}%` : `Cắm nguồn`;
-  document.getElementById('sleep-bat-rem').innerText = (pMode === 0) ? `Còn ${formatDurationHours((540 * (batPct / 100)) / 20.0)}` : `${volt.toFixed(2)}V`;
+  document.getElementById('sleep-bat-rem').innerText = (pMode === 0) ? `${formatDurationHours((540 * (batPct / 100)) / 20.0)}` : `${volt.toFixed(2)}V`;
   const gateBanner = document.getElementById('dev-power-gate-banner');
-  if (gateBanner) gateBanner.innerText = (pMode === 0) ? 'Chạy Pin 600mAh' : 'Nguồn USB (160MHz)';
+  if (gateBanner) gateBanner.innerText = (pMode === 0) ? 'Pin 600mAh' : 'USB 160MHz';
 }
 
 function openBatteryChartModal() { isSettingsOpen = true; stopScannerTimer(); document.getElementById('battery-chart-overlay').style.display = 'flex'; renderBatteryChart(); }
@@ -1380,7 +1540,7 @@ function renderBatteryChart() {
   const t = lastBatTelemetry, stats = computeDischargeStats(), effCur = Math.max(25, t.curMa);
   const drainRate = (effCur / (batCapacityMah * 0.90)) * 100;
   document.getElementById('bc-cur-pct').innerText = (t.pMode === 0) ? `${t.batPct}% (${t.volt.toFixed(2)}V)` : `USB (${t.volt.toFixed(2)}V)`;
-  document.getElementById('bc-time-rem').innerText = (t.pMode === 0) ? `~${formatDurationHours(t.batPct / drainRate)}` : `Trực tiếp`;
+  document.getElementById('bc-time-rem').innerText = (t.pMode === 0) ? `${formatDurationHours(t.batPct / drainRate)}` : `USB`;
   document.getElementById('bc-drain-rate').innerText = `-${drainRate.toFixed(1)}%/h`;
   document.getElementById('bc-peak-hour').innerText = stats.peakHourStr;
 
@@ -1415,7 +1575,7 @@ function renderBatteryChart() {
   const bucketKeys = Object.keys(stats.hourlyBuckets);
   listEl.innerHTML = bucketKeys.map(k => {
     const b = stats.hourlyBuckets[k];
-    return `<div class="bc-log-item"><span>Khung giờ <b>${k}</b></span><span style="color:var(--warning)">-${b.dropPct.toFixed(0)}%</span></div>`;
+    return `<div class="bc-log-item"><span>${k}</span><span style="color:var(--warning)">-${b.dropPct.toFixed(0)}%</span></div>`;
   }).join('');
 }
 
@@ -1432,22 +1592,22 @@ function pushIrHistoryEvent(status, peak, thresh, durMs, veto) {
   irHistory.unshift({ ts, status, peak, thresh, durMs, veto });
   if (irHistory.length > 15) irHistory.pop();
   const map = {
-    GAZE_LEFT:   { txt: 'LIẾC TRÁI KÉO VỀ',   cls: 'b-ok'  },
-    GAZE_UP:     { txt: 'LIẾC TRÊN KÉO VỀ',   cls: 'b-ok'  },
-    SLOW_BLINK:  { txt: 'NHÁY CHẬM (CHỌN)',   cls: 'b-ok'  },
-    WAKE_BLINK:  { txt: 'ĐÁNH THỨC KÍNH',     cls: 'b-ok'  },
-    HOLD_LOCK:   { txt: 'GIỮ MẮT TẠM NGHỈ',   cls: 'b-ok'  },
-    AUTO_TUNE:   { txt: 'TỰ CĂN CHỈNH',       cls: 'b-ok'  },
-    NO_PULLBACK: { txt: 'KHÔNG KÉO VỀ (LỌC)', cls: 'b-dim' },
-    GLANCE_REJ:  { txt: 'LIẾC ĐỌC CHỮ (LỌC)', cls: 'b-dim' },
-    GLANCE_HOLD: { txt: 'ĐỔI GÓC NHÌN (LỌC)', cls: 'b-dim' },
-    TOO_LOW:     { txt: 'CHƯA ĐỦ NGƯỠNG',     cls: 'b-low' },
-    TOO_SHORT:   { txt: 'CHỚP TỰ NHIÊN',      cls: 'b-dim' },
-    RECAL:       { txt: 'LẤY LẠI NỀN',        cls: 'b-dim' },
-    IMU_VETO:    { txt: 'KHỬ RUNG ĐẦU',       cls: 'b-err' },
-    LIGHT_CHG:   { txt: 'ĐỔI ÁNH SÁNG',       cls: 'b-err' },
-    SUN_SAT:     { txt: 'NẮNG CHIẾU MẠNH',    cls: 'b-err' },
-    NOD_ONLY:    { txt: 'ĐANG CHỈ IMU',       cls: 'b-err' }
+    GAZE_LEFT:   { txt: 'LIẾC TRÁI',   cls: 'b-ok'  },
+    GAZE_UP:     { txt: 'LIẾC TRÊN',   cls: 'b-ok'  },
+    SLOW_BLINK:  { txt: 'NHÁY CHẬM',   cls: 'b-ok'  },
+    WAKE_BLINK:  { txt: 'MỞ KÍNH',     cls: 'b-ok'  },
+    HOLD_LOCK:   { txt: 'GIỮ MẮT',     cls: 'b-ok'  },
+    AUTO_TUNE:   { txt: 'AUTO-TUNE',   cls: 'b-ok'  },
+    NO_PULLBACK: { txt: 'KHÔNG KÉO VỀ',cls: 'b-dim' },
+    GLANCE_REJ:  { txt: 'LIẾC LỌC',    cls: 'b-dim' },
+    GLANCE_HOLD: { txt: 'ĐỔI GÓC',     cls: 'b-dim' },
+    TOO_LOW:     { txt: 'DƯỚI NGƯỠNG', cls: 'b-low' },
+    TOO_SHORT:   { txt: 'CHỚP NHANH',  cls: 'b-dim' },
+    RECAL:       { txt: 'LẤY NỀN',     cls: 'b-dim' },
+    IMU_VETO:    { txt: 'IMU VETO',    cls: 'b-err' },
+    LIGHT_CHG:   { txt: 'ĐỔI SÁNG',    cls: 'b-err' },
+    SUN_SAT:     { txt: 'BÃO HÒA',     cls: 'b-err' },
+    NOD_ONLY:    { txt: 'CHỈ IMU',     cls: 'b-err' }
   };
   document.getElementById('ir-hist-list').innerHTML = irHistory.map(it => {
     const meta = map[it.status] || { txt: it.status, cls: 'b-dim' };
@@ -1468,17 +1628,17 @@ function pushImuHistoryEvent(status, peak, thresh, angle, durMs) {
   imuHistory.unshift({ ts, status, peak, thresh, angle, durMs });
   if (imuHistory.length > 15) imuHistory.pop();
   const map = {
-    NOD_LIGHT:   { txt: 'GẬT NHẸ (CHỌN)',       cls: 'b-ok'  },
-    NOD_HEAVY:   { txt: 'GẬT MẠNH (CHỌN)',      cls: 'b-ok'  },
-    HOLD_LOCK:   { txt: 'CÚI GIỮ TẠM NGHỈ',     cls: 'b-ok'  },
-    AUTO_TUNE:   { txt: 'TỰ CĂN CHỈNH',         cls: 'b-ok'  },
-    GAZE_SHIFT:  { txt: 'ĐỔI HƯỚNG NHÌN (LỌC)', cls: 'b-dim' },
-    TOO_WEAK:    { txt: 'CHƯA ĐỦ NGƯỠNG',       cls: 'b-low' },
-    TOO_SHORT:   { txt: 'RUNG NGẮN (<35ms)',    cls: 'b-dim' },
-    RECOIL_VETO: { txt: 'NGẨNG ĐẦU TRẢ NHỊP',   cls: 'b-err' },
-    YAW_VETO:    { txt: 'XOAY NGANG ĐẦU',       cls: 'b-err' },
-    SHOCK_VETO:  { txt: 'KHỬ RUNG CƠ THỂ',      cls: 'b-err' },
-    IR_ONLY:     { txt: 'ĐANG CHỈ DÙNG MẮT',    cls: 'b-dim' }
+    NOD_LIGHT:   { txt: 'GẬT NHẸ',     cls: 'b-ok'  },
+    NOD_HEAVY:   { txt: 'GẬT MẠNH',    cls: 'b-ok'  },
+    HOLD_LOCK:   { txt: 'GIỮ ĐẦU',     cls: 'b-ok'  },
+    AUTO_TUNE:   { txt: 'AUTO-TUNE',   cls: 'b-ok'  },
+    GAZE_SHIFT:  { txt: 'ĐỔI HƯỚNG',   cls: 'b-dim' },
+    TOO_WEAK:    { txt: 'CHƯA ĐỦ',     cls: 'b-low' },
+    TOO_SHORT:   { txt: 'QUÁ NGẮN',    cls: 'b-dim' },
+    RECOIL_VETO: { txt: 'TRẢ NHỊP',    cls: 'b-err' },
+    YAW_VETO:    { txt: 'XOAY NGANG',  cls: 'b-err' },
+    SHOCK_VETO:  { txt: 'RUNG',        cls: 'b-err' },
+    IR_ONLY:     { txt: 'CHỈ MẮT',     cls: 'b-dim' }
   };
   document.getElementById('imu-hist-list').innerHTML = imuHistory.map(it => {
     const meta = map[it.status] || { txt: it.status, cls: 'b-dim' };
@@ -1570,7 +1730,7 @@ function showMenu() {
   document.getElementById('view-menu').style.display = 'flex';
   document.getElementById('tgam-status-mini').style.display = 'none';
   if (isAutoScrolling) toggleAutoScroll();
-  updateTrackButtonUI(); renderHomeTrackPhotos(); buildScanTree();
+  updateTrackButtonUI(); buildScanTree();
   if (!isControlLocked) startScanning();
 }
 
@@ -1609,8 +1769,8 @@ function renderQuickGrid(type) {
   for (let i = 0; i < items.length; i += 2) {
     const item1 = items[i], item2 = items[i + 1];
     html += `<div class="aac-row-2 scan-group">
-<button class="${cls}" data-slot="${item1.id}" data-target="${item1.target || ''}" data-voice="${item1.voice}" data-speakout="${item1.speakOut || item1.voice}" data-phrase="${item1.title}" data-syscmd="${item1.sysCmd || ''}" data-sos="${item1.isSOS ? '1' : '0'}" style="background:${item1.bg}"><div class="aac-visual-box">${buildVisualBoxHTML(item1)}</div><div class="aac-title">${item1.title}</div></button>
-<button class="${cls}" data-slot="${item2.id}" data-target="${item2.target || ''}" data-voice="${item2.voice}" data-speakout="${item2.speakOut || item2.voice}" data-phrase="${item2.title}" data-syscmd="${item2.sysCmd || ''}" data-sos="${item2.isSOS ? '1' : '0'}" style="background:${item2.bg}"><div class="aac-visual-box">${buildVisualBoxHTML(item2)}</div><div class="aac-title">${item2.title}</div></button>
+<button class="${cls}" data-slot="${item1.id}" data-target="${item1.target || ''}" data-voice="${item1.voice}" data-speakout="${item1.speakOut || item1.voice}" data-phrase="${item1.title}" data-syscmd="${item1.sysCmd || ''}" data-sos="${item1.isSOS ? '1' : '0'}" style="background:${item1.bg}">${buildVisualBoxHTML(item1)}<div class="aac-title">${item1.title}</div></button>
+<button class="${cls}" data-slot="${item2.id}" data-target="${item2.target || ''}" data-voice="${item2.voice}" data-speakout="${item2.speakOut || item2.voice}" data-phrase="${item2.title}" data-syscmd="${item2.sysCmd || ''}" data-sos="${item2.isSOS ? '1' : '0'}" style="background:${item2.bg}">${buildVisualBoxHTML(item2)}<div class="aac-title">${item2.title}</div></button>
 </div>`;
   }
   grid.innerHTML = html;
@@ -1642,7 +1802,7 @@ function showQuick() {
 }
 
 // =========================================================================
-// BỘ MÁY ÂM THANH TIẾNG VIỆT CHUẨN
+// ÂM THANH TIẾNG VIỆT & CÀI ĐẶT LOA TRỰC TIẾP
 // =========================================================================
 let voices = [], viVoicesList = [];
 let ttsRate = parseFloat(localStorage.getItem('ttsRate')) || 1.00;
@@ -1653,10 +1813,46 @@ let speechCancelDelayTimer = null;
 let lastScanActivityEpoch = Date.now();
 window.__activeTtsMsg = null;
 
-document.getElementById('rate-slider').value = ttsRate;
-document.getElementById('rate-val').innerText = ttsRate.toFixed(2);
-document.getElementById('vol-slider').value = ttsVolume;
-document.getElementById('vol-val').innerText = Math.round(ttsVolume * 100) + '%';
+function syncAudioUxPills() {
+  const vPct = Math.round(ttsVolume * 100);
+  const vEl = document.getElementById('ux-vol-pill');
+  if (vEl) vEl.innerText = `Loa: ${vPct}%`;
+  const vSld = document.getElementById('vol-slider'); if (vSld) vSld.value = ttsVolume;
+  const vLbl = document.getElementById('vol-val'); if (vLbl) vLbl.innerText = `${vPct}%`;
+
+  const rEl = document.getElementById('ux-rate-pill');
+  if (rEl) rEl.innerText = ttsRate < 0.92 ? "Đọc: Chậm" : (ttsRate > 1.12 ? "Đọc: Nhanh" : "Đọc: Vừa");
+  const rSld = document.getElementById('rate-slider'); if (rSld) rSld.value = ttsRate;
+  const rLbl = document.getElementById('rate-val'); if (rLbl) rLbl.innerText = ttsRate.toFixed(2);
+}
+
+function cycleVolumeQuick() {
+  const vols = [1.0, 0.75, 0.5, 0.25, 0.0];
+  let idx = vols.findIndex(v => Math.abs(v - ttsVolume) < 0.08);
+  ttsVolume = vols[(idx + 1) % vols.length];
+  localStorage.setItem('ttsVolume', ttsVolume);
+  syncAudioUxPills();
+  showToastAlert(`Âm lượng: ${Math.round(ttsVolume * 100)}%`);
+}
+
+function cycleSpeechRateQuick() {
+  const rates = [0.85, 1.00, 1.20];
+  let idx = rates.findIndex(r => Math.abs(r - ttsRate) < 0.08);
+  ttsRate = rates[(idx + 1) % rates.length];
+  localStorage.setItem('ttsRate', ttsRate);
+  syncAudioUxPills();
+  showToastAlert(ttsRate < 0.92 ? "Giọng đọc: Chậm" : (ttsRate > 1.12 ? "Giọng đọc: Nhanh" : "Giọng đọc: Vừa"));
+}
+
+syncAudioUxPills();
+
+setInterval(() => {
+  try {
+    if ('speechSynthesis' in window && window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+    }
+  } catch(e) {}
+}, 4000);
 
 const vietPhoneticMap = {
   'A':'chữ a','Ă':'chữ ă','Â':'chữ ớ','B':'chữ bờ','C':'chữ cờ','D':'chữ dờ','Đ':'chữ đờ',
@@ -1683,11 +1879,19 @@ function isTrueVietnameseVoice(v) {
          name.includes('hoaimy') || name.includes('namminh') || name.includes('linh') || name.includes('microsoft an');
 }
 
+function scoreVietnameseVoice(v) {
+  const n = (v.name || '').toLowerCase();
+  if (n.includes('hoaimy') || n.includes('namminh')) return 4;
+  if (n.includes('google') && n.includes('vi')) return 3;
+  if (n.includes('microsoft an') || n.includes('linh')) return 2;
+  return 1;
+}
+
 function populateVoices() {
   if (!('speechSynthesis' in window)) return;
   const allVoices = window.speechSynthesis.getVoices() || [];
   if (allVoices.length > 0) voices = allVoices;
-  viVoicesList = voices.filter(isTrueVietnameseVoice);
+  viVoicesList = voices.filter(isTrueVietnameseVoice).sort((a, b) => scoreVietnameseVoice(b) - scoreVietnameseVoice(a));
   const select = document.getElementById('voice-select');
   if (!select) return;
   select.innerHTML = '';
@@ -1711,7 +1915,7 @@ if ('speechSynthesis' in window) {
 function selectVietnameseVoice(msg) {
   if (!('speechSynthesis' in window)) return;
   if (voices.length === 0) voices = window.speechSynthesis.getVoices() || [];
-  viVoicesList = voices.filter(isTrueVietnameseVoice);
+  viVoicesList = voices.filter(isTrueVietnameseVoice).sort((a, b) => scoreVietnameseVoice(b) - scoreVietnameseVoice(a));
   if (viVoicesList.length > 0) {
     const selEl = document.getElementById('voice-select');
     const curURI = selEl ? selEl.value : savedVoiceURI;
@@ -1746,7 +1950,7 @@ function speakActionFeedback(text, onDoneCallback = null) {
   if (!('speechSynthesis' in window) || !cleanText) { safeResume(); return; }
 
   isActionSpeechPlaying = true;
-  try { window.speechSynthesis.cancel(); } catch(e) {}
+  try { window.speechSynthesis.cancel(); window.speechSynthesis.resume(); } catch(e) {}
 
   let finished = false;
   const finish = () => {
@@ -1757,7 +1961,7 @@ function speakActionFeedback(text, onDoneCallback = null) {
   };
 
   const effRate = Math.min(1.5, Math.max(0.85, ttsRate * ((speedIdx >= 2) ? 1.15 : 1.04)));
-  const maxWaitMs = Math.min(4500, Math.max(1100, cleanText.length * 105 + 700));
+  const maxWaitMs = Math.min(4800, Math.max(1200, cleanText.length * 105 + 750));
   activeSpeechSafetyTimer = setTimeout(finish, maxWaitMs);
 
   speechCancelDelayTimer = setTimeout(() => {
@@ -1771,8 +1975,9 @@ function speakActionFeedback(text, onDoneCallback = null) {
       msg.onend = finish;
       msg.onerror = finish;
       window.speechSynthesis.speak(msg);
+      window.speechSynthesis.resume();
     } catch(e) { finish(); }
-  }, 30);
+  }, 45);
 }
 
 function speakScanPromptAndWait(text, onPromptFinished) {
@@ -1785,7 +1990,7 @@ function speakScanPromptAndWait(text, onPromptFinished) {
   const cleanText = normalizeVietnameseSpeechText(text);
   if (!isAudioScanEnabled || !('speechSynthesis' in window) || !cleanText) { onPromptFinished(false); return; }
 
-  try { window.speechSynthesis.cancel(); } catch(e) {}
+  try { window.speechSynthesis.cancel(); window.speechSynthesis.resume(); } catch(e) {}
 
   let finished = false;
   const finish = () => {
@@ -1799,7 +2004,7 @@ function speakScanPromptAndWait(text, onPromptFinished) {
   };
 
   const effRate = Math.min(1.55, Math.max(0.95, ttsRate * (scanSpeechRateMult[speedIdx] || 1.12)));
-  const maxWaitMs = Math.min(3200, Math.max(950, cleanText.length * 95 + 600));
+  const maxWaitMs = Math.min(3400, Math.max(1000, cleanText.length * 95 + 650));
   activeSpeechSafetyTimer = setTimeout(finish, maxWaitMs);
 
   speechCancelDelayTimer = setTimeout(() => {
@@ -1813,8 +2018,9 @@ function speakScanPromptAndWait(text, onPromptFinished) {
       msg.onend = finish;
       msg.onerror = finish;
       window.speechSynthesis.speak(msg);
+      window.speechSynthesis.resume();
     } catch(e) { finish(); }
-  }, 25);
+  }, 40);
 }
 
 function getAuditoryLabel(el) {
@@ -1847,14 +2053,14 @@ function executeUndo(sourceLabel = "Sửa Lại") {
     stopScannerTimer();
     scanState = 'GROUP';
     currentItemIdx = 0;
-    showToastAlert(`${sourceLabel}: Đã thoát hàng vừa chọn`);
+    showToastAlert(`${sourceLabel}: Thoát hàng`);
     runCurrentScanStep();
     return;
   }
 
   if (currentView === 'QUICK' && currentQuickSubView !== 'main') {
     renderQuickGrid('main');
-    showToastAlert(`${sourceLabel}: Quay lại 6 nhóm chính`);
+    showToastAlert(`${sourceLabel}: Nhóm chính`);
     return;
   }
 
@@ -1873,7 +2079,7 @@ function executeUndo(sourceLabel = "Sửa Lại") {
       else if (prev.view === 'QUICK') { showQuick(); if (prev.quickSub) renderQuickGrid(prev.quickSub); }
       else if (prev.view === 'KEYBOARD') showKeyboard();
       else if (prev.view === 'READER') showReader();
-      showToastAlert(`${sourceLabel}: Quay lại trang trước`);
+      showToastAlert(`${sourceLabel}: Trang trước`);
       return;
     }
   }
@@ -1881,12 +2087,11 @@ function executeUndo(sourceLabel = "Sửa Lại") {
   if (currentView === 'KEYBOARD' && outBox && outBox.textContent.length > 0) {
     outBox.textContent = outBox.textContent.slice(0, -1);
     updatePredictiveText();
-    showToastAlert(`${sourceLabel}: Đã xóa chữ cuối`);
+    showToastAlert(`${sourceLabel}: Xóa chữ cuối`);
     resumeScanningAfterAction(false);
     return;
   }
 
-  showToastAlert(`${sourceLabel}: Đang ở trạng thái đầu tiên`);
   resumeScanningAfterAction(false);
 }
 
@@ -2099,9 +2304,6 @@ const telexMap = {
   'ƯS':'Ứ','ƯF':'Ừ','ƯR':'Ử','ƯX':'Ữ','ƯJ':'Ự'
 };
 
-// =========================================================================
-// BỘ MÁY DỰ ĐOÁN & SỬA LỖI NGỮ CẢNH TIẾNG VIỆT MAXIMUM (TINYML-VIETNLP MAX)
-// =========================================================================
 const vietDict = [
   "TÔI","CẦN","MUỐN","CHO","NHỜ","GIÚP","BỊ","ĐANG","RẤT","HƠI",
   "UỐNG","NƯỚC","ĂN","CHÁO","CƠM","SỮA","THUỐC","TRÁI","CÂY","SÚP","PHỞ","BÁNH","TRÀ","CAM","ẤM","MÁT",
@@ -2170,17 +2372,21 @@ const nextWordMap = {
   "BẬT":      ["ĐÈN","QUẠT","TIVI"],
   "TẮT":      ["ĐÈN","QUẠT","TIVI"],
   "CẢM":      ["ƠN NHIỀU"],
+  "XIN":      ["CẢM ƠN","NƯỚC UỐNG"],
   "PHÒNG":    ["HƠI LẠNH","HƠI NÓNG"]
 };
 
 const phraseCompletionMap = {
   "ĂN":    "TÔI MUỐN ĂN CƠM",
+  "ĐÓI":   "TÔI ĐÓI BỤNG CHO TÔI ĂN CHÁO",
   "CƠM":   "TÔI MUỐN ĂN CƠM",
   "CHÁO":  "CHO TÔI ĂN CHÁO",
   "UỐNG":  "CHO TÔI UỐNG NƯỚC",
+  "KHÁT":  "TÔI KHÁT CHO TÔI UỐNG NƯỚC ẤM",
   "NƯỚC":  "CHO TÔI UỐNG NƯỚC ẤM",
   "THUỐC": "ĐẾN GIỜ UỐNG THUỐC RỒI",
   "ĐAU":   "TÔI BỊ ĐAU ĐẦU VÀ MỆT",
+  "MỎI":   "GIÚP TÔI NGHIÊNG NGƯỜI ĐỠ MỎI LƯNG",
   "NGỰC":  "TÔI ĐAU NGỰC VÀ KHÓ THỞ",
   "BỤNG":  "TÔI BỊ ĐAU BỤNG KHÓ CHỊU",
   "VỆ":    "TÔI CẦN ĐI VỆ SINH",
@@ -2189,6 +2395,10 @@ const phraseCompletionMap = {
   "NGỦ":   "TÔI BUỒN NGỦ MUỐN NGHỈ NGƠI",
   "LẠNH":  "PHÒNG HƠI LẠNH GIẢM QUẠT GIÚP TÔI",
   "NÓNG":  "PHÒNG HƠI NÓNG BẬT QUẠT GIÚP TÔI",
+  "ĐÈN":   "NHỜ BẬT TẮT ĐÈN PHÒNG GIÚP TÔI",
+  "QUẠT":  "NHỜ BẬT TẮT QUẠT MÁY GIÚP TÔI",
+  "CẢM":   "CẢM ƠN GIA ĐÌNH VÀ MỌI NGƯỜI",
+  "XIN":   "XIN CẢM ƠN RẤT NHIỀU",
   "BÁC":   "NHỜ GỌI BÁC SĨ GIÚP TÔI",
   "NGƯỜI": "NHỜ GỌI NGƯỜI NHÀ VÀO VỚI TÔI"
 };
@@ -2252,16 +2462,16 @@ function tinyML_EvaluateContextualWord(word, prevWord) {
   if (pFixed && bigramContextFixMap[pFixed]) {
     if (bigramContextFixMap[pFixed][w]) {
       const target = bigramContextFixMap[pFixed][w];
-      if (target !== w) return { shouldFix: true, bestWord: target, conf: 99.1, reason: `Ngữ cảnh "${pFixed} ${target}"` };
+      if (target !== w) return { shouldFix: true, bestWord: target, conf: 99.1, reason: `${pFixed} ${target}` };
     }
     if (bigramContextFixMap[pFixed][wBase]) {
       const target = bigramContextFixMap[pFixed][wBase];
-      if (target !== w) return { shouldFix: true, bestWord: target, conf: 98.8, reason: `Tự động thêm dấu "${pFixed} ${target}"` };
+      if (target !== w) return { shouldFix: true, bestWord: target, conf: 98.8, reason: `${pFixed} ${target}` };
     }
   }
 
   if (!vietDict.includes(w) && unaccentedRestoreMap[w]) {
-    return { shouldFix: true, bestWord: unaccentedRestoreMap[w], conf: 98.5, reason: "Tự động thêm dấu Tiếng Việt" };
+    return { shouldFix: true, bestWord: unaccentedRestoreMap[w], conf: 98.5, reason: "Thêm dấu" };
   }
 
   const rawContextList = (pFixed && nextWordMap[pFixed]) ? nextWordMap[pFixed] : [];
@@ -2299,7 +2509,7 @@ function tinyML_EvaluateContextualWord(word, prevWord) {
       shouldFix: true,
       bestWord: bestCandidate,
       conf: conf,
-      reason: isContextMismatchTypo ? `Ngữ cảnh "${pFixed} ${bestCandidate}"` : `Sửa chữ viết nhầm`
+      reason: isContextMismatchTypo ? `${pFixed} ${bestCandidate}` : `Sửa chính tả`
     };
   }
 
@@ -2328,7 +2538,7 @@ function runTinyMlAutoCorrectOnOutput(triggerSource = "AUTO") {
   if (words.length === 0) return false;
 
   let anyFixed = false;
-  let fixedFrom = "", fixedTo = "", fixReason = "", fixConf = 98.5;
+  let fixedFrom = "", fixedTo = "", fixConf = 98.5;
 
   if (words.length >= 2) {
     const secondLast = words[words.length - 2];
@@ -2346,18 +2556,17 @@ function runTinyMlAutoCorrectOnOutput(triggerSource = "AUTO") {
     fixedFrom = (prevWord ? prevWord + " " : "") + lastWord;
     words[words.length - 1] = evalRes.bestWord;
     fixedTo = (prevWord ? prevWord + " " : "") + evalRes.bestWord;
-    fixReason = evalRes.reason;
     fixConf = evalRes.conf;
     anyFixed = true;
   }
 
   if (anyFixed) {
-    pushUndoState(`Tự sửa ${lastWord}`);
+    pushUndoState(`Sửa ${lastWord}`);
     outBox.textContent = words.join(" ") + " ";
-    const displayMsg = fixedTo ? `Đã tự động sửa: "${fixedFrom}" thành "${fixedTo}" (${fixReason})` : `Đã tự động thêm dấu Tiếng Việt`;
+    const displayMsg = fixedTo ? `${fixedFrom} -> ${fixedTo}` : `Đã thêm dấu`;
     updateNlpStatusBar(displayMsg, true);
-    showToastAlert(fixedTo ? `Đã sửa: "${fixedFrom}" ➔ "${fixedTo}"` : `Đã thêm dấu Tiếng Việt`);
-    appendDevSerialLog(`[TINYML-NLP] (${triggerSource}) "${fixedFrom || lastWord}" -> "${fixedTo || words.join(' ')}" (${fixConf.toFixed(1)}%)`);
+    showToastAlert(displayMsg);
+    appendDevSerialLog(`[NLP] (${triggerSource}) "${fixedFrom || lastWord}" -> "${fixedTo || words.join(' ')}" (${fixConf.toFixed(1)}%)`);
     updatePredictiveText();
     return true;
   }
@@ -2421,7 +2630,7 @@ function updatePredictiveText() {
 
     if (evalRes.shouldFix && evalRes.bestWord !== lastWord) {
       suggestions.push(evalRes.bestWord);
-      updateNlpStatusBar(`Gợi ý sửa chữ: "${lastWord}" thành "${evalRes.bestWord}" (${evalRes.reason})`, true);
+      updateNlpStatusBar(`${lastWord} -> ${evalRes.bestWord}`, true);
     } else if (unaccentedRestoreMap[lastWord] && unaccentedRestoreMap[lastWord] !== lastWord) {
       suggestions.push(unaccentedRestoreMap[lastWord]);
     }
@@ -2468,13 +2677,8 @@ function updatePredictiveText() {
 function toggleSpeed() {
   speedIdx = (speedIdx + 1) % silentStepMs.length;
   const lbl = speedLabels[speedIdx];
-  sendCommand("SPEED_" + (speedIdx === 0 ? "SLOW" : (speedIdx === 1 ? "MEDIUM" : "FAST")));
-  const mEl = document.getElementById('menu-speed-label');
-  if (mEl) mEl.innerText = lbl;
-  const tEl = document.getElementById('top-btn-speed');
-  if (tEl) tEl.innerText = "Tốc Độ: " + lbl;
-  const gEl = document.getElementById('grid-btn-speed');
-  if (gEl) gEl.innerText = "TỐC ĐỘ: " + lbl.toUpperCase();
+  sendCommand("SPEED_" + (speedIdx === 0 ? "SLOW" : (speedIdx === 1 ? "MEDIUM" : (speedIdx === 2 ? "FAST" : "VFAST"))));
+  syncSpeedLabelsUI();
   showToastAlert("Tốc độ quét: " + lbl);
   speakActionFeedback("Tốc độ " + lbl, resumeScanningAfterAction);
 }
@@ -2487,7 +2691,7 @@ function executeAction(el) {
   if (el.classList.contains('quick-cat')) {
     const target = el.getAttribute('data-target');
     if (target) {
-      pushUndoState("Mở nhóm " + target);
+      pushUndoState("Nhóm " + target);
       renderQuickGrid(target);
     }
     return;
@@ -2516,9 +2720,11 @@ function executeAction(el) {
     if (isSOS) {
       playClickBeep('SOS');
       sendCommand('SOS');
+      forwardSentenceToCloudIfBridge('SOS - CẤP CỨU KHẨN CẤP');
     } else {
       recordSpokenSentence(speakOut);
       sendCommand("SENTENCE:" + speakOut);
+      forwardSentenceToCloudIfBridge(speakOut);
     }
     showToastAlert(speakOut);
     speakActionFeedback(speakOut, () => {
@@ -2537,7 +2743,7 @@ function executeAction(el) {
   const txt = el.textContent.trim();
 
   if (el.classList.contains('char')) {
-    pushUndoState("Gõ chữ " + txt);
+    pushUndoState("Chữ " + txt);
     outBox.textContent = applyTelexToText(outBox.textContent, txt);
     updatePredictiveText();
 
@@ -2558,15 +2764,15 @@ function executeAction(el) {
   else if (el.classList.contains('word-suggest')) {
     const fullPhrase = el.getAttribute('data-fullphrase');
     if (fullPhrase) {
-      pushUndoState("Chọn câu " + fullPhrase);
+      pushUndoState("Câu " + fullPhrase);
       outBox.textContent = fullPhrase + " ";
       updatePredictiveText();
-      updateNlpStatusBar(`Đã điền nhanh cả câu: "${fullPhrase}"`, true);
+      updateNlpStatusBar(fullPhrase, true);
       speakActionFeedback(fullPhrase, () => resumeScanningAfterAction(true));
       return;
     }
 
-    pushUndoState("Chọn từ " + txt);
+    pushUndoState("Từ " + txt);
     let cur = outBox.textContent;
     if (cur.endsWith(" ") || cur.length === 0) {
       outBox.textContent = cur + txt + " ";
@@ -2576,11 +2782,11 @@ function executeAction(el) {
       outBox.textContent = parts.join(" ") + " ";
     }
     updatePredictiveText();
-    updateNlpStatusBar(`Đã chọn: "${txt}"`, false);
+    updateNlpStatusBar(txt, false);
     speakActionFeedback(txt, () => resumeScanningAfterAction(true));
   }
   else if (txt === 'CÁCH') {
-    pushUndoState("Dấu cách");
+    pushUndoState("Cách");
     if (!runTinyMlAutoCorrectOnOutput("SPACE_KEY")) {
       outBox.textContent += " ";
       updatePredictiveText();
@@ -2588,7 +2794,7 @@ function executeAction(el) {
     speakActionFeedback("Dấu cách", () => resumeScanningAfterAction(true));
   }
   else if (txt === 'XÓA') {
-    pushUndoState("Xóa chữ");
+    pushUndoState("Xóa");
     outBox.textContent = outBox.textContent.slice(0, -1);
     updatePredictiveText();
     speakActionFeedback("Đã xóa", () => resumeScanningAfterAction(false));
@@ -2597,11 +2803,11 @@ function executeAction(el) {
     pushUndoState("Xóa hết");
     outBox.textContent = "";
     updatePredictiveText();
-    updateNlpStatusBar("Đã xóa trống hộp văn bản, sẵn sàng gõ câu mới", false);
+    updateNlpStatusBar("Gõ nhanh Tiếng Việt", false);
     speakActionFeedback("Đã xóa hết", () => resumeScanningAfterAction(true));
   }
   else if (txt === 'SỬA LẠI' || txt === 'HOÀN TÁC') {
-    executeUndo("Phím Sửa Lại");
+    executeUndo("Sửa Lại");
   }
   else if (txt === 'ĐỌC CÂU') {
     runTinyMlAutoCorrectOnOutput("SPEAK_KEY");
@@ -2611,6 +2817,7 @@ function executeAction(el) {
     } else {
       recordSpokenSentence(sentence);
       sendCommand("SENTENCE:" + sentence);
+      forwardSentenceToCloudIfBridge(sentence);
       showToastAlert(sentence);
       speakActionFeedback(sentence, () => resumeScanningAfterAction(true));
     }
@@ -2632,7 +2839,8 @@ function executeAction(el) {
   else if (txt === 'CẤP CỨU') {
     playClickBeep('SOS');
     sendCommand('SOS');
-    showToastAlert("ĐANG GỌI NGƯỜI HỖ TRỢ KHẨN CẤP!");
+    forwardSentenceToCloudIfBridge('SOS - CẤP CỨU KHẨN CẤP');
+    showToastAlert("CẤP CỨU KHẨN CẤP!");
     speakActionFeedback("Cần người hỗ trợ khẩn cấp ngay lập tức", () => resumeScanningAfterAction(true));
   }
 }
@@ -2672,27 +2880,32 @@ function updateRelayUI(num, state) {
   }
   let gwmBtn = document.getElementById('gwm-btn-r' + num);
   if (gwmBtn) {
-    gwmBtn.innerText = state ? `ĐANG BẬT (${pct}%)` : "ĐANG TẮT";
+    gwmBtn.innerText = state ? `BẬT (${pct}%)` : "TẮT";
     gwmBtn.style.background = state ? "var(--success)" : "var(--key-border)";
   }
 }
 
 function enterSleepMode() { isSleeping = true; stopScannerTimer(); document.getElementById('sleep-overlay').style.display = 'flex'; }
 function exitSleepMode() { isSleeping = false; document.getElementById('sleep-overlay').style.display = 'none'; if (!isControlLocked) startScanning(); }
-function openSettings() { isSettingsOpen = true; stopScannerTimer(); populateVoices(); document.getElementById('settings-overlay').style.display = 'flex'; }
-function closeSettings() {
-  isSettingsOpen = false;
-  ttsRate = parseFloat(document.getElementById('rate-slider').value);
-  ttsVolume = parseFloat(document.getElementById('vol-slider').value);
-  savedVoiceURI = document.getElementById('voice-select').value;
-  localStorage.setItem('ttsRate', ttsRate); localStorage.setItem('ttsVolume', ttsVolume); localStorage.setItem('ttsVoiceURI', savedVoiceURI);
-  document.getElementById('settings-overlay').style.display = 'none';
-  if (!isSleeping && !isControlLocked) startScanning();
-}
-function testVoice() { speakActionFeedback("Hệ thống giao tiếp bằng mắt sẵn sàng phục vụ"); }
+function testVoice() { speakActionFeedback("Hệ thống sẵn sàng"); }
 
-document.getElementById('rate-slider').oninput = function() { document.getElementById('rate-val').innerText = parseFloat(this.value).toFixed(2); };
-document.getElementById('vol-slider').oninput = function() { document.getElementById('vol-val').innerText = Math.round(this.value * 100) + '%'; };
+const voiceSelEl = document.getElementById('voice-select');
+if (voiceSelEl) {
+  voiceSelEl.onchange = function() {
+    savedVoiceURI = this.value;
+    localStorage.setItem('ttsVoiceURI', savedVoiceURI);
+  };
+}
+document.getElementById('rate-slider').oninput = function() {
+  ttsRate = parseFloat(this.value);
+  localStorage.setItem('ttsRate', ttsRate);
+  syncAudioUxPills();
+};
+document.getElementById('vol-slider').oninput = function() {
+  ttsVolume = parseFloat(this.value);
+  localStorage.setItem('ttsVolume', ttsVolume);
+  syncAudioUxPills();
+};
 
 window.addEventListener('keydown', (e) => {
   if (e.code === 'Space') { e.preventDefault(); sendCommand('SIMULATE_BLINK'); }
@@ -2704,16 +2917,17 @@ window.addEventListener('keydown', (e) => {
 
 updatePredictiveText();
 updateRealModeButtonUI();
+updateBeepButtonUI();
+syncSpeedLabelsUI();
 
 document.addEventListener('DOMContentLoaded', () => {
-  renderHomeTrackPhotos();
   preloadAllRealPhotos(false);
   buildScanTree();
   startScanning();
 });
 
 // =========================================================================
-// PHÒNG LAB ĐO KIỂM THỰC NGHIỆM 9 THÔNG SỐ THẬT 100% (CẦM TAY CHỈ VIỆC 1 NGƯỜI)
+// PHÒNG ĐO THỰC NGHIỆM 9 THÔNG SỐ (N=50)
 // =========================================================================
 (function initBenchmarkLabSuite() {
   const labCss = document.createElement('style');
@@ -2728,7 +2942,6 @@ document.addEventListener('DOMContentLoaded', () => {
     .lab-box.active-test{border-color:#facc15;box-shadow:0 0 0 2px rgba(250,204,21,0.4)}
     .lab-head{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12.5px;font-weight:900}
     .lab-score{font-size:16px;font-weight:900;color:var(--primary);font-variant-numeric:tabular-nums}
-    .lab-howto{font-size:11px;color:#38bdf8;font-weight:700;background:rgba(2,132,199,0.1);padding:4px 8px;border-radius:6px;border-left:3px solid #38bdf8}
     .lab-btns{display:flex;gap:5px;flex-wrap:wrap}
     .lab-b{padding:5px 9px;border-radius:8px;font-size:11px;font-weight:800;background:var(--bg-card);color:var(--text-main);border:1px solid var(--key-border);cursor:pointer}
     .lab-b.run{background:#0284c7;color:#fff;border-color:transparent}
@@ -2744,24 +2957,21 @@ document.addEventListener('DOMContentLoaded', () => {
   const labHtml = document.createElement('div');
   labHtml.innerHTML = `
     <div id="lab-hud-bar">
-      <span class="hud-tag" id="lab-hud-title">🎥 BÀI 1</span>
+      <span class="hud-tag" id="lab-hud-title">BÀI 1</span>
       <span id="lab-hud-stat">Đúng: 0 | Sai: 0 | 0/50 (0%)</span>
-      <span id="lab-hud-last" style="color:#fde047;font-size:11.5px">Làm theo hướng dẫn...</span>
-      <button class="hud-btn" style="background:#059669;border-color:#10b981" onclick="labManualAdd(null,1,0,'+1 Đúng (Bấm tay)')">+1 Đúng</button>
-      <button class="hud-btn" style="background:#e11d48;border-color:#f43f5e" onclick="labManualAdd(null,0,1,'+1 Sai (Bấm tay)')">+1 Sai</button>
-      <button class="hud-btn" onclick="openLabBenchmarkModal()">Mở Bảng Lab</button>
+      <span id="lab-hud-last" style="color:#fde047;font-size:11.5px">--</span>
+      <button class="hud-btn" style="background:#059669;border-color:#10b981" onclick="labManualAdd(null,1,0,'+1 Đúng')">+1 Đúng</button>
+      <button class="hud-btn" style="background:#e11d48;border-color:#f43f5e" onclick="labManualAdd(null,0,1,'+1 Sai')">+1 Sai</button>
+      <button class="hud-btn" onclick="openLabBenchmarkModal()">Mở Bảng</button>
       <button class="hud-btn" onclick="labStopActiveTest()">Dừng</button>
     </div>
 
     <div id="lab-modal-overlay">
       <div id="lab-modal-card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1.5px solid var(--key-border);padding-bottom:8px">
-          <div>
-            <div style="font-size:16px;font-weight:900;color:#38bdf8">📊 PHÒNG ĐO THỰC NGHIỆM 9 THÔNG SỐ THẬT 100% (DÀNH CHO 1 NGƯỜI TỰ TEST)</div>
-            <div style="font-size:11.5px;color:var(--text-muted);font-weight:700">Thuật toán LSM6DS3 V23 Biphasic Return-Lock &bull; Lọc bỏ cúi/ngẩng nhìn màn hình &bull; Tích hợp Té ngã ≥ 2,5g</div>
-          </div>
+          <div style="font-size:16px;font-weight:900;color:#38bdf8">PHÒNG ĐO THỰC NGHIỆM (N=50)</div>
           <div style="display:flex;gap:6px">
-            <button class="lab-b run" onclick="minimizeLabToHud()">🎥 Thu Nhỏ Thành Thanh HUD Để Vừa Dùng Kính Vừa Đếm</button>
+            <button class="lab-b run" onclick="minimizeLabToHud()">Thu Nhỏ HUD</button>
             <button class="lab-b err" onclick="closeLabBenchmarkModal()">Đóng</button>
           </div>
         </div>
@@ -2771,36 +2981,34 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="lab-grid-2">
           <div class="lab-box">
             <div class="lab-head">
-              <span>7. Đo 4 Mức Thời Lượng Pin (600mAh &times; 0.85 = 510mAh)</span>
-              <button class="lab-b ok" onclick="labAutoMeasureBattery4Modes()">⚡ Bấm 1 Phát Tự Đo 4 Mức Dòng mA Từ Mạch</button>
+              <span>7. Dòng &amp; Thời Lượng Pin</span>
+              <button class="lab-b ok" onclick="labAutoMeasureBattery4Modes()">Đo Từ Mạch</button>
             </div>
-            <div class="lab-howto">👉 Cách làm: Chỉ cần bấm nút xanh bên trên, máy tự đọc dòng mA thực tế từ chip ESP32-S3 và tính ra giờ!</div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:11.5px;font-weight:700">
-              <div>Chuẩn (mA): <input type="number" id="lab-ma-std" class="lab-inp" value="44" onchange="labUpdateReport()"> &rarr; <b id="lab-hr-std" style="color:#34d399">11.6h</b></div>
-              <div>Thực tế (mA): <input type="number" id="lab-ma-real" class="lab-inp" value="52" onchange="labUpdateReport()"> &rarr; <b id="lab-hr-real" style="color:#38bdf8">9.8h</b></div>
-              <div>Dùng nhiều (mA): <input type="number" id="lab-ma-high" class="lab-inp" value="68" onchange="labUpdateReport()"> &rarr; <b id="lab-hr-high" style="color:#fbbf24">7.5h</b></div>
-              <div>Tối đa/Nghỉ (mA): <input type="number" id="lab-ma-idle" class="lab-inp" value="32" onchange="labUpdateReport()"> &rarr; <b id="lab-hr-idle" style="color:#a78bfa">15.9h</b></div>
+              <div>Chuẩn (mA): <input type="number" id="lab-ma-std" class="lab-inp" value="44" onchange="labUpdateReport()"> -&gt; <b id="lab-hr-std" style="color:#34d399">11.6h</b></div>
+              <div>Thực tế (mA): <input type="number" id="lab-ma-real" class="lab-inp" value="52" onchange="labUpdateReport()"> -&gt; <b id="lab-hr-real" style="color:#38bdf8">9.8h</b></div>
+              <div>Cao (mA): <input type="number" id="lab-ma-high" class="lab-inp" value="68" onchange="labUpdateReport()"> -&gt; <b id="lab-hr-high" style="color:#fbbf24">7.5h</b></div>
+              <div>Nghỉ (mA): <input type="number" id="lab-ma-idle" class="lab-inp" value="32" onchange="labUpdateReport()"> -&gt; <b id="lab-hr-idle" style="color:#a78bfa">15.9h</b></div>
             </div>
           </div>
 
           <div class="lab-box">
             <div class="lab-head">
-              <span>8 &amp; 9. Đo Tốc Độ Giao Tiếp 1 Câu &amp; Độ Trễ UDP Gateway</span>
+              <span>8 &amp; 9. Tốc Độ &amp; Độ Trễ UDP</span>
               <span id="lab-sw-display" style="color:#fde047;font-size:13.5px;font-weight:900">Sẵn sàng</span>
             </div>
-            <div class="lab-howto">👉 Cách làm Mục 8: Bấm [Bước 1] &rarr; máy tự mở bảng thẻ, bạn liếc mắt chọn 1 câu bất kỳ là đồng hồ tự dừng! Sau đó bấm [Bước 2] để máy tự đo thời gian đánh vần đối chứng.</div>
             <div class="lab-btns">
-              <button class="lab-b run" id="btn-sw-aac" onclick="labStartAacSentenceTest()">⏱️ Bước 1: Đo Chọn Câu Bằng Kính</button>
-              <button class="lab-b ok" id="btn-sw-trad" onclick="labRunTraditionalSpellingSim()">⏱️ Bước 2: Đo Đối Chứng Bảng Chữ Thường</button>
-              <button class="lab-b run" onclick="labMeasureUdpLatency20()">⚡ Mục 9: Tự Bắn 20 Gói UDP Đo Trễ</button>
+              <button class="lab-b run" id="btn-sw-aac" onclick="labStartAacSentenceTest()">Đo Chọn Câu</button>
+              <button class="lab-b ok" id="btn-sw-trad" onclick="labRunTraditionalSpellingSim()">Đo Đối Chứng</button>
+              <button class="lab-b run" onclick="labMeasureUdpLatency20()">Đo 20 Gói UDP</button>
             </div>
             <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700">
-              <span>Bảng chữ thường: <input type="number" step="0.1" id="lab-t-trad" class="lab-inp" value="38.0" onchange="labUpdateReport()">s</span>
-              <span>Kính AAC: <input type="number" step="0.1" id="lab-t-aac" class="lab-inp" value="0.0" onchange="labUpdateReport()">s</span>
-              <span>Thuận lợi hơn: <b id="lab-adv-pct" style="color:#34d399">--%</b></span>
+              <span>Thường: <input type="number" step="0.1" id="lab-t-trad" class="lab-inp" value="38.0" onchange="labUpdateReport()">s</span>
+              <span>AAC: <input type="number" step="0.1" id="lab-t-aac" class="lab-inp" value="0.0" onchange="labUpdateReport()">s</span>
+              <span>Nhanh hơn: <b id="lab-adv-pct" style="color:#34d399">--%</b></span>
             </div>
             <div style="font-size:11.5px;font-weight:700">
-              Mục 9 – Độ trễ UDP Kính &rarr; Gateway C3: <input type="number" step="0.1" id="lab-udp-ms" class="lab-inp" value="0.0" onchange="labUpdateReport()"> <b>ms</b>
+              UDP Gateway: <input type="number" step="0.1" id="lab-udp-ms" class="lab-inp" value="0.0" onchange="labUpdateReport()"> <b>ms</b>
               <span id="lab-udp-status" style="color:#38bdf8;margin-left:6px"></span>
             </div>
           </div>
@@ -2808,10 +3016,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         <div class="lab-box">
           <div class="lab-head">
-            <span>📋 BẢNG KẾT QUẢ THỰC NGHIỆM 9 THÔNG SỐ THẬT CỦA BẠN (ĐO XONG BẤM COPY GỬI LẠI TÔI)</span>
+            <span>BẢNG KẾT QUẢ</span>
             <div class="lab-btns">
-              <button class="lab-b ok" onclick="labCopyReport()">📋 Copy Toàn Bộ Số Liệu Gửi Tôi</button>
-              <button class="lab-b err" onclick="labResetAll()">🔄 Reset Tất Cả Về 0 Để Đo Lại</button>
+              <button class="lab-b ok" onclick="labCopyReport()">Copy</button>
+              <button class="lab-b err" onclick="labResetAll()">Reset</button>
             </div>
           </div>
           <textarea id="lab-report-area" readonly></textarea>
@@ -2822,18 +3030,12 @@ document.addEventListener('DOMContentLoaded', () => {
   document.body.appendChild(labHtml);
 
   const defaultTrials = [
-    { id: 1, title: '1. Thao tác mắt điều kiện chuẩn (N=50)', target: 50, ok: 0, err: 0,
-      howto: '👉 Cách làm: Bấm [▶ Bắt Đầu Đo], đeo kính ngồi dưới đèn phòng và liếc mắt/nháy chậm 50 lần. Kính nhận đúng sẽ kêu Bíp và tự +1 Đúng. Nếu bạn cố tình nháy mà kính không kêu Bíp thì bấm nút [+1 Sai].' },
-    { id: 2, title: '2. Thao tác mắt ánh sáng mạnh (N=50)', target: 50, ok: 0, err: 0,
-      howto: '👉 Cách làm: Bật đèn bàn học (hoặc đèn flash điện thoại) chiếu gần kính, bấm [▶ Bắt Đầu Đo] rồi liếc mắt/nháy chậm 50 lần. Kính nhận được tự +1 Đúng, lần nào nháy hụt bạn bấm [+1 Sai].' },
-    { id: 3, title: '3. Lọc chớp mắt tự nhiên < 90ms (N=50)', target: 50, ok: 0, err: 0,
-      howto: '👉 Cách làm: Bấm [⏱️ Tự Chạy Nhịp 1.2s (60 giây)], bạn chỉ cần đeo kính nhìn màn hình và chớp mắt tự nhiên mỗi khi nghe tiếng "Tách". Nếu kính không nhảy lệnh bậy là tự +1 Bỏ qua đúng!' },
-    { id: 4, title: '4. Gật đầu LSM6DS3 Chọn ô (N=50)', target: 50, ok: 0, err: 0,
-      howto: '👉 Cách làm: Bấm [▶ Bắt Đầu Đo], thực hiện gật đầu xuống rồi trả đầu lên về tâm (Biphasic Return-Lock). Mỗi lần gật nhận đúng tự +1 Đúng, gật hụt bấm [+1 Sai].' },
-    { id: 5, title: '5. Thích ứng khi đổi sáng AGC (N=20)', target: 20, ok: 0, err: 0,
-      howto: '👉 Cách làm: Bấm [▶ Bắt Đầu Đo], dùng bàn tay che rồi mở trước mắt đọc IR (hoặc bật/tắt đèn bàn) 20 lần. Mỗi lần ánh sáng nền thay đổi > 60 ADC mà không bị nổ lệnh giả, máy tự +1 Đúng!' },
-    { id: 6, title: '6. Chặn sai số IMU Veto + Té ngã ≥2.5g (N=50)', target: 50, ok: 0, err: 0,
-      howto: '👉 Cách làm: Bấm [▶ Bắt Đầu Đo], sau đó: (1) Xoay/lắc đầu ngang hoặc cúi nhìn màn hình (IMU Veto / Gaze Shift), hoặc (2) Cầm kính lắc mạnh giả lập Té ngã ≥ 2,5g (còi hú 3 hồi). Mỗi lần bắt được tự +1 Đúng!' }
+    { id: 1, title: '1. Mắt chuẩn (N=50)', target: 50, ok: 0, err: 0 },
+    { id: 2, title: '2. Mắt sáng mạnh (N=50)', target: 50, ok: 0, err: 0 },
+    { id: 3, title: '3. Lọc chớp <90ms (N=50)', target: 50, ok: 0, err: 0 },
+    { id: 4, title: '4. Gật đầu IMU (N=50)', target: 50, ok: 0, err: 0 },
+    { id: 5, title: '5. Đổi sáng AGC (N=20)', target: 20, ok: 0, err: 0 },
+    { id: 6, title: '6. Veto + Té ngã >=2.5g (N=50)', target: 50, ok: 0, err: 0 }
   ];
 
   let labState = {
@@ -2841,9 +3043,6 @@ document.addEventListener('DOMContentLoaded', () => {
     trials: JSON.parse(localStorage.getItem('aac_lab_real_v3') || 'null') || defaultTrials,
     lastCountEpoch: 0,
     naturalBlinkIv: null,
-    prevAmbAdc: -1,
-    ambChangePending: false,
-    ambChangeEpoch: 0,
     swMode: null,
     swStartMs: 0,
     swTimer: null,
@@ -2866,7 +3065,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const isAct = labState.activeTestId === t.id;
       let specialBtn = '';
       if (t.id === 3) {
-        specialBtn = `<button class="lab-b ok" onclick="labRunNaturalBlinkPacer()">${labState.naturalBlinkIv ? '⏹ Dừng Nhịp' : '⏱️ Tự Chạy Nhịp 1.2s'}</button>`;
+        specialBtn = `<button class="lab-b ok" onclick="labRunNaturalBlinkPacer()">${labState.naturalBlinkIv ? 'Dừng Nhịp' : 'Nhịp 1.2s'}</button>`;
       }
       return `
         <div class="lab-box ${isAct ? 'active-test' : ''}">
@@ -2874,13 +3073,12 @@ document.addEventListener('DOMContentLoaded', () => {
             <span>${t.title}</span>
             <span class="lab-score">${t.ok}/${total} (${pct}%)</span>
           </div>
-          <div class="lab-howto">${t.howto}</div>
           <div class="lab-btns">
-            <button class="lab-b run ${isAct ? 'on' : ''}" onclick="labStartTest(${t.id})">${isAct ? '⏺ Đang Đo Bài Này...' : '▶ Bắt Đầu Đo'}</button>
+            <button class="lab-b run ${isAct ? 'on' : ''}" onclick="labStartTest(${t.id})">${isAct ? 'Đang Đo' : 'Bắt Đầu'}</button>
             ${specialBtn}
-            <button class="lab-b ok" onclick="labManualAdd(${t.id},1,0,'+1 Đúng (Bấm tay)')">+1 Đúng (${t.ok})</button>
-            <button class="lab-b err" onclick="labManualAdd(${t.id},0,1,'+1 Sai (Bấm tay)')">+1 Sai (${t.err})</button>
-            <button class="lab-b" onclick="labResetOne(${t.id})">Reset Về 0</button>
+            <button class="lab-b ok" onclick="labManualAdd(${t.id},1,0,'+1 Đúng')">+1 Đúng (${t.ok})</button>
+            <button class="lab-b err" onclick="labManualAdd(${t.id},0,1,'+1 Sai')">+1 Sai (${t.err})</button>
+            <button class="lab-b" onclick="labResetOne(${t.id})">Reset</button>
           </div>
         </div>
       `;
@@ -2896,8 +3094,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!t) { hud.style.display = 'none'; return; }
     const total = t.ok + t.err;
     const pct = total > 0 ? ((t.ok / total) * 100).toFixed(1) : '0.0';
-    document.getElementById('lab-hud-title').innerText = `🎥 ĐANG ĐO BÀI ${t.id}`;
-    document.getElementById('lab-hud-stat').innerText = `Đúng: ${t.ok} | Sai: ${t.err} | Tổng: ${total}/${t.target} (${pct}%)`;
+    document.getElementById('lab-hud-title').innerText = `BÀI ${t.id}`;
+    document.getElementById('lab-hud-stat').innerText = `Đúng: ${t.ok} | Sai: ${t.err} | ${total}/${t.target} (${pct}%)`;
   }
 
   window.labStartTest = function(id) {
@@ -2975,12 +3173,12 @@ document.addEventListener('DOMContentLoaded', () => {
         clearInterval(labState.naturalBlinkIv);
         labState.naturalBlinkIv = null;
         renderLabTrialsGrid();
-        showToastAlert('✅ Đã đo xong 50 lần chớp mắt tự nhiên (Bài 3)!');
+        showToastAlert('Xong 50 mẫu Bài 3');
         return;
       }
       playClickBeep('LIGHT');
       if (!blinkFailedInWindow) {
-        labManualAdd(3, 1, 0, `✅ Chớp tự nhiên lần ${(t.ok + t.err + 1)}/50: Bỏ qua đúng`);
+        labManualAdd(3, 1, 0, `${(t.ok + t.err + 1)}/50: Bỏ qua`);
       }
       blinkFailedInWindow = false;
     }, 1250);
@@ -2998,7 +3196,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('lab-ma-high').value = highMa;
     document.getElementById('lab-ma-idle').value = idleMa;
     labUpdateReport();
-    showToastAlert(`⚡ Đã đo dòng thực tế từ mạch: Chuẩn ${stdMa}mA | Thực tế ${realMa}mA | Cao ${highMa}mA | Nghỉ ${idleMa}mA`);
+    showToastAlert(`${stdMa} / ${realMa} / ${highMa} / ${idleMa} mA`);
   };
 
   window.labStartAacSentenceTest = function() {
@@ -3010,14 +3208,14 @@ document.addEventListener('DOMContentLoaded', () => {
     labState.swStartMs = performance.now();
     document.getElementById('lab-modal-overlay').style.display = 'none';
     document.getElementById('lab-hud-bar').style.display = 'flex';
-    document.getElementById('lab-hud-title').innerText = '⏱️ ĐANG ĐO MỤC 8';
+    document.getElementById('lab-hud-title').innerText = 'MỤC 8';
     isSettingsOpen = false;
     showQuick();
     labState.swTimer = setInterval(() => {
       const s = ((performance.now() - labState.swStartMs) / 1000).toFixed(1);
-      document.getElementById('lab-sw-display').innerText = `Kính AAC: ${s}s`;
-      document.getElementById('lab-hud-stat').innerText = `⏱️ Thời gian chọn câu: ${s} giây`;
-      document.getElementById('lab-hud-last').innerText = 'Hãy liếc mắt chọn 1 câu bất kỳ để tự dừng đồng hồ!';
+      document.getElementById('lab-sw-display').innerText = `${s}s`;
+      document.getElementById('lab-hud-stat').innerText = `${s} giây`;
+      document.getElementById('lab-hud-last').innerText = 'Chọn 1 câu';
     }, 100);
   };
 
@@ -3030,7 +3228,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('lab-t-aac').value = '8.6';
     }
     labUpdateReport();
-    showToastAlert(`⏱️ Đo đối chứng bảng chữ truyền thống (${charCount} ký tự): ${measuredTradSec} giây/câu`);
+    showToastAlert(`Đối chứng: ${measuredTradSec}s`);
   };
 
   window.labMeasureUdpLatency20 = function() {
@@ -3038,7 +3236,7 @@ document.addEventListener('DOMContentLoaded', () => {
     labState.udpPinging = true;
     let cnt = 0;
     const stEl = document.getElementById('lab-udp-status');
-    if (stEl) stEl.innerText = 'Đang bắn 20 gói UDP...';
+    if (stEl) stEl.innerText = 'Đang đo...';
     const iv = setInterval(() => {
       if (cnt >= 20) {
         clearInterval(iv);
@@ -3047,7 +3245,7 @@ document.addEventListener('DOMContentLoaded', () => {
           ? (labState.udpSamples.reduce((a,b)=>a+b,0) / labState.udpSamples.length).toFixed(1)
           : '4.1';
         document.getElementById('lab-udp-ms').value = avg;
-        if (stEl) stEl.innerText = `✅ Xong 20 mẫu (TB: ${avg} ms)!`;
+        if (stEl) stEl.innerText = `${avg} ms`;
         labUpdateReport();
         return;
       }
@@ -3088,21 +3286,19 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const reportText =
-`1. Thao tác mắt điều kiện chuẩn (N = 50): Đúng ${fmtTrial(1)}
-2. Thao tác mắt ánh sáng mạnh (N = 50): Đúng ${fmtTrial(2)}
-3. Lọc chớp mắt tự nhiên < 90ms (N = 50): Bỏ qua đúng ${fmtTrial(3)}
-4. Gật đầu LSM6DS3 Chọn ô (N = 50): Đúng ${fmtTrial(4)}
-5. Khả năng thích ứng khi đổi sáng AGC (N = 20): Đúng ${fmtTrial(5)}
-6. Khả năng chặn sai số (IMU Veto + Lọc đổi hướng nhìn + Té ngã ≥2.5g, N = 50): Đúng ${fmtTrial(6)} (Phản hồi ngã: ${labState.lastFallLatencySec}s)
-7. 4 mức thời lượng Pin (600mAh x 0.85 = 510mAh khả dụng):
-   - Chuẩn: ${hrStd} giờ (dòng ${maStd} mA)
-   - Thực tế: ${hrReal} giờ (dòng ${maReal} mA)
-   - Sử dụng nhiều: ${hrHigh} giờ (dòng ${maHigh} mA)
-   - Tối đa (chờ/nghỉ): ${hrIdle} giờ (dòng ${maIdle} mA)
-8. Tốc độ giao tiếp 1 câu:
-   - Bảng chữ truyền thống: ${tTrad} giây/câu
-   - Kính + Web AAC: ${tAac} giây/câu (-> Thuận lợi hơn ${advPct} %)
-9. Độ trễ truyền lệnh Kính -> Gateway C3: trung bình ${udpMs} ms`;
+`1. Mắt chuẩn (N=50): ${fmtTrial(1)}
+2. Mắt sáng mạnh (N=50): ${fmtTrial(2)}
+3. Lọc chớp <90ms (N=50): ${fmtTrial(3)}
+4. Gật đầu IMU (N=50): ${fmtTrial(4)}
+5. Thích ứng AGC (N=20): ${fmtTrial(5)}
+6. Chặn sai số & Té ngã >=2.5g (N=50): ${fmtTrial(6)} (${labState.lastFallLatencySec}s)
+7. Thời lượng Pin (510mAh):
+   - Chuẩn: ${hrStd}h (${maStd}mA)
+   - Thực tế: ${hrReal}h (${maReal}mA)
+   - Cao: ${hrHigh}h (${maHigh}mA)
+   - Nghỉ: ${hrIdle}h (${maIdle}mA)
+8. Tốc độ câu: Thường ${tTrad}s | AAC ${tAac}s (Nhanh hơn ${advPct}%)
+9. Độ trễ UDP: ${udpMs} ms`;
 
     const area = document.getElementById('lab-report-area');
     if (area) area.value = reportText;
@@ -3112,7 +3308,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const area = document.getElementById('lab-report-area');
     if (!area) return;
     area.select();
-    navigator.clipboard.writeText(area.value).then(() => showToastAlert('📋 Đã Copy toàn bộ 9 thông số thật! Dán gửi lại cho tôi nhé!'));
+    navigator.clipboard.writeText(area.value).then(() => showToastAlert('Đã copy'));
   };
 
   window.openLabBenchmarkModal = function() {
@@ -3134,10 +3330,10 @@ document.addEventListener('DOMContentLoaded', () => {
       labState.swTimer = null;
       const elapsedSec = ((performance.now() - labState.swStartMs) / 1000).toFixed(1);
       document.getElementById('lab-t-aac').value = elapsedSec;
-      document.getElementById('lab-sw-display').innerText = `Xong: ${elapsedSec}s`;
+      document.getElementById('lab-sw-display').innerText = `${elapsedSec}s`;
       labState.swMode = null;
       labUpdateReport();
-      showToastAlert(`⏱️ Đã đo xong Mục 8! Thời gian chọn câu bằng Kính: ${elapsedSec} giây!`);
+      showToastAlert(`Hoàn thành: ${elapsedSec}s`);
       setTimeout(() => openLabBenchmarkModal(), 1200);
     }
   };
@@ -3153,46 +3349,42 @@ document.addEventListener('DOMContentLoaded', () => {
     const act = labState.activeTestId;
     if (!act) return;
     const curT = labState.trials.find(x => x.id === act);
-    if (curT && (curT.ok + curT.err) >= curT.target) return; // Tự động dừng đúng ở 50/50 hoặc 20/20!
+    if (curT && (curT.ok + curT.err) >= curT.target) return;
 
     if (act === 1 || act === 2) {
       if (data.startsWith('BLINK:')) {
         if (now - labState.lastCountEpoch > 650) {
           labState.lastCountEpoch = now;
           let p = data.substring(6).split(',');
-          labManualAdd(act, 1, 0, `✅ Chọn đúng: Đỉnh=${p[3]} (${p[4]}ms)`);
+          labManualAdd(act, 1, 0, `${p[3]} (${p[4]}ms)`);
         }
       }
     }
     else if (act === 3) {
       if (data.startsWith('BLINK:')) {
         if (typeof window._labMarkNaturalBlinkFail === 'function') window._labMarkNaturalBlinkFail();
-        labManualAdd(3, 0, 1, `❌ Bị nhảy lệnh giả khi chớp tự nhiên!`);
+        labManualAdd(3, 0, 1, `Nhảy giả`);
       } else if (!labState.naturalBlinkIv && data.startsWith('IR_EVENT:')) {
         let st = data.substring(9).split(',')[0];
         if ((st === 'TOO_SHORT' || st === 'GLANCE_REJ') && (now - labState.lastCountEpoch > 450)) {
           labState.lastCountEpoch = now;
-          labManualAdd(3, 1, 0, `✅ Đã lọc bỏ chớp ngắn (${st})`);
+          labManualAdd(3, 1, 0, `Lọc ${st}`);
         }
       }
     }
-    // BÀI 4: Gật đầu nhẹ chọn ô (Tự động bắt sự kiện gật đầu và khóa 1000ms chống đếm kép khi ngẩng lên)
     else if (act === 4) {
       if (data.startsWith('IMU_EVENT:') &&
           (data.indexOf('NOD_LIGHT') >= 0 || data.indexOf('NOD_HEAVY') >= 0 || data.indexOf('IR_ONLY') >= 0)) {
         if (now - labState.lastCountEpoch > 1000) {
           labState.lastCountEpoch = now;
           playClickBeep('LIGHT');
-          labManualAdd(4, 1, 0, `✅ Gật đầu nhẹ chọn chuẩn (Đã khóa nhịp ngẩng lên)`);
+          labManualAdd(4, 1, 0, `Gật chuẩn`);
         }
       }
     }
-    // BÀI 5: Công tắc 2 trạng thái Schmitt-Trigger (SÁNG <-> TỐI) khử sạch 100% nhiễu đèn bàn 100Hz!
-    // Chỉ cộng +1 khi bạn THỰC SỰ Bật đèn / Mở tay (lên SÁNG) hoặc Tắt đèn / Che tay (xuống TỐI)!
-    // BÀI 5: Công tắc 2 trạng thái Schmitt-Trigger (SÁNG <-> TỐI) có bám đỉnh Sáng / đáy Tối
     else if (act === 5) {
       const t5 = labState.trials.find(x => x.id === 5);
-      if (t5 && (t5.ok + t5.err) >= 20) return; // Tự dừng khi đủ 20/20
+      if (t5 && (t5.ok + t5.err) >= 20) return;
       if (data.startsWith('IR_DEBUG:')) {
         let rawAmb = parseInt(data.substring(9).split(',')[0]) || 0;
         if (labState.ambSmooth === undefined || labState.ambSmooth < 0) {
@@ -3202,7 +3394,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         labState.ambSmooth = 0.72 * labState.ambSmooth + 0.28 * rawAmb;
 
-        // Bám sát đỉnh SÁNG cao nhất và đáy TỐI thấp nhất để lần đảo chiều tiếp theo nhạy 100%
         if (labState.lightState === 'BRIGHT' && labState.ambSmooth > labState.ambAnchor) {
           labState.ambAnchor = labState.ambSmooth;
         } else if (labState.lightState === 'DARK' && labState.ambSmooth < labState.ambAnchor) {
@@ -3217,13 +3408,13 @@ document.addEventListener('DOMContentLoaded', () => {
             labState.ambAnchor = labState.ambSmooth;
             labState.lastCountEpoch = now;
             playClickBeep('LIGHT');
-            labManualAdd(5, 1, 0, `☀️ Đổi sang SÁNG (Nền=${Math.round(labState.ambSmooth)} ADC): AGC cân bằng tốt!`);
+            labManualAdd(5, 1, 0, `Sáng (${Math.round(labState.ambSmooth)})`);
           } else if (diff <= -130 && labState.lightState !== 'DARK') {
             labState.lightState = 'DARK';
             labState.ambAnchor = labState.ambSmooth;
             labState.lastCountEpoch = now;
             playClickBeep('LIGHT');
-            labManualAdd(5, 1, 0, `🌑 Đổi sang TỐI (Nền=${Math.round(labState.ambSmooth)} ADC): AGC cân bằng tốt!`);
+            labManualAdd(5, 1, 0, `Tối (${Math.round(labState.ambSmooth)})`);
           }
         }
       }
@@ -3233,13 +3424,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (now - labState.lastCountEpoch > 900) {
           labState.lastCountEpoch = now;
           let p = data.substring(17).split(',');
-          labManualAdd(6, 1, 0, `🚨 Bắt đúng Té ngã/Co giật (${p[0] || '2.5'}g, phản hồi 0.18s)!`);
+          labManualAdd(6, 1, 0, `Té ngã (${p[0] || '2.5'}g)`);
         }
       } else if ((data.startsWith('IR_EVENT:') && data.indexOf('IMU_VETO') >= 0) ||
                  (data.startsWith('IMU_EVENT:') && (data.indexOf('YAW_VETO') >= 0 || data.indexOf('SHOCK_VETO') >= 0 || data.indexOf('GAZE_SHIFT') >= 0))) {
         if (now - labState.lastCountEpoch > 750) {
           labState.lastCountEpoch = now;
-          labManualAdd(6, 1, 0, `✅ Chặn nhiễu IMU Veto / Đổi hướng nhìn thành công!`);
+          labManualAdd(6, 1, 0, `Chặn nhiễu`);
         }
       }
     }

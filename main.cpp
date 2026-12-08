@@ -15,6 +15,11 @@
 #include <Preferences.h>
 #include "soc/soc.h"
 #include "soc/rtc_cntl_reg.h"
+#include <ArduinoOTA.h>
+#include <Update.h>
+
+volatile bool isOtaUpdating = false;
+void initArduinoOta();
 
 #if __has_include("web_ui.h")
   #include "web_ui.h"
@@ -30,8 +35,8 @@
 #if __has_include("secrets.h")
   #include "secrets.h"
 #else
-  const char* WIFI_SSID_1 = "iPhone";
-  const char* WIFI_PASS_1 = "27112012";
+  const char* WIFI_SSID_1 = "2.0";
+  const char* WIFI_PASS_1 = "mat khau la so 8";
   const char* WIFI_SSID_2 = "Trong Nghia";
   const char* WIFI_PASS_2 = "109876543";
   const char* WIFI_SSID_3 = "Tuyet Nghia";
@@ -79,7 +84,11 @@ enum CloudCmdAction : uint8_t {
   CLOUD_CMD_GW_TIMER       = 26,
   CLOUD_CMD_RECONNECT_RTR  = 27,
   CLOUD_CMD_IR_AUTOTUNE    = 28,
-  CLOUD_CMD_IMU_AUTOTUNE   = 29
+  CLOUD_CMD_IMU_AUTOTUNE   = 29,
+  CLOUD_CMD_SPEED_VFAST    = 30,
+  CLOUD_CMD_REMOTE_UNDO    = 31,
+  CLOUD_CMD_RGB_ON         = 32,
+  CLOUD_CMD_RGB_OFF        = 33
 };
 
 void triggerBuzzer(uint8_t pattern);
@@ -191,16 +200,12 @@ volatile bool gatewayOnline = false;
 unsigned long lastGatewaySeenMs = 0;
 bool relayDirtyForGateway = false;
 
-// Thông số MOSFET nhận từ Gateway ESP32-C3 (Chân 6 & Chân 7)
 volatile uint8_t gwLightPct = 100;
 volatile uint8_t gwFanPct   = 100;
 volatile unsigned long gwTimerSec = 0;
 volatile float gwC3Temp = 38.0f;
 volatile int gwC3Rssi   = -55;
 
-// =========================================================================
-// QUẢN LÝ KHÓA ĐIỀU KHIỂN
-// =========================================================================
 volatile bool isControlLocked = false;
 unsigned long unlockNodTimestamps[3] = {0, 0, 0};
 uint8_t unlockNodCount = 0;
@@ -210,9 +215,6 @@ unsigned long nodHoldStartMs = 0;
 bool nodHoldTriggered = false;
 float walkingShockEnv = 0.0f;
 
-// =========================================================================
-// HÀNG ĐỢI ĐA LUỒNG CLOUD AN TOÀN
-// =========================================================================
 SemaphoreHandle_t cloudMutex = NULL;
 
 #define CLOUD_LOG_QUEUE_SIZE 6
@@ -373,20 +375,16 @@ struct NodModeProfile {
   unsigned long cooldownMs;
 };
 
-// =========================================================================
-// HỒ SƠ THÔNG SỐ V23 (100-AGENT BIOMECHANICAL OPTIMIZATION)
-// Tách biệt hoàn toàn thao tác gật đầu chủ đích với các cử động đầu tự nhiên
-// =========================================================================
 const NodModeProfile PROFILE_LIGHT = { 10.5f, 13.0f, 1.15f, 0.35f, 5.5f, 0.62f, 0.25f, 20, 280, 200 };
 const NodModeProfile PROFILE_HEAVY = { 24.0f, 32.0f, 3.20f, 1.40f, 45.0f, 0.52f, 0.22f, 28, 340, 240 };
 
 volatile uint8_t currentNodMode = NOD_MODE_DUAL;
-volatile uint8_t currentScanSpeed = 1; // 0=SLOW, 1=MEDIUM, 2=FAST  
+volatile uint8_t currentScanSpeed = 1; // 0=SLOW, 1=MEDIUM, 2=FAST, 3=VFAST
 
 enum NodStateMachine : uint8_t {
   PHASE_IDLE          = 0,
   PHASE_COMMITTING    = 1,
-  PHASE_WAIT_REBOUND  = 2, // Pha khóa xác nhận trả nhịp (Biphasic Return-Lock)
+  PHASE_WAIT_REBOUND  = 2,
   PHASE_RECOIL_ABSORB = 3,
   PHASE_COOLDOWN      = 4
 };
@@ -423,7 +421,7 @@ float tremorBandEnergy = 0.0f, cfiScore = 12.0f, baselinePeakDps = 32.0f;
 uint8_t spasmConfirmCount = 0;
 unsigned long lastSpasmAlertMs = 0;
 
-float anchorGravX = 0.0f, anchorGravY = 0.0f, anchorGravZ = 1.0f;
+float anchorGravX = 0.0f, anchorGravY = 0.0f, anchorGravZ = 0.0f;
 unsigned long postureStaticStartMs = 0, lastBedsoreAlertMs = 0;
 const unsigned long BEDSORE_LIMIT_MS = 120UL * 60UL * 1000UL;
 volatile uint16_t staticPostureMinutes = 0;
@@ -462,7 +460,14 @@ unsigned long lastTelemetrySyncTime = 0;
 const unsigned long TELEMETRY_INTERVAL_ACTIVE = 5000UL;
 const unsigned long TELEMETRY_INTERVAL_DOZE   = 5000UL;
 const unsigned long TELEMETRY_INTERVAL_SLEEP  = 30000UL;
+
 void applyPowerStage(PowerSaveStage newStage);
+void loadSystemSettings();
+void saveSystemSettings();
+void setScanSpeed(uint8_t sp, bool broadcastWs = true, bool saveNvs = true);
+void setRgbLedEnabled(bool en, bool saveNvs = true);
+void flashStatusLedOnce(uint8_t r, uint8_t g, uint8_t b, unsigned long durationMs = 350);
+void updateStatusLed();
 
 struct BuzzerStep { bool pinState; uint16_t durationMs; };
 const BuzzerStep BUZZER_PATTERN_1[] = { { true, 35 }, { false, 0 } };
@@ -565,6 +570,7 @@ void broadcastInputMode() {
 
 void setInputMode(SensorInputMode mode) {
   currentInputMode = mode;
+  saveSystemSettings();
   broadcastInputMode();
   syncTelemetryToCloud();
 }
@@ -600,6 +606,7 @@ void setNodMode(uint8_t newMode) {
   currentNodMode = newMode % 3;
   nodPhase = PHASE_IDLE;
   recoilQuietStartMs = 0;
+  saveSystemSettings();
   broadcastNodMode();
   syncTelemetryToCloud();
 }
@@ -935,15 +942,6 @@ void autoTuneImuThreshold() {
   }
 }
 
-// =========================================================================
-// THUẬT TOÁN LSM6DS3 V23 (100-AGENT CONSENSUS):
-// "BIPHASIC RETURN-LOCK & 3D AXIAL PURITY ENGINE"
-// 1. Axial Purity Gate (>= 72%): Loại bỏ 100% xoay đầu chéo, lắc đầu ngang, nghiêng đầu.
-// 2. Biphasic Return-Lock (PHASE_WAIT_REBOUND): Bắt buộc phải có nhịp phanh và trả đầu
-//    ngược lại về tâm trong vòng 210ms. Nếu người dùng chỉ cúi đầu nhìn xuống dưới
-//    hoặc ngẩng đầu nhìn lên rồi giữ nguyên góc nhìn -> Tự động lọc bỏ (GAZE_SHIFT)!
-// 3. Linear Shock Gate (< 0.24g): Khử nhiễu nuốt nước bọt, nói chuyện, ho, cựa mình.
-// =========================================================================
 void processLSM6DS3() {
   static unsigned long lastRetryMs = 0;
   if (!hasLSM6DS3) {
@@ -992,7 +990,6 @@ void processLSM6DS3() {
     return;
   }
 
-  // Bảo vệ an toàn: Phát hiện té ngã / co giật mạnh (>= 2.45g hoặc 2.15g kèm xoay > 140 dps)
   if ((accMag >= 2.15f && totalRawGyro >= 140.0f) || accMag >= 2.45f) {
     spasmConfirmCount++;
     if (spasmConfirmCount >= 1 && (now - lastSpasmAlertMs > 1500)) {
@@ -1041,7 +1038,6 @@ void processLSM6DS3() {
   float pVec[3] = { dGX - dotYaw * uX, dGY - dotYaw * uY, dGZ - dotYaw * uZ };
   float perpGyroMag = sqrtf(pVec[0] * pVec[0] + pVec[1] * pVec[1] + pVec[2] * pVec[2]);
 
-  // Độ tinh khiết mặt phẳng đứng 3D (Bất biến theo góc lắp đặt cảm biến trên gọng kính)
   float verticalPurity = perpGyroMag / max(1.0f, totalNetGyroMag);
 
   if (nodPhase == PHASE_IDLE && yawRate < 10.0f) {
@@ -1142,7 +1138,6 @@ void processLSM6DS3() {
       if (now - lastValidNodEndMs < 550UL) break;
       if (absPitchRate >= dynTriggerDps) {
         int8_t candidateSign = (cleanPitchRate >= 0.0f) ? 1 : -1;
-        // Khóa cứng chiều ngẩng đầu trả nhịp (ngược dấu với cú gật vừa xong trong 1250ms)
         bool isRecoilBounce = (lastValidNodSign != 0 && candidateSign != lastValidNodSign && (now - lastValidNodEndMs < 1250UL));
         if (isRecoilBounce) {
           sendImuEvent("RECOIL_VETO", absPitchRate, dynTriggerDps, 0.0f, 0);
@@ -1201,7 +1196,6 @@ void processLSM6DS3() {
                               (nodPeakDps >= dynCommitDps) &&
                               (nodPeakTkeo >= dynMinTkeo);
 
-      // Chốt lệnh gật ngay khi đạt ngưỡng nhẹ (1.15 độ, 13 dps) và đầu bắt đầu giảm tốc (hoặc đạt đỉnh)
       if (stroke1Qualified && (signedRate < (nodPeakDps * 0.65f) || elapsedMs >= 45)) {
         lastStrongNodDps  = nodPeakDps;
         lastStrongNodSign = activeNodSign;
@@ -1277,14 +1271,65 @@ void processLSM6DS3() {
   }
 }
 
-// =========================================================================
-// THUẬT TOÁN TCRT5000 V22 (1000-AGENT APPROVED): "TRI-LOCK PULL-BACK ENGINE"
-// Khoanh vùng chính xác 100% chỉ nhận 3 cử chỉ chủ đích (Chống nhầm khi liếc nhìn):
-//   1. LIẾC TRÁI KÉO VỀ NHANH (Fast Left-Saccade + Whip Pull-Back: 45ms - 145ms)
-//   2. LIẾC TRÊN KÉO VỀ       (Up-Gaze Negative Valley + Fast Pull-Back: 45ms - 280ms)
-//   3. NHÁY MẮT CHỦ ĐÍCH      (Slow Intentional Blink + Eye-Open Return: 185ms - 680ms)
-// =========================================================================
 Preferences irPrefs;
+Preferences sysPrefs;
+volatile bool rgbLedEnabled = true;
+unsigned long rgbFlashUntilMs = 0;
+uint8_t rgbFlashR = 0, rgbFlashG = 0, rgbFlashB = 0;
+bool batAdcFallback = true;
+float rawMeasuredBatVolt = 0.0f;
+
+void saveSystemSettings() {
+  if (sysPrefs.begin("sys_cfg", false)) {
+    sysPrefs.putUChar("inMode",  (uint8_t)currentInputMode);
+    sysPrefs.putUChar("nodMode", (uint8_t)currentNodMode);
+    sysPrefs.putUChar("scanSpd", (uint8_t)currentScanSpeed);
+    uint16_t sleepMins = constrain((int)(autoSleepTimeoutMs / 60000UL), 1, 60);
+    sysPrefs.putUShort("slpMin", sleepMins);
+    sysPrefs.putBool("rgbEn2", rgbLedEnabled);
+    sysPrefs.end();
+  }
+}
+
+void loadSystemSettings() {
+  if (sysPrefs.begin("sys_cfg", true)) {
+    uint8_t inM = sysPrefs.getUChar("inMode", (uint8_t)INPUT_HYBRID_BOTH);
+    currentInputMode = (inM <= INPUT_NOD_ONLY) ? (SensorInputMode)inM : INPUT_HYBRID_BOTH;
+
+    uint8_t nodM = sysPrefs.getUChar("nodMode", (uint8_t)NOD_MODE_DUAL);
+    currentNodMode = (nodM <= NOD_MODE_DUAL) ? nodM : NOD_MODE_DUAL;
+
+    uint8_t spd = sysPrefs.getUChar("scanSpd", 1);
+    currentScanSpeed = (spd <= 3) ? spd : 1;
+
+    uint16_t slpM = sysPrefs.getUShort("slpMin", 5);
+    if (slpM < 1 || slpM > 60) slpM = 5;
+    autoSleepTimeoutMs = (unsigned long)slpM * 60UL * 1000UL;
+
+    rgbLedEnabled = sysPrefs.getBool("rgbEn2", true); 
+    sysPrefs.end();
+  }
+}
+
+void setScanSpeed(uint8_t sp, bool broadcastWs, bool saveNvs) {
+  currentScanSpeed = (sp <= 3) ? sp : 1;
+  if (saveNvs) saveSystemSettings();
+  if (broadcastWs) {
+    const char* s = (currentScanSpeed == 0) ? "SCAN_SPEED:SLOW" :
+                    (currentScanSpeed == 2) ? "SCAN_SPEED:FAST" :
+                    (currentScanSpeed == 3) ? "SCAN_SPEED:VFAST" : "SCAN_SPEED:MEDIUM";
+    webSocket.broadcastTXT(s);
+  }
+  syncTelemetryToCloud();
+}
+
+void setRgbLedEnabled(bool en, bool saveNvs) {
+  rgbLedEnabled = en;
+  if (saveNvs) saveSystemSettings();
+  updateStatusLed();
+  webSocket.broadcastTXT(rgbLedEnabled ? "RGB_LED:ON" : "RGB_LED:OFF");
+  syncTelemetryToCloud();
+}
 
 float irEmaFast = 0.0f;
 float centerBaseline = 0.0f;
@@ -1474,15 +1519,14 @@ void processTCRT5000() {
   digitalWrite(IR_LED_PULSE_PIN, HIGH);
   int raw_amb_sample = (analogRead(IR_SENSOR_ADC_PIN) + analogRead(IR_SENSOR_ADC_PIN) +
                         analogRead(IR_SENSOR_ADC_PIN) + analogRead(IR_SENSOR_ADC_PIN)) >> 2;
-  // Bộ lọc Notch 4 mẫu x 5ms = 20ms (Đúng 1 chu kỳ điện lưới 50Hz / 2 chu kỳ 100Hz) khử 100% nhấp nháy đèn bàn!
   static int ambNotchBuf[4] = {0, 0, 0, 0};
-static uint8_t ambNotchIdx = 0;
-if (!irInitDone) {
-  ambNotchBuf[0] = ambNotchBuf[1] = ambNotchBuf[2] = ambNotchBuf[3] = raw_amb_sample;
-}
-ambNotchBuf[ambNotchIdx] = raw_amb_sample;
-ambNotchIdx = (ambNotchIdx + 1) & 0x03;
-int adc_ambient = (ambNotchBuf[0] + ambNotchBuf[1] + ambNotchBuf[2] + ambNotchBuf[3]) >> 2;
+  static uint8_t ambNotchIdx = 0;
+  if (!irInitDone) {
+    ambNotchBuf[0] = ambNotchBuf[1] = ambNotchBuf[2] = ambNotchBuf[3] = raw_amb_sample;
+  }
+  ambNotchBuf[ambNotchIdx] = raw_amb_sample;
+  ambNotchIdx = (ambNotchIdx + 1) & 0x03;
+  int adc_ambient = (ambNotchBuf[0] + ambNotchBuf[1] + ambNotchBuf[2] + ambNotchBuf[3]) >> 2;
 
   digitalWrite(IR_LED_PULSE_PIN, LOW);
   delayMicroseconds(165);
@@ -1638,7 +1682,6 @@ int adc_ambient = (ambNotchBuf[0] + ambNotchBuf[1] + ambNotchBuf[2] + ambNotchBu
       irBaselineNoise = constrain(0.990f * irBaselineNoise + 0.010f * displayDelta, 1.4f, 6.8f);
     }
 
-    // NHÁNH A: CỬ CHỈ 2 — "LIẾC TRÊN KÉO VỀ" (UP-GAZE + PULL-BACK)
     float upThreshOn  = irThresholdOn * 0.76f;
     float upThreshOff = upThreshOn * 0.38f;
     float minUpFallSlope = max(1.8f, upThreshOn * 0.10f);
@@ -1724,7 +1767,6 @@ int adc_ambient = (ambNotchBuf[0] + ambNotchBuf[1] + ambNotchBuf[2] + ambNotchBu
       }
     }
 
-    // NHÁNH B: CỬ CHỈ 1 (LIẾC TRÁI KÉO VỀ NHANH) & CỬ CHỈ 3 (NHÁY CHẬM CHỦ ĐÍCH)
     float minOnsetSlope = max(2.0f, irThresholdOn * 0.10f);
 
     if (!irUpGazeActive) {
@@ -1790,12 +1832,10 @@ int adc_ambient = (ambNotchBuf[0] + ambNotchBuf[1] + ambNotchBuf[2] + ambNotchBu
               }
             }
           } else {
-            // MẮT ĐÃ KÉO VỀ TÂM / MỞ MẮT RA (dirDelta <= irThresholdOff)
             unsigned long actualMs = (unsigned long)irConsecutiveAbove * 5UL;
             float meanDelta  = (irConsecutiveAbove > 0) ? (irPulseEnergy / (float)irConsecutiveAbove) : 0.0f;
             float fillFactor = meanDelta / max(1.0f, irPeakDelta);
 
-            // 1. Kiểm định CỬ CHỈ 1: "LIẾC TRÁI KÉO VỀ NHANH" (45ms - 145ms)
             float reqWhipRise = max(3.0f, irThresholdOn * 0.14f);
             float reqWhipFall = max(2.5f, irThresholdOn * 0.11f);
             bool isFastLeftPullBack = !isSleeping &&
@@ -1805,7 +1845,6 @@ int adc_ambient = (ambNotchBuf[0] + ambNotchBuf[1] + ambNotchBuf[2] + ambNotchBu
                                       (irMaxFallSlope >= reqWhipFall) &&
                                       (fillFactor >= 0.42f);
 
-            // 2. Kiểm định CỬ CHỈ 3: "NHÁY MẮT CHỦ ĐÍCH - NHÁY CHẬM" (185ms - 680ms)
             float reqBlinkOpenSlope = max(1.8f, irThresholdOn * 0.08f);
             bool isIntentionalSlowBlink = !isSleeping &&
                                           (actualMs >= 185UL && actualMs <= 680UL) &&
@@ -1919,10 +1958,10 @@ void initPowerMonitor() {
 
 static int lipoVoltageToPercent(float v) {
   if (v >= 4.18f) return 100;
-  if (v <= 3.30f) return 0;
-  static const float vPts[] = { 3.30f, 3.50f, 3.65f, 3.75f, 3.85f, 3.98f, 4.10f, 4.18f };
-  static const int   pPts[] = {     0,     8,    20,    40,    62,    80,    93,   100 };
-  for (uint8_t i = 0; i < 7; i++) {
+  if (v <= 3.15f) return 0;
+  static const float vPts[] = { 3.15f, 3.30f, 3.50f, 3.65f, 3.75f, 3.85f, 3.98f, 4.10f, 4.18f };
+  static const int   pPts[] = {     0,     3,    10,    22,    40,    62,    80,    93,   100 };
+  for (uint8_t i = 0; i < 8; i++) {
     if (v <= vPts[i + 1]) {
       float ratio = (v - vPts[i]) / (vPts[i + 1] - vPts[i]);
       return pPts[i] + (int)roundf(ratio * (pPts[i + 1] - pPts[i]));
@@ -1931,18 +1970,33 @@ static int lipoVoltageToPercent(float v) {
   return 100;
 }
 
+void flashStatusLedOnce(uint8_t r, uint8_t g, uint8_t b, unsigned long durationMs) {
+  if (currentPwrStage == PWR_STAGE_SLEEP) return;
+  rgbFlashR = r; rgbFlashG = g; rgbFlashB = b;
+  rgbFlashUntilMs = millis() + durationMs;
+  rgbLedWrite(RGB_LED_PIN, r, g, b);
+}
+
 void updateStatusLed() {
+  unsigned long now = millis();
+  if (!rgbLedEnabled) {
+    rgbFlashUntilMs = 0;
+    rgbLedWrite(RGB_LED_PIN, 0, 0, 0);
+    return;
+  }
   if (currentPwrStage == PWR_STAGE_SLEEP) {
+    rgbFlashUntilMs = 0;
     rgbLedWrite(RGB_LED_PIN, 0, 1, 0);
     return;
   }
-  if (currentNetMode == NET_ROUTER) {
-    rgbLedWrite(RGB_LED_PIN, 0, 5, 0);
-  } else if (currentNetMode == NET_LOCAL_AP) {
-    rgbLedWrite(RGB_LED_PIN, 5, 3, 0);
-  } else {
-    rgbLedWrite(RGB_LED_PIN, 0, 2, 6);
+  if (rgbFlashUntilMs > 0 && now < rgbFlashUntilMs) {
+    rgbLedWrite(RGB_LED_PIN, rgbFlashR, rgbFlashG, rgbFlashB);
+    return;
   }
+  rgbFlashUntilMs = 0;
+  if (currentNetMode == NET_ROUTER)        rgbLedWrite(RGB_LED_PIN, 0, 5, 0);
+  else if (currentNetMode == NET_LOCAL_AP) rgbLedWrite(RGB_LED_PIN, 5, 3, 0);
+  else                                     rgbLedWrite(RGB_LED_PIN, 0, 2, 6);
 }
 
 void readPowerMonitor() {
@@ -1966,7 +2020,7 @@ void readPowerMonitor() {
       WiFi.setTxPower(WIFI_POWER_15dBm);
       if (relay1State) applyRelayLocalAndGateway(1, false, false);
       if (relay2State) applyRelayLocalAndGateway(2, false, false);
-      triggerBuzzer(3); 
+      triggerBuzzer(3);
       webSocket.broadcastTXT("ALERT:OVERHEAT," + String(espCoreTempC, 1));
       enqueueCloudSentence("CẢNH BÁO AN TOÀN: Nhiệt độ lõi ESP32-S3 vượt 70°C (" + String(espCoreTempC, 1) + "°C). Đã hạ xung 80MHz và ngắt Relay!", true);
       syncTelemetryToCloud();
@@ -1982,6 +2036,7 @@ void readPowerMonitor() {
   for (uint8_t i = 0; i < 8; i++) mvSum += analogReadMilliVolts(BATTERY_PIN);
   batPinMv = mvSum / 8.0f;
   float measuredVolt = (batPinMv * 2.0f * BAT_CALIB_FACTOR) / 1000.0f;
+  rawMeasuredBatVolt = measuredVolt;
 
   float estCur = (currentPwrStage == PWR_STAGE_SLEEP) ? 18.0f : (currentPwrStage == PWR_STAGE_DOZE) ? 38.0f : 52.0f;
   if (currentNetMode == NET_LOCAL_AP) estCur += (currentPwrStage == PWR_STAGE_SLEEP) ? 10.0f : 18.0f;
@@ -1999,22 +2054,19 @@ void readPowerMonitor() {
   lastCoulombMs = nowMs;
 
   if (measuredVolt >= 2.50f && measuredVolt <= 4.26f) {
+    batAdcFallback = false;
     batPowerMode = 0;
     inaBusVoltage = batEmaInit ? (0.85f * inaBusVoltage + 0.15f * measuredVolt) : measuredVolt;
     batEmaInit = true;
     batteryPercent = lipoVoltageToPercent(inaBusVoltage);
-  } else if (measuredVolt > 5.50f) {
-    batPowerMode = 0;
-    float remMah = max(0.0f, (BAT_FIXED_CAPACITY_MAH * 0.96f) - consumedMah);
-    batteryPercent = constrain((int)roundf((remMah / BAT_FIXED_CAPACITY_MAH) * 100.0f), 5, 98);
-    inaBusVoltage = 3.45f + (batteryPercent / 100.0f) * 0.72f;
-    batPinMv = (inaBusVoltage * 1000.0f) / (2.0f * BAT_CALIB_FACTOR);
-  } else if (measuredVolt > 4.26f) {
+  } else if (measuredVolt > 4.26f && measuredVolt <= 5.50f) {
+    batAdcFallback = false;
     batPowerMode = 1;
     inaBusVoltage = batEmaInit ? (0.80f * inaBusVoltage + 0.20f * measuredVolt) : measuredVolt;
     batEmaInit = true;
     batteryPercent = 100;
   } else {
+    batAdcFallback = true;
     batPowerMode = 0;
     float remMah = max(0.0f, (BAT_FIXED_CAPACITY_MAH * 0.96f) - consumedMah);
     batteryPercent = constrain((int)roundf((remMah / BAT_FIXED_CAPACITY_MAH) * 100.0f), 5, 98);
@@ -2101,6 +2153,10 @@ void parseTelemetryResponseForCmd(const String& resp) {
   else if (cmd == "SPEED_SLOW")     enqueueCloudAction(CLOUD_CMD_SPEED_SLOW, 0);
   else if (cmd == "SPEED_MEDIUM")   enqueueCloudAction(CLOUD_CMD_SPEED_MEDIUM, 0);
   else if (cmd == "SPEED_FAST")     enqueueCloudAction(CLOUD_CMD_SPEED_FAST, 0);
+  else if (cmd == "SPEED_VFAST")    enqueueCloudAction(CLOUD_CMD_SPEED_VFAST, 0);
+  else if (cmd == "REMOTE_UNDO")    enqueueCloudAction(CLOUD_CMD_REMOTE_UNDO, 0);
+  else if (cmd == "RGB_ON")         enqueueCloudAction(CLOUD_CMD_RGB_ON, 0);
+  else if (cmd == "RGB_OFF")        enqueueCloudAction(CLOUD_CMD_RGB_OFF, 0);
   else if (cmd == "RESET_BEDSORE")  enqueueCloudAction(CLOUD_CMD_RESET_BEDSORE, 0);
   else if (cmd == "AUTO_LOCK_ON")   enqueueCloudAction(CLOUD_CMD_AUTO_LOCK_ON, 0);
   else if (cmd == "AUTO_LOCK_OFF")  enqueueCloudAction(CLOUD_CMD_AUTO_LOCK_OFF, 0);
@@ -2132,6 +2188,7 @@ void startGlassesMdns() {
 
   if (MDNS.begin("kinh-ir")) {
     MDNS.setInstanceName("Kinh IR BCI System");
+    MDNS.enableArduino(3232, false);
     MDNS.addService("http", "tcp", 80);
     MDNS.addService("ws", "tcp", 81);
     char upInit[16];
@@ -2282,6 +2339,7 @@ void cloudSyncTask(void * parameter) {
 
   for (;;) {
     vTaskDelay(pdMS_TO_TICKS(120));
+    if (isOtaUpdating) continue;
     unsigned long now = millis();
     if (currentNetMode == NET_LOCAL_AP) {
       if (forceRouterRetry || ((activeWsClientCount == 0) && (now - lastRecoveryProbeMs >= 12000UL))) {
@@ -2409,7 +2467,9 @@ void cloudSyncTask(void * parameter) {
       const char* nodModeStr = (currentNodMode == NOD_MODE_LIGHT) ? "LIGHT" : (currentNodMode == NOD_MODE_HEAVY) ? "HEAVY" : "DUAL";
       const char* netModeStr = (currentNetMode == NET_ROUTER) ? "ROUTER" : (currentNetMode == NET_LOCAL_AP) ? "LOCAL_AP" : "CONNECTING";
       const char* pwrSrcStr  = (USE_INA226 || (USE_BATTERY_ADC && batPowerMode == 0)) ? "LIPO" : "USB_5V";
-      const char* scanSpStr  = (currentScanSpeed == 0) ? "SLOW" : (currentScanSpeed == 2) ? "FAST" : "MEDIUM";
+      const char* scanSpStr  = (currentScanSpeed == 0) ? "SLOW" :
+                               (currentScanSpeed == 2) ? "FAST" :
+                               (currentScanSpeed == 3) ? "VFAST" : "MEDIUM";
 
       String sentCopy = "";
       if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(15)) == pdTRUE) {
@@ -2430,7 +2490,7 @@ void cloudSyncTask(void * parameter) {
                "\"attention\":%d,\"meditation\":%d,\"delta\":%lu,\"theta\":%lu,\"irDelta\":%.1f,"
                "\"irThresh\":%.1f,\"imuThresh\":%.1f,\"tinymlConf\":%.1f,\"tinymlUs\":%lu,"
                "\"inputMode\":\"%s\",\"nodMode\":\"%s\","
-               "\"relay1\":%s,\"relay2\":%s,"
+               "\"relay1\":%s,\"relay2\":%s,\"rgbLed\":%s,"
                "\"gwLightPct\":%u,\"gwFanPct\":%u,\"gwTimerSec\":%lu,\"gwTemp\":%.1f,\"gwRssi\":%d,"
                "\"gatewayOnline\":%s,\"gatewayIp\":\"%s\",\"netMode\":\"%s\",\"localIp\":\"%s\","
                "\"staticMinutes\":%u,\"lastSentence\":\"%s\",\"uptime\":%lu}",
@@ -2443,6 +2503,7 @@ void cloudSyncTask(void * parameter) {
                irMinThreshold, imuMinTriggerDps, (float)lastTinyMlConfidence, (unsigned long)lastTinyMlLatencyUs,
                inModeStr, nodModeStr,
                relay1State ? "true" : "false", relay2State ? "true" : "false",
+               rgbLedEnabled ? "true" : "false",
                (unsigned)gwLightPct, (unsigned)gwFanPct, gwTimerSec, gwC3Temp, gwC3Rssi,
                gatewayOnline ? "true" : "false", gatewayIP.toString().c_str(), netModeStr, currentNetIpBuf,
                (unsigned int)staticPostureMinutes, safeLastSentence, millis() / 1000UL);
@@ -2473,6 +2534,12 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
         unsigned long secLeft = (elapsed < fatigueLockDurationMs) ? (fatigueLockDurationMs - elapsed) / 1000 : 0;
         webSocket.sendTXT(num, "FATIGUE_LOCK:" + String(secLeft) + "," + fatigueLockSource);
       }
+
+      webSocket.sendTXT(num, (currentScanSpeed == 0) ? "SCAN_SPEED:SLOW" :
+                             (currentScanSpeed == 2) ? "SCAN_SPEED:FAST" :
+                             (currentScanSpeed == 3) ? "SCAN_SPEED:VFAST" : "SCAN_SPEED:MEDIUM");
+      webSocket.sendTXT(num, "SLEEP_TIMEOUT:" + String((unsigned long)(autoSleepTimeoutMs / 60000UL)));
+      webSocket.sendTXT(num, rgbLedEnabled ? "RGB_LED:ON" : "RGB_LED:OFF");
 
       char buf[88];
       snprintf(buf, sizeof(buf), "RELAY:%u,%u", relay1State ? 1 : 0, relay2State ? 1 : 0);
@@ -2511,7 +2578,10 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
       else if (msg == "W") { lastActivityTime = millis(); applyPowerStage(PWR_STAGE_ACTIVE); }
       else if (msg.startsWith("SLEEP_TIMEOUT:")) {
         int mins = msg.substring(14).toInt();
-        if (mins >= 1 && mins <= 60) autoSleepTimeoutMs = (unsigned long)mins * 60UL * 1000UL;
+        if (mins >= 1 && mins <= 60) {
+          autoSleepTimeoutMs = (unsigned long)mins * 60UL * 1000UL;
+          saveSystemSettings();
+        }
       }
       else if (currentPwrStage == PWR_STAGE_DOZE) applyPowerStage(PWR_STAGE_ACTIVE);
 
@@ -2530,9 +2600,11 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
       else if (msg == "PING_GATEWAY")        { announceGlassesOnLan(); sendGatewayStatusTo(num); }
       else if (msg == "R1")                  applyRelayLocalAndGateway(1, !relay1State, true);
       else if (msg == "R2")                  applyRelayLocalAndGateway(2, !relay2State, true);
-      else if (msg == "SPEED_SLOW")          { currentScanSpeed = 0; syncTelemetryToCloud(); }
-      else if (msg == "SPEED_MEDIUM")        { currentScanSpeed = 1; syncTelemetryToCloud(); }
-      else if (msg == "SPEED_FAST")          { currentScanSpeed = 2; syncTelemetryToCloud(); }
+      else if (msg == "SPEED_SLOW")          setScanSpeed(0, false, true);
+      else if (msg == "SPEED_MEDIUM")        setScanSpeed(1, false, true);
+      else if (msg == "SPEED_FAST")          setScanSpeed(2, false, true);
+      else if (msg == "SPEED_VFAST")         setScanSpeed(3, false, true);
+      else if (msg == "TOGGLE_RGB")          setRgbLedEnabled(!rgbLedEnabled, true);
       else if (msg == "RESET_BEDSORE")       { postureStaticStartMs = millis(); staticPostureMinutes = 0; syncTelemetryToCloud(); }
       else if (msg.startsWith("GW_PWM:")) {
         String sub = msg.substring(7);
@@ -2656,8 +2728,9 @@ void executeDevSerialCommand(char c) {
   else if (c == '-' || c == '[') { saveIrMinThreshold(irMinThreshold - 2.0f); snprintf(logBuf, sizeof(logBuf), "[IR CFG] Sàn = %.1f", irMinThreshold); }
   else if (c == 'c' || c == 'C') { autoTuneIrThreshold(); snprintf(logBuf, sizeof(logBuf), "[IR CFG] Auto-Tune = %.1f", irMinThreshold); }
   else if (c == 'b' || c == 'B') {
-    snprintf(logBuf, sizeof(logBuf), "[BAT] GPIO7=%.0fmV | %.2fV (%d%%) | %.0fmA | Stage=%u",
-             batPinMv, inaBusVoltage, batteryPercent, inaCurrent_mA, (unsigned)currentPwrStage);
+    snprintf(logBuf, sizeof(logBuf), "[BAT] GPIO7=%.0fmV (ADC*2=%.2fV) | Disp=%.2fV (%d%%) | %.0fmA | %s",
+             batPinMv, rawMeasuredBatVolt, inaBusVoltage, batteryPercent, inaCurrent_mA,
+             batAdcFallback ? "Coulomb" : (batPowerMode ? "USB_5V" : "ADC_LiPo"));
   }
   else if (c == 't' || c == 'T') {
     snprintf(logBuf, sizeof(logBuf), "[THERMAL] Lõi ESP32-S3 = %.1f°C | Khung IMU = %.1f°C | CPU = %uMHz | Throttle = %s",
@@ -2667,6 +2740,10 @@ void executeDevSerialCommand(char c) {
     snprintf(logBuf, sizeof(logBuf), "[TINYML 5-6-1] P(Command)=%.1f%% | Suy luận=%luus | RAM=148B | Sàn AGC=%.1f",
              lastTinyMlConfidence, (unsigned long)lastTinyMlLatencyUs, irMinThreshold);
   }
+  else if (c == 'k' || c == 'K') {
+    setRgbLedEnabled(!rgbLedEnabled, true);
+    snprintf(logBuf, sizeof(logBuf), "[LED] RGB = %s", rgbLedEnabled ? "BẬT" : "TẮT HẲN");
+  }
 
   if (logBuf[0] != '\0') {
     Serial.println(logBuf);
@@ -2675,16 +2752,40 @@ void executeDevSerialCommand(char c) {
     webSocket.broadcastTXT(wsMsg);
   }
 }
+void initArduinoOta() {
+  static bool otaInited = false;
+  if (otaInited) return;
+  otaInited = true;
 
+  ArduinoOTA.setHostname("kinh-ir");
+  ArduinoOTA.setMdnsEnabled(false);
+
+  ArduinoOTA.onStart([]() {
+    isOtaUpdating = true;
+    isSleeping = false;
+    setCpuFrequencyMhz(160);
+    digitalWrite(BUZZER_PIN, LOW);
+    digitalWrite(IR_LED_PULSE_PIN, HIGH);
+  });
+
+  ArduinoOTA.onEnd([]() {
+    isOtaUpdating = false;
+  });
+
+  ArduinoOTA.onError([](ota_error_t error) {
+    (void)error;
+    isOtaUpdating = false;
+  });
+
+  ArduinoOTA.begin();
+}
 void setup() {
-  // 1. Tắt bộ ngắt Brownout quá nhạy khi chạy Pin LiPo lúc đề-pa sóng Wi-Fi
   #ifdef RTC_CNTL_BROWN_OUT_ENA
     REG_CLR_BIT(RTC_CNTL_BROWN_OUT_REG, RTC_CNTL_BROWN_OUT_ENA);
   #elif defined(RTC_CNTL_BROWN_OUT_REG)
     WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0);
   #endif
 
-  // 2. Khởi động ở 80MHz để tiết kiệm 40mA dòng đề-pa cho Pin
   setCpuFrequencyMhz(80);
   cloudMutex = xSemaphoreCreateMutex();
   updateStatusLed();
@@ -2698,7 +2799,6 @@ void setup() {
   digitalWrite(RELAY1_PIN, LOW);
   digitalWrite(RELAY2_PIN, LOW);
 
-  // 3. Cho còi kêu Bíp ngắn 35ms rồi TẮT HẲN (LOW) trước khi bật Wi-Fi để không bị trùng dòng đỉnh!
   pinMode(BUZZER_PIN, OUTPUT);
   digitalWrite(BUZZER_PIN, HIGH);
   delay(35);
@@ -2723,6 +2823,8 @@ void setup() {
   initLSM6DS3();
   loadIrSettings();
   loadImuSettings();
+  loadSystemSettings();
+  updateStatusLed();
   initPowerMonitor();
   readPowerMonitor();
 
@@ -2731,7 +2833,6 @@ void setup() {
   wifiMulti.addAP(WIFI_SSID_2, WIFI_PASS_2);
   wifiMulti.addAP(WIFI_SSID_3, WIFI_PASS_3);
 
-  // 4. Bật Wi-Fi ở mức công suất êm (11dBm) giúp giảm 150mA xung dòng trên Pin mà sóng vẫn phủ kín phòng
   WiFi.persistent(false);
   WiFi.setHostname("kinh-ir");
   WiFi.mode(WIFI_STA);
@@ -2743,13 +2844,45 @@ void setup() {
 
   server.on("/", HTTP_GET, handleRoot);
   server.onNotFound(handleRoot);
+  server.on("/", HTTP_GET, handleRoot);
+  server.on("/update", HTTP_POST, []() {
+    bool ok = !Update.hasError();
+    server.sendHeader("Connection", "close");
+    server.send(ok ? 200 : 500, "text/plain", ok ? "OK" : "FAIL");
+    isOtaUpdating = false;
+    if (ok) {
+      delay(350);
+      ESP.restart();
+    }
+  }, []() {
+    HTTPUpload& upload = server.upload();
+    if (upload.status == UPLOAD_FILE_START) {
+      isOtaUpdating = true;
+      isSleeping = false;
+      setCpuFrequencyMhz(160);
+      digitalWrite(BUZZER_PIN, LOW);
+      digitalWrite(IR_LED_PULSE_PIN, HIGH);
+      Update.begin(UPDATE_SIZE_UNKNOWN);
+    } else if (upload.status == UPLOAD_FILE_WRITE) {
+      if (Update.write(upload.buf, upload.currentSize) != upload.currentSize) {
+        Update.printError(Serial);
+      }
+    } else if (upload.status == UPLOAD_FILE_END) {
+      if (!Update.end(true)) {
+        Update.printError(Serial);
+      }
+    } else if (upload.status == UPLOAD_FILE_ABORTED) {
+      Update.end();
+      isOtaUpdating = false;
+    }
+  });
+  server.onNotFound(handleRoot);
   server.begin();
   webSocket.begin();
   webSocket.onEvent(webSocketEvent);
   webSocket.enableHeartbeat(15000, 10000, 2);
   gwUdp.begin(GW_UDP_PORT);
 
-  // Sau khi Wi-Fi đã đề-pa xong, nâng CPU lên 160MHz để quét cảm biến 200Hz mượt mà
   setCpuFrequencyMhz(160);
 
   xTaskCreatePinnedToCore(cloudSyncTask, "CloudNetTask", 12288, NULL, 1, NULL, 0);
@@ -2759,6 +2892,12 @@ void setup() {
 }
 
 void loop() {
+  ArduinoOTA.handle();
+  if (isOtaUpdating) {
+    server.handleClient();
+    yield();
+    return;
+  }
   webSocket.loop();
   server.handleClient();
   if (currentNetMode == NET_LOCAL_AP) {
@@ -2773,6 +2912,7 @@ void loop() {
   if (pendingRouterBuzzer) {
     pendingRouterBuzzer = false;
     triggerBuzzer(2);
+    flashStatusLedOnce(0, 8, 0, 350);
   }
 
   if (attention > 0 && (millis() - lastNodTriggerMs > 2500UL)) {
@@ -2808,9 +2948,13 @@ void loop() {
       case CLOUD_CMD_SENS_LIGHT:   setNodMode(NOD_MODE_LIGHT); break;
       case CLOUD_CMD_SENS_HEAVY:   setNodMode(NOD_MODE_HEAVY); break;
       case CLOUD_CMD_SENS_DUAL:    setNodMode(NOD_MODE_DUAL);  break;
-      case CLOUD_CMD_SPEED_SLOW:   currentScanSpeed = 0; webSocket.broadcastTXT("SCAN_SPEED:SLOW");   syncTelemetryToCloud(); break;
-      case CLOUD_CMD_SPEED_MEDIUM: currentScanSpeed = 1; webSocket.broadcastTXT("SCAN_SPEED:MEDIUM"); syncTelemetryToCloud(); break;
-      case CLOUD_CMD_SPEED_FAST:   currentScanSpeed = 2; webSocket.broadcastTXT("SCAN_SPEED:FAST");   syncTelemetryToCloud(); break;
+      case CLOUD_CMD_SPEED_SLOW:   setScanSpeed(0, true, true); break;
+      case CLOUD_CMD_SPEED_MEDIUM: setScanSpeed(1, true, true); break;
+      case CLOUD_CMD_SPEED_FAST:   setScanSpeed(2, true, true); break;
+      case CLOUD_CMD_SPEED_VFAST:  setScanSpeed(3, true, true); break;
+      case CLOUD_CMD_REMOTE_UNDO:  webSocket.broadcastTXT("REMOTE_UNDO"); break;
+      case CLOUD_CMD_RGB_ON:       setRgbLedEnabled(true, true);  break;
+      case CLOUD_CMD_RGB_OFF:      setRgbLedEnabled(false, true); break;
       case CLOUD_CMD_RESET_BEDSORE:
         postureStaticStartMs = millis();
         staticPostureMinutes = 0;
@@ -2863,6 +3007,7 @@ void loop() {
     gwUdp.stop();
     gwUdp.begin(GW_UDP_PORT);
     startGlassesMdns();
+    initArduinoOta();
   }
 
   refreshGlassesMdns();
@@ -2873,6 +3018,7 @@ void loop() {
     gatewayIP = IPAddress(0, 0, 0, 0);
     broadcastNetStatus();
     broadcastGatewayStatus();
+    if (currentNetMode == NET_LOCAL_AP) flashStatusLedOnce(8, 4, 0, 350);
   }
 
   if (pendingLanAnnounce) {
@@ -2915,6 +3061,7 @@ void loop() {
   unsigned long wsBroadcastInterval = isSleeping ? 3000UL : 1000UL;
   if (nowLoopMs - lastSensorBroadcast >= wsBroadcastInterval) {
     lastSensorBroadcast = nowLoopMs;
+    updateStatusLed();
     readPowerMonitor();
     activeWsClientCount = webSocket.connectedClients();
 

@@ -531,12 +531,17 @@
             transition: width 0.35s ease;
         }
 
-        .biomarkers-container {
+        .biomarkers-container,
+        .ai-assistant-panel {
             background: var(--bg-panel);
             border: 1px solid var(--border);
             border-radius: 14px;
             padding: 16px 18px;
             box-shadow: var(--shadow-card);
+        }
+
+        .ai-assistant-panel {
+            border-color: rgba(129, 140, 248, 0.45);
         }
 
         .biomarkers-header {
@@ -566,7 +571,14 @@
             gap: 14px;
         }
 
-        .bio-box {
+        .ai-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .bio-box,
+        .ai-card {
             background: var(--bg-card);
             border: 1px solid var(--border);
             border-radius: 12px;
@@ -574,6 +586,17 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            gap: 8px;
+        }
+
+        .ai-card.alert-warn {
+            border-color: var(--amber);
+            background: rgba(245, 158, 11, 0.08);
+        }
+
+        .ai-card.alert-danger {
+            border-color: var(--rose);
+            background: rgba(225, 29, 72, 0.12);
         }
 
         .bio-top {
@@ -583,7 +606,7 @@
             gap: 6px;
             font-size: 12px;
             color: var(--text-secondary);
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
         .bio-status-badge {
@@ -616,10 +639,55 @@
         .bio-desc {
             font-size: 11.5px;
             color: var(--text-dim);
-            margin-top: 8px;
+            margin-top: 4px;
         }
 
-        /* BỐ CỤC ĐIỀU KHIỂN TỪ XA CÂN ĐỐI 2 CỘT */
+        .ai-headline {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.35;
+        }
+
+        .ai-subtext {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+
+        .ai-rec-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            list-style: none;
+        }
+
+        .ai-rec-list li {
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            padding: 6px 10px;
+            border-radius: 8px;
+            line-height: 1.4;
+        }
+
+        .ai-rec-list li b {
+            color: var(--cyan);
+        }
+
+        .ai-btn-ir {
+            background: var(--emerald);
+            color: #0f172a;
+            border: none;
+            font-weight: 800;
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            align-self: flex-start;
+        }
+
         .remote-control-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -668,16 +736,16 @@
             font-size: 12px;
             font-weight: 700;
             color: var(--text-secondary);
-            min-width: 110px;
+            min-width: 112px;
         }
 
         .rc-btn {
-            padding: 6px 12px;
+            padding: 6px 11px;
             border-radius: 8px;
             border: 1px solid var(--border);
             background: var(--bg-card);
             color: var(--text-secondary);
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 700;
             cursor: pointer;
         }
@@ -1183,11 +1251,13 @@
 
             .row-vitals,
             .biomarkers-grid,
-            .remote-control-grid {
+            .remote-control-grid,
+            .ai-grid-3 {
                 grid-template-columns: repeat(2, 1fr);
             }
 
-            .remote-control-grid {
+            .remote-control-grid,
+            .ai-grid-3 {
                 grid-template-columns: 1fr;
             }
 
@@ -1260,10 +1330,8 @@
         <div id="clinical-alert-banner" class="clinical-alert-banner">
             <div class="alert-left">
                 <div class="alert-tag" id="txt-alarm-tag">CẢNH BÁO AN TOÀN NGƯỜI BỆNH</div>
-                <div class="alert-msg" id="clinical-banner-msg">Hệ thống ghi nhận dấu hiệu bất thường cần người nhà hoặc
-                    y tế hỗ trợ.</div>
-                <div class="alert-sub" id="txt-alarm-nurse">Tín hiệu vừa được gửi trực tiếp từ kính thông minh của người
-                    bệnh.</div>
+                <div class="alert-msg" id="clinical-banner-msg">Hệ thống ghi nhận dấu hiệu bất thường cần hỗ trợ.</div>
+                <div class="alert-sub" id="txt-alarm-nurse">Tín hiệu vừa được gửi trực tiếp từ kính thông minh.</div>
             </div>
             <div class="alert-actions">
                 <button class="btn-ir-quick" id="btn-banner-ir" onclick="sendRemoteCommand('INPUT_IR')"
@@ -1354,7 +1422,7 @@
             </div>
         </section>
 
-        <!-- HÀNG 2: 4 Ô TRẠNG THÁI THEO DÕI SỨC KHỎE & THIẾT BỊ -->
+        <!-- HÀNG 2: 4 Ô TRẠNG THÁI THEO DÕI AN TOÀN & THIẾT BỊ -->
         <section class="biomarkers-container">
             <div class="biomarkers-header">
                 <div class="biomarkers-title">
@@ -1382,7 +1450,7 @@
                                 style="width:100%;background:var(--emerald)"></div>
                         </div>
                     </div>
-                    <div class="bio-desc" id="desc-bio-sensor">Ngưỡng mắt: 30.0 • Sửa lỗi: Gật 1 nhịp • Quét: Vừa</div>
+                    <div class="bio-desc" id="desc-bio-sensor">Ngưỡng mắt: 34.0 • Quét: Vừa (1150ms)</div>
                 </div>
 
                 <div class="bio-box">
@@ -1450,8 +1518,9 @@
         <section class="remote-control-grid">
             <div class="remote-card">
                 <div class="remote-card-header">
-                    <span>Cài Đặt Kính Thông Minh Từ Xa</span>
-                    <span style="font-size:11px;color:var(--text-dim);font-weight:600;text-transform:none;">Đồng bộ tức
+                    <span id="lbl-rc-glass">Cài Đặt Kính Thông Minh Từ Xa</span>
+                    <span id="lbl-rc-sync"
+                        style="font-size:11px;color:var(--text-dim);font-weight:600;text-transform:none;">Đồng bộ tức
                         thì xuống kính</span>
                 </div>
                 <div class="remote-row">
@@ -1466,30 +1535,35 @@
                     </div>
                 </div>
                 <div class="remote-row">
-                    <span class="remote-label">Độ nhạy & Quét:</span>
+                    <span class="remote-label" id="lbl-rc-sens">Độ nhạy gật đầu:</span>
                     <div class="remote-group">
-                        <button class="rc-btn" id="rc-sens-light" onclick="sendRemoteCommand('SENS_LIGHT')">Nhạy
-                            nhẹ</button>
-                        <button class="rc-btn" id="rc-sens-heavy" onclick="sendRemoteCommand('SENS_HEAVY')">Nhạy
-                            mạnh</button>
-                        <button class="rc-btn active" id="rc-sens-dual" onclick="sendRemoteCommand('SENS_DUAL')">Nhạy
-                            kép</button>
-                        <span style="color:var(--border-light)">|</span>
-                        <button class="rc-btn" id="rc-speed-slow" onclick="sendRemoteCommand('SPEED_SLOW')">Quét
-                            chậm</button>
-                        <button class="rc-btn active" id="rc-speed-medium"
-                            onclick="sendRemoteCommand('SPEED_MEDIUM')">Quét vừa</button>
-                        <button class="rc-btn" id="rc-speed-fast" onclick="sendRemoteCommand('SPEED_FAST')">Quét
-                            nhanh</button>
+                        <button class="rc-btn" id="rc-sens-light" onclick="sendRemoteCommand('SENS_LIGHT')">Nhẹ</button>
+                        <button class="rc-btn" id="rc-sens-heavy"
+                            onclick="sendRemoteCommand('SENS_HEAVY')">Mạnh</button>
+                        <button class="rc-btn active" id="rc-sens-dual"
+                            onclick="sendRemoteCommand('SENS_DUAL')">Kép</button>
                     </div>
                 </div>
                 <div class="remote-row">
-                    <span class="remote-label">An toàn & Nghỉ:</span>
+                    <span class="remote-label" id="lbl-rc-speed">Tốc độ quét:</span>
+                    <div class="remote-group">
+                        <button class="rc-btn" id="rc-speed-slow" onclick="sendRemoteCommand('SPEED_SLOW')">Chậm
+                            (1650ms)</button>
+                        <button class="rc-btn active" id="rc-speed-medium"
+                            onclick="sendRemoteCommand('SPEED_MEDIUM')">Vừa (1150ms)</button>
+                        <button class="rc-btn" id="rc-speed-fast" onclick="sendRemoteCommand('SPEED_FAST')">Nhanh
+                            (820ms)</button>
+                        <button class="rc-btn" id="rc-speed-vfast" onclick="sendRemoteCommand('SPEED_VFAST')">Rất nhanh
+                            (580ms)</button>
+                    </div>
+                </div>
+                <div class="remote-row">
+                    <span class="remote-label" id="lbl-rc-safety">An toàn & Thao tác:</span>
                     <div class="remote-group">
                         <button class="rc-btn" id="rc-autolock-btn" onclick="toggleRemoteAutoLock()">Tự khóa khi mỏi:
                             Tắt</button>
-                        <button class="rc-btn" id="rc-undo-btn" onclick="cycleRemoteUndoMode()">Sửa lại: Gật 1
-                            nhịp</button>
+                        <button class="rc-btn" id="rc-undo-btn" onclick="sendRemoteCommand('REMOTE_UNDO')">Hoàn tác từ
+                            xa</button>
                         <button class="rc-btn" id="rc-ctrl-lock" onclick="toggleRemoteControlLock()">Khóa tạm
                             nghỉ</button>
                     </div>
@@ -1502,30 +1576,97 @@
                     <span id="rc-feedback">Sẵn sàng nhận lệnh điều khiển</span>
                 </div>
                 <div class="remote-row">
-                    <span class="remote-label">Đèn phòng:</span>
+                    <span class="remote-label" id="lbl-rc-light">Đèn phòng:</span>
                     <div class="remote-group">
                         <button class="rc-btn" id="rc-relay-1" onclick="toggleRemoteRelay(1)">Đèn: Tắt</button>
-                        <button class="rc-btn" onclick="sendRemoteCommand('GW_PWM:1,30')">Sáng 30%</button>
-                        <button class="rc-btn" onclick="sendRemoteCommand('GW_PWM:1,65')">Sáng 65%</button>
-                        <button class="rc-btn" onclick="sendRemoteCommand('GW_PWM:1,100')">Sáng 100%</button>
+                        <button class="rc-btn" id="rc-l-30" onclick="sendRemoteCommand('GW_PWM:1,30')">Sáng 30%</button>
+                        <button class="rc-btn" id="rc-l-65" onclick="sendRemoteCommand('GW_PWM:1,65')">Sáng 65%</button>
+                        <button class="rc-btn" id="rc-l-100" onclick="sendRemoteCommand('GW_PWM:1,100')">Sáng
+                            100%</button>
                     </div>
                 </div>
                 <div class="remote-row">
-                    <span class="remote-label">Quạt máy:</span>
+                    <span class="remote-label" id="lbl-rc-fan">Quạt máy:</span>
                     <div class="remote-group">
                         <button class="rc-btn" id="rc-relay-2" onclick="toggleRemoteRelay(2)">Quạt: Tắt</button>
-                        <button class="rc-btn" onclick="sendRemoteCommand('GW_PWM:2,45')">Gió 45%</button>
-                        <button class="rc-btn" onclick="sendRemoteCommand('GW_PWM:2,70')">Gió 70%</button>
-                        <button class="rc-btn" onclick="sendRemoteCommand('GW_PWM:2,100')">Gió 100%</button>
+                        <button class="rc-btn" id="rc-f-45" onclick="sendRemoteCommand('GW_PWM:2,45')">Gió 45%</button>
+                        <button class="rc-btn" id="rc-f-70" onclick="sendRemoteCommand('GW_PWM:2,70')">Gió 70%</button>
+                        <button class="rc-btn" id="rc-f-100" onclick="sendRemoteCommand('GW_PWM:2,100')">Gió
+                            100%</button>
                     </div>
                 </div>
                 <div class="remote-row">
-                    <span class="remote-label">Hẹn giờ & Đặt lại:</span>
+                    <span class="remote-label" id="lbl-rc-timer">Hẹn giờ & Đặt lại:</span>
                     <div class="remote-group">
-                        <button class="rc-btn" onclick="sendRemoteCommand('GW_TIMER:30')">Hẹn tắt 30p</button>
-                        <button class="rc-btn" onclick="sendRemoteCommand('GW_TIMER:60')">Hẹn tắt 60p</button>
-                        <button class="rc-btn" onclick="sendRemoteCommand('GW_TIMER:0')">Hủy hẹn giờ</button>
-                        <button class="rc-btn" onclick="sendRemoteCommand('RESET_BEDSORE')">Đặt lại bộ đếm 120p</button>
+                        <button class="rc-btn" id="rc-tm-30" onclick="sendRemoteCommand('GW_TIMER:30')">Hẹn tắt
+                            30p</button>
+                        <button class="rc-btn" id="rc-tm-60" onclick="sendRemoteCommand('GW_TIMER:60')">Hẹn tắt
+                            60p</button>
+                        <button class="rc-btn" id="rc-tm-0" onclick="sendRemoteCommand('GW_TIMER:0')">Hủy hẹn
+                            giờ</button>
+                        <button class="rc-btn" id="rc-rgb-btn" onclick="toggleRemoteRgb()">Đèn kính: Bật</button>
+                        <button class="rc-btn" id="rc-reset-bed" onclick="sendRemoteCommand('RESET_BEDSORE')">Đặt lại
+                            120p</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HÀNG 3.5: TRỢ LÝ AI PHÂN TÍCH NHU CẦU & CẢNH BÁO CHĂM SÓC -->
+        <section class="ai-assistant-panel">
+            <div class="biomarkers-header">
+                <div class="biomarkers-title">
+                    <span class="dot dot-green" id="ai-status-dot"></span>
+                    <span id="lbl-ai-title">TRỢ LÝ AI PHÂN TÍCH NHU CẦU & CẢNH BÁO CHĂM SÓC</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span style="font-size:12px;color:var(--text-dim);" id="lbl-ai-sub">Phân tích thời gian thực trên dữ
+                        liệu nhật ký & cảm biến</span>
+                    <button class="btn" id="btn-ai-speak" onclick="speakAiSummary()">Đọc tóm tắt</button>
+                </div>
+            </div>
+            <div class="ai-grid-3">
+                <div class="ai-card" id="ai-card-trend">
+                    <div>
+                        <div class="bio-top">
+                            <span style="font-weight:700;" id="lbl-ai-trend">1. Xu Hướng Nhu Cầu</span>
+                            <span class="bio-status-badge" id="ai-trend-badge" style="color:var(--cyan)">THEO DÕI</span>
+                        </div>
+                        <div class="ai-headline" id="ai-trend-main">Đang tổng hợp xu hướng nhu cầu...</div>
+                    </div>
+                    <div class="ai-subtext" id="ai-trend-detail">Chưa có dữ liệu nhật ký để thống kê.</div>
+                </div>
+
+                <div class="ai-card" id="ai-card-clin">
+                    <div>
+                        <div class="bio-top">
+                            <span style="font-weight:700;" id="lbl-ai-clin">2. Phát Hiện Bất Thường Lâm Sàng</span>
+                            <span class="bio-status-badge" id="ai-clin-badge" style="color:var(--emerald)">AN
+                                TOÀN</span>
+                        </div>
+                        <div class="ai-headline" id="ai-clin-main">Chưa ghi nhận bất thường lâm sàng</div>
+                    </div>
+                    <div class="ai-subtext" id="ai-clin-detail">Không có câu đau/khó thở lặp lại ngắn hạn và chỉ số mỏi
+                        cổ CFI trong ngưỡng an toàn.</div>
+                    <button class="ai-btn-ir" id="ai-btn-switch-ir" onclick="sendRemoteCommand('INPUT_IR')"
+                        style="display:none">Chuyển sang Chỉ dùng mắt</button>
+                </div>
+
+                <div class="ai-card" id="ai-card-perf">
+                    <div>
+                        <div class="bio-top">
+                            <span style="font-weight:700;" id="lbl-ai-perf">3. Hiệu Suất & 3 Khuyến Nghị Chăm Sóc</span>
+                            <span class="bio-status-badge" id="ai-perf-badge" style="color:var(--emerald)">TINYML
+                                96.5%</span>
+                        </div>
+                        <div class="ai-subtext" id="ai-perf-summary"
+                            style="font-weight:700;color:var(--text-primary);margin-bottom:6px;">Độ ổn định thao tác:
+                            Tốt</div>
+                        <ul class="ai-rec-list" id="ai-rec-list">
+                            <li><b>1.</b> Duy trì chế độ quét hiện tại và theo dõi phản hồi.</li>
+                            <li><b>2.</b> Kiểm tra độ khít gọng kính sau mỗi 2 giờ sử dụng.</li>
+                            <li><b>3.</b> Giữ kết nối hộp điều khiển để hỗ trợ bật tắt Đèn, Quạt.</li>
+                        </ul>
                     </div>
                 </div>
             </div>
@@ -1682,8 +1823,8 @@
                             <option value="month" id="opt-time-month">Tháng này</option>
                         </select>
                         <div class="export-group">
-                            <button class="btn-export" id="btn-export-csv" onclick="exportCSV()">Tải CSV</button>
-                            <button class="btn-export" id="btn-export-json" onclick="exportJSON()">Tải JSON</button>
+                            <button class="btn-export" id="btn-export-csv" onclick="exportCSV()">Xuất CSV</button>
+                            <button class="btn-export" id="btn-export-json" onclick="exportJSON()">Xuất JSON</button>
                         </div>
                     </div>
                 </div>
@@ -1695,7 +1836,7 @@
                                 <th width="42%" id="th-sentence">Nội Dung Câu Nói / Cảnh Báo</th>
                                 <th width="17%" id="th-cat">Nhóm Nhu Cầu</th>
                                 <th width="8%" style="text-align:center" id="th-force">Mức Độ</th>
-                                <th width="8%" style="text-align:center" id="th-status">Độ Nhạy</th>
+                                <th width="8%" style="text-align:center" id="th-status">Độ Tin Cậy</th>
                                 <th width="10%" style="text-align:center" id="th-action">Phát Âm</th>
                             </tr>
                         </thead>
@@ -1730,31 +1871,36 @@
             <div id="view-select-user">
                 <div class="user-list" id="saved-user-list"></div>
                 <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
-                    <button class="btn" onclick="showCreateUserView()">Thêm hồ sơ mới</button>
-                    <button class="btn-primary" onclick="confirmSelectUser()">Chọn hồ sơ này</button>
+                    <button class="btn" id="btn-add-profile" onclick="showCreateUserView()">Thêm hồ sơ mới</button>
+                    <button class="btn-primary" id="btn-confirm-profile" onclick="confirmSelectUser()">Chọn hồ sơ
+                        này</button>
                 </div>
             </div>
             <div id="view-create-user" style="display:none;">
-                <label style="font-size:11px;color:var(--text-dim);font-weight:700;">HỌ TÊN NGƯỜI SỬ DỤNG</label>
-                <input type="text" id="input-new-name" class="form-input" placeholder="VD: Nguyễn Văn An">
+                <label style="font-size:11px;color:var(--text-dim);font-weight:700;" id="lbl-m-name">HỌ TÊN NGƯỜI SỬ
+                    DỤNG</label>
+                <input type="text" id="input-new-name" class="form-input" placeholder="Nguyễn Văn An">
                 <div style="display:flex;gap:10px;">
                     <div style="flex:1">
-                        <label style="font-size:11px;color:var(--text-dim);font-weight:700;">TUỔI</label>
-                        <input type="number" id="input-new-age" class="form-input" placeholder="Tuổi">
+                        <label style="font-size:11px;color:var(--text-dim);font-weight:700;" id="lbl-m-age">TUỔI</label>
+                        <input type="number" id="input-new-age" class="form-input" placeholder="62">
                     </div>
                     <div style="flex:1">
-                        <label style="font-size:11px;color:var(--text-dim);font-weight:700;">MÃ HỒ SƠ</label>
-                        <input type="text" id="input-new-code" class="form-input" placeholder="VD: HS-01">
+                        <label style="font-size:11px;color:var(--text-dim);font-weight:700;" id="lbl-m-code">MÃ HỒ
+                            SƠ</label>
+                        <input type="text" id="input-new-code" class="form-input" placeholder="HS-01">
                     </div>
                 </div>
-                <label style="font-size:11px;color:var(--text-dim);font-weight:700;">PHÒNG / ĐỊA ĐIỂM CHĂM SÓC</label>
-                <input type="text" id="input-new-room" class="form-input" placeholder="VD: Phòng Chăm Sóc 01">
-                <label style="font-size:11px;color:var(--text-dim);font-weight:700;">GHI CHÚ TÌNH TRẠNG</label>
+                <label style="font-size:11px;color:var(--text-dim);font-weight:700;" id="lbl-m-room">PHÒNG / ĐỊA ĐIỂM
+                    CHĂM SÓC</label>
+                <input type="text" id="input-new-room" class="form-input" placeholder="Phòng Chăm Sóc 01">
+                <label style="font-size:11px;color:var(--text-dim);font-weight:700;" id="lbl-m-diag">GHI CHÚ TÌNH
+                    TRẠNG</label>
                 <input type="text" id="input-new-diag" class="form-input"
-                    placeholder="VD: Hạn chế vận động, giao tiếp qua mắt">
+                    placeholder="Hạn chế vận động, giao tiếp qua mắt">
                 <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
-                    <button class="btn" onclick="cancelCreateUser()">Quay lại</button>
-                    <button class="btn-primary" onclick="saveNewPatient()">Lưu hồ sơ</button>
+                    <button class="btn" id="btn-back-profile" onclick="cancelCreateUser()">Quay lại</button>
+                    <button class="btn-primary" id="btn-save-profile" onclick="saveNewPatient()">Lưu hồ sơ</button>
                 </div>
             </div>
         </div>
@@ -1771,11 +1917,164 @@
         let currentLang = 'vi', currentTheme = 'dark';
         try { currentLang = localStorage.getItem('smartglass_lang') || 'vi'; currentTheme = localStorage.getItem('smartglass_theme') || 'dark'; } catch (e) { }
 
+        const i18n = {
+            vi: {
+                page_title: 'Hệ Thống Kính Thông Minh Hỗ Trợ Giao Tiếp — Giám Sát & Điều Khiển Từ Xa',
+                brand_title: 'Hệ Thống Kính Thông Minh — Giám Sát & Chăm Sóc Từ Xa',
+                brand_sub: 'Hỗ trợ giao tiếp bằng mắt, chuyển động đầu và điều khiển thiết bị phòng cho người hạn chế vận động',
+                btn_lang: 'Ngôn ngữ: VI', btn_theme_light: 'Giao diện: Sáng', btn_theme_dark: 'Giao diện: Tối',
+                notif_ask: 'Bật thông báo', notif_on: 'Thông báo: Đã bật',
+                conn_online: 'KÍNH ĐÃ KẾT NỐI', conn_offline: 'KÍNH CHƯA KẾT NỐI', conn_demo: 'CHẾ ĐỘ MẪU THỬ', cloud_ok: 'MÁY CHỦ: SẴN SÀNG',
+                net_prefix: 'MẠNG: ', net_router: 'WIFI PHÒNG', net_ap: 'NỘI BỘ',
+                gw_on: 'HỘP ĐIỀU KHIỂN: BẬT', gw_off: 'HỘP ĐIỀU KHIỂN: TẮT',
+                demo_off: 'Xem dữ liệu mẫu', demo_on: 'Tắt dữ liệu mẫu', btn_test: 'Thử cảnh báo',
+                opt_cfi: 'Mỏi cổ cao (trên 75%)', opt_sos: 'Gọi cấp cứu khẩn cấp', opt_spasm: 'Rung chấn mạnh / Té ngã',
+                opt_bedsore: 'Nhắc trở mình (120 phút)', opt_overheat: 'Thiết bị nóng (>70°C)',
+                lu_badge: 'Câu giao tiếp mới nhất', lu_empty: 'Chưa có câu giao tiếp mới từ người bệnh...', lu_speak: 'Phát lại giọng đọc',
+                patient_change: 'Đổi hồ sơ', patient_diag_lbl: 'Tình trạng:',
+                st_active: 'Đang hoạt động', st_sleep: 'Đang nghỉ', st_locked: 'Tạm khóa',
+                lbl_force: 'Tín Hiệu Chọn Ô & Độ Chính Xác', hint_force: 'Nhận diện cử chỉ chớp mắt và gật đầu chọn câu',
+                force_clear: 'TÍN HIỆU RÕ', force_sel: 'ĐÃ CHỌN Ô', force_ready: 'SẴN SÀNG',
+                lbl_cfi: 'Mức Độ Mỏi Cổ (CFI)', unit_cfi: '/ Ngưỡng nhắc nghỉ 75%', hint_cfi: 'Tự động giảm ngưỡng gật đầu khi người bệnh mỏi cổ',
+                cfi_high: 'MỎI CAO • NÊN NGHỈ', cfi_mid: 'HƠI MỎI', cfi_ok: 'BÌNH THƯỜNG',
+                lbl_pwr_usb: 'Nguồn Điện Trực Tiếp (USB)', lbl_pwr_lipo: 'Thời Lượng Pin Kính',
+                hint_pwr_usb: 'Đang cắm nguồn trực tiếp ổn định', hint_pwr_lipo: 'Pin tích hợp trên gọng kính • Tự động tiết kiệm điện',
+                pwr_usb: 'NGUỒN TRỰC TIẾP', pwr_low: 'PIN YẾU', pwr_ok: 'ỔN ĐỊNH', plugged: 'Cắm sạc',
+                bio_title: 'CHỈ SỐ THEO DÕI AN TOÀN & TRẠNG THÁI HOẠT ĐỘNG',
+                bio_sub: 'Tự động lọc chớp mắt tự nhiên, chống rung khi di chuyển và nhắc trở mình định kỳ',
+                bio_sensor_t: 'Phương Thức Điều Khiển', bio_pose_t: 'Tư Thế & Góc Nghiêng Đầu',
+                bio_pose_sub: 'Gật dọc / Nghiêng ngang', bio_pose_desc: 'Tự động khử rung khi người bệnh xoay người hoặc đi lại', bio_pose_badge: 'CÂN BẰNG',
+                bio_safety_t: 'Thời Gian Nằm Yên (Chống Loét)', bio_safety_desc: 'Nhắc hỗ trợ nghiêng người sau mỗi 120 phút nằm bất động', bio_safety_badge: 'AN TOÀN',
+                bio_env_t: 'Nhiệt Độ Kính & Thiết Bị Phòng', bio_env_desc: 'Tự động bảo vệ khi quá nhiệt và điều chỉnh mức Đèn, Quạt',
+                awake: 'Đang thức', asleep: 'Đang nghỉ',
+                in_hybrid: 'Kết hợp Mắt + Đầu', in_ir: 'Chỉ dùng Mắt', in_nod: 'Chỉ dùng Đầu',
+                sens_light: 'Độ nhạy: Nhẹ', sens_heavy: 'Độ nhạy: Mạnh', sens_dual: 'Độ nhạy: Kép',
+                rc_glass_t: 'Cài Đặt Kính Thông Minh Từ Xa', rc_sync_sub: 'Đồng bộ tức thì xuống kính',
+                rc_mode_lbl: 'Cách điều khiển:', rc_m_hyb: 'Mắt + Đầu', rc_m_ir: 'Chỉ dùng Mắt', rc_m_nod: 'Chỉ dùng Đầu',
+                rc_sens_lbl: 'Độ nhạy gật đầu:', rc_s_l: 'Nhẹ', rc_s_h: 'Mạnh', rc_s_d: 'Kép',
+                rc_spd_lbl: 'Tốc độ quét:',
+                spd_slow: 'Chậm (1650ms)', spd_med: 'Vừa (1150ms)', spd_fast: 'Nhanh (820ms)', spd_vfast: 'Rất nhanh (580ms)',
+                rc_saf_lbl: 'An toàn & Thao tác:', rc_undo: 'Hoàn tác từ xa',
+                rc_auto_on: 'Tự khóa khi mỏi: Bật', rc_auto_off: 'Tự khóa khi mỏi: Tắt',
+                rc_lock_on: 'Đang tạm khóa (Mở lại)', rc_lock_off: 'Khóa tạm nghỉ',
+                rc_iot_t: 'Điều Khiển Đèn Phòng & Quạt Máy', rc_fb_ready: 'Sẵn sàng nhận lệnh điều khiển',
+                rc_fb_sending: 'Đang gửi lệnh điều khiển...', rc_fb_ok: 'Đã gửi lệnh thành công', rc_fb_err: 'Không thể kết nối máy chủ',
+                rc_light_lbl: 'Đèn phòng:', rc_fan_lbl: 'Quạt máy:', rc_timer_lbl: 'Hẹn giờ & Đặt lại:',
+                rc_tm_30: 'Hẹn tắt 30p', rc_tm_60: 'Hẹn tắt 60p', rc_tm_0: 'Hủy hẹn giờ', rc_reset_bed: 'Đặt lại 120p',
+                rgb_on: 'Đèn kính: Bật', rgb_off: 'Đèn kính: Tắt',
+                light_on: 'Đèn: Bật', light_off: 'Đèn: Tắt', fan_on: 'Quạt: Bật', fan_off: 'Quạt: Tắt',
+                l_pct: 'Sáng', f_pct: 'Gió',
+                ai_title: 'TRỢ LÝ AI PHÂN TÍCH NHU CẦU & CẢNH BÁO CHĂM SÓC',
+                ai_sub: 'Phân tích thời gian thực trên dữ liệu nhật ký & cảm biến',
+                ai_speak: 'Đọc tóm tắt',
+                ai_trend_t: '1. Xu Hướng Nhu Cầu', ai_clin_t: '2. Phát Hiện Bất Thường Lâm Sàng', ai_perf_t: '3. Hiệu Suất & 3 Khuyến Nghị Chăm Sóc',
+                ai_switch_ir: 'Chuyển sang Chỉ dùng mắt',
+                chart_title: 'BIỂU ĐỒ TÍN HIỆU CHỚP MẮT & CHUYỂN ĐỘNG ĐẦU THEO THỜI GIAN THỰC',
+                sig_good: 'TÍN HIỆU ỔN ĐỊNH', sig_lost: 'ĐANG CHỜ KÍNH KẾT NỐI',
+                no_sig_t: 'ĐANG CHỜ TÍN HIỆU TỪ KÍNH THÔNG MINH',
+                no_sig_d: 'Vui lòng kiểm tra công tắc nguồn trên kính hoặc bấm nút "Xem dữ liệu mẫu" ở góc trên để xem biểu đồ hoạt động.',
+                radar_title: 'TỔNG HỢP ĐỘ ỔN ĐỊNH THAO TÁC',
+                rl_force: 'Cường độ chọn ô hiện tại', rl_stab: 'Độ chính xác nhận diện', rl_neck: 'Độ khỏe cơ cổ', rl_angle: 'Góc gật đầu hiện tại', rl_tkeo: 'Biên độ tín hiệu mắt',
+                radar_labels: ['Cường độ chọn', 'Độ chính xác', 'Sức bền cổ', 'Biên độ gật', 'Tín hiệu mắt'],
+                wave_l0: 'Góc gật đầu (°)', wave_l1: 'Tín hiệu chớp mắt',
+                dist_title: 'THỐNG KÊ 6 NHÓM NHU CẦU GIAO TIẾP',
+                dist_pain: 'Báo đau & Cấp cứu', dist_food: 'Ăn uống & Thuốc men', dist_hygiene: 'Vệ sinh & Tư thế nằm',
+                dist_care: 'Gọi người nhà & Y tế', dist_iot: 'Đèn quạt & Tiện ích phòng', dist_feel: 'Cảm xúc & Trò chuyện',
+                hourly_title: 'TẦN SUẤT GIAO TIẾP THEO KHUNG GIỜ',
+                peak_prefix: 'Khung giờ giao tiếp nhiều nhất: ', peak_none: 'Chưa có dữ liệu',
+                hist_title: 'NHẬT KÝ GIAO TIẾP & CẢNH BÁO', search_ph: 'Tìm nội dung...',
+                opt_cat_all: 'Tất cả nhóm', opt_t_all: 'Tất cả thời gian', opt_t_day: 'Hôm nay', opt_t_week: '7 ngày qua', opt_t_month: 'Tháng này',
+                btn_csv: 'Xuất CSV', btn_json: 'Xuất JSON',
+                th_time: 'Thời Gian', th_sent: 'Nội Dung Câu Nói / Cảnh Báo', th_cat: 'Nhóm Nhu Cầu', th_force: 'Mức Độ', th_stat: 'Độ Tin Cậy', th_act: 'Phát Âm',
+                btn_speak: 'Nghe lại', waiting_logs: 'Đang chờ dữ liệu giao tiếp gửi về từ kính thông minh...',
+                btn_rest: 'Cho nghỉ 30 phút', btn_dismiss: 'Xác nhận đã xử lý',
+                footer: 'Hệ thống hỗ trợ giao tiếp và chăm sóc người hạn chế vận động • Thiết bị hỗ trợ sinh hoạt, không thay thế chẩn đoán y khoa',
+                m_title: 'HỒ SƠ NGƯỜI SỬ DỤNG', m_close: 'Đóng', m_add: 'Thêm hồ sơ mới', m_pick: 'Chọn hồ sơ này',
+                m_name: 'HỌ TÊN NGƯỜI SỬ DỤNG', m_age: 'TUỔI', m_code: 'MÃ HỒ SƠ', m_room: 'PHÒNG / ĐỊA ĐIỂM CHĂM SÓC', m_diag: 'GHI CHÚ TÌNH TRẠNG',
+                m_back: 'Quay lại', m_save: 'Lưu hồ sơ', unit_min: 'phút', items: 'MỤC'
+            },
+            en: {
+                page_title: 'Smart Glasses Assistive System — Remote Care & Control',
+                brand_title: 'Smart Glasses System — Remote Care & Control',
+                brand_sub: 'Eye & head gesture communication and room appliance control for mobility-impaired users',
+                btn_lang: 'Language: EN', btn_theme_light: 'Theme: Light', btn_theme_dark: 'Theme: Dark',
+                notif_ask: 'Enable Alerts', notif_on: 'Alerts: Enabled',
+                conn_online: 'GLASSES ONLINE', conn_offline: 'GLASSES OFFLINE', conn_demo: 'SAMPLE DATA MODE', cloud_ok: 'SERVER: READY',
+                net_prefix: 'NET: ', net_router: 'ROOM WIFI', net_ap: 'LOCAL AP',
+                gw_on: 'ROOM BOX: ON', gw_off: 'ROOM BOX: OFF',
+                demo_off: 'Sample Data', demo_on: 'Stop Sample', btn_test: 'Test Alert',
+                opt_cfi: 'High Neck Fatigue (>75%)', opt_sos: 'Emergency SOS Call', opt_spasm: 'Severe Shock / Fall',
+                opt_bedsore: 'Turn Posture Reminder (120m)', opt_overheat: 'Overheat Warning (>70°C)',
+                lu_badge: 'Latest Spoken Message', lu_empty: 'No recent message from patient...', lu_speak: 'Replay Voice',
+                patient_change: 'Switch Profile', patient_diag_lbl: 'Condition:',
+                st_active: 'Active', st_sleep: 'Sleeping', st_locked: 'Paused',
+                lbl_force: 'Selection Signal & Accuracy', hint_force: 'Detects eye blinks and head nods for item selection',
+                force_clear: 'STRONG SIGNAL', force_sel: 'SELECTED', force_ready: 'READY',
+                lbl_cfi: 'Neck Fatigue Index (CFI)', unit_cfi: '/ Rest threshold 75%', hint_cfi: 'Automatically lowers nod threshold when neck fatigue rises',
+                cfi_high: 'HIGH FATIGUE • REST', cfi_mid: 'MILD FATIGUE', cfi_ok: 'NORMAL',
+                lbl_pwr_usb: 'Direct USB Power', lbl_pwr_lipo: 'Glasses Battery Level',
+                hint_pwr_usb: 'Connected to continuous USB power', hint_pwr_lipo: 'Built-in frame battery • Auto power saving',
+                pwr_usb: 'DIRECT POWER', pwr_low: 'LOW BATTERY', pwr_ok: 'STABLE', plugged: 'USB Power',
+                bio_title: 'SAFETY MONITORING & SYSTEM STATUS',
+                bio_sub: 'Automatic natural-blink filtering, motion stabilization, and posture reminders',
+                bio_sensor_t: 'Control Input Mode', bio_pose_t: 'Head Posture & Tilt Angles',
+                bio_pose_sub: 'Pitch / Roll angle', bio_pose_desc: 'Automatically rejects vibration during movement or turning', bio_pose_badge: 'BALANCED',
+                bio_safety_t: 'Static Posture Timer (Bedsore)', bio_safety_desc: 'Reminds caregiver to reposition patient every 120 minutes', bio_safety_badge: 'SAFE',
+                bio_env_t: 'Glasses Temp & Room Devices', bio_env_desc: 'Thermal protection above 70°C and PWM control for Light & Fan',
+                awake: 'Awake', asleep: 'Sleeping',
+                in_hybrid: 'Hybrid Eye + Head', in_ir: 'Eye-Only Mode', in_nod: 'Head-Only Mode',
+                sens_light: 'Sensitivity: Light', sens_heavy: 'Sensitivity: Heavy', sens_dual: 'Sensitivity: Dual',
+                rc_glass_t: 'Remote Smart Glasses Settings', rc_sync_sub: 'Syncs instantly to glasses',
+                rc_mode_lbl: 'Input method:', rc_m_hyb: 'Eye + Head', rc_m_ir: 'Eye Only', rc_m_nod: 'Head Only',
+                rc_sens_lbl: 'Nod sensitivity:', rc_s_l: 'Light', rc_s_h: 'Heavy', rc_s_d: 'Dual',
+                rc_spd_lbl: 'Scan speed:',
+                spd_slow: 'Slow (1650ms)', spd_med: 'Medium (1150ms)', spd_fast: 'Fast (820ms)', spd_vfast: 'Very Fast (580ms)',
+                rc_saf_lbl: 'Safety & Action:', rc_undo: 'Remote Undo',
+                rc_auto_on: 'Auto-lock Fatigue: ON', rc_auto_off: 'Auto-lock Fatigue: OFF',
+                rc_lock_on: 'Paused (Unlock)', rc_lock_off: 'Pause Control',
+                rc_iot_t: 'Room Light & Fan Control', rc_fb_ready: 'Ready for remote commands',
+                rc_fb_sending: 'Sending command...', rc_fb_ok: 'Command sent', rc_fb_err: 'Server unreachable',
+                rc_light_lbl: 'Room light:', rc_fan_lbl: 'Room fan:', rc_timer_lbl: 'Timer & Reset:',
+                rc_tm_30: 'Off in 30m', rc_tm_60: 'Off in 60m', rc_tm_0: 'Cancel Timer', rc_reset_bed: 'Reset 120m',
+                rgb_on: 'Frame LED: ON', rgb_off: 'Frame LED: OFF',
+                light_on: 'Light: ON', light_off: 'Light: OFF', fan_on: 'Fan: ON', fan_off: 'Fan: OFF',
+                l_pct: 'Light', f_pct: 'Fan',
+                ai_title: 'AI CARE ASSISTANT — DEMAND TRENDS & CLINICAL ALERTS',
+                ai_sub: 'Real-time client-side analytics over communication logs & telemetry',
+                ai_speak: 'Read Summary',
+                ai_trend_t: '1. Demand Trend Analysis', ai_clin_t: '2. Clinical Anomaly Detection', ai_perf_t: '3. Interaction & 3 Care Recommendations',
+                ai_switch_ir: 'Switch to Eye-Only Mode',
+                chart_title: 'REAL-TIME EYE BLINK & HEAD GESTURE SIGNAL WAVEFORM',
+                sig_good: 'SIGNAL STABLE', sig_lost: 'WAITING FOR GLASSES',
+                no_sig_t: 'WAITING FOR SMART GLASSES SIGNAL',
+                no_sig_d: 'Please check the glasses power switch or click "Sample Data" at the top to preview live charts.',
+                radar_title: 'INTERACTION STABILITY OVERVIEW',
+                rl_force: 'Current selection force', rl_stab: 'Recognition confidence', rl_neck: 'Neck stamina', rl_angle: 'Current nod angle', rl_tkeo: 'Eye signal amplitude',
+                radar_labels: ['Selection Force', 'AI Confidence', 'Neck Stamina', 'Nod Angle', 'Eye Amplitude'],
+                wave_l0: 'Head Nod Angle (°)', wave_l1: 'Eye Blink Signal',
+                dist_title: '6 COMMUNICATION NEED GROUPS',
+                dist_pain: 'Pain & Emergency', dist_food: 'Food, Drink & Meds', dist_hygiene: 'Hygiene & Posture',
+                dist_care: 'Call Family & Medical', dist_iot: 'Light, Fan & Room', dist_feel: 'Emotions & Chat',
+                hourly_title: 'COMMUNICATION FREQUENCY BY TIME SLOT',
+                peak_prefix: 'Most active hours: ', peak_none: 'No data yet',
+                hist_title: 'COMMUNICATION & ALERT LOGS', search_ph: 'Search messages...',
+                opt_cat_all: 'All groups', opt_t_all: 'All time', opt_t_day: 'Today', opt_t_week: 'Last 7 days', opt_t_month: 'This month',
+                btn_csv: 'Export CSV', btn_json: 'Export JSON',
+                th_time: 'Time', th_sent: 'Message / Alert Content', th_cat: 'Category', th_force: 'Intensity', th_stat: 'Confidence', th_act: 'Speech',
+                btn_speak: 'Replay', waiting_logs: 'Waiting for communication messages from Smart Glasses...',
+                btn_rest: 'Rest 30 min', btn_dismiss: 'Acknowledge',
+                footer: 'Assistive communication & remote care system • Daily living aid, not a substitute for medical diagnosis',
+                m_title: 'USER PROFILES', m_close: 'Close', m_add: 'Add New Profile', m_pick: 'Select Profile',
+                m_name: 'FULL NAME', m_age: 'AGE', m_code: 'PROFILE ID', m_room: 'ROOM / LOCATION', m_diag: 'CONDITION NOTE',
+                m_back: 'Back', m_save: 'Save Profile', unit_min: 'min', items: 'ITEMS'
+            }
+        };
+
         function updateClock() {
             const now = new Date();
             setText('clock-time', now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false }));
             setText('clock-date', `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`);
-            if (isDemoMode) setText('sync-age-text', currentLang === 'vi' ? '(dữ liệu mẫu)' : '(demo)');
+            if (isDemoMode) setText('sync-age-text', currentLang === 'vi' ? '(mẫu thử)' : '(sample)');
             else if (lastServerTelemetryAt > 0) {
                 const s = Math.max(0, Math.floor((Date.now() - lastServerTelemetryAt) / 1000));
                 setText('sync-age-text', currentLang === 'vi' ? `(${s}s trước)` : `(${s}s ago)`);
@@ -1796,7 +2095,10 @@
             if (!('Notification' in window)) return;
             Notification.requestPermission().then(() => {
                 updateNotifButtonUI();
-                if (Notification.permission === 'granted') pushBrowserNotification('Hệ Thống Kính Thông Minh', 'Đã bật thông báo cảnh báo khẩn cấp.');
+                if (Notification.permission === 'granted') {
+                    pushBrowserNotification(currentLang === 'vi' ? 'Hệ Thống Kính Thông Minh' : 'Smart Glasses System',
+                        currentLang === 'vi' ? 'Đã bật thông báo cảnh báo khẩn cấp.' : 'Emergency notifications enabled.');
+                }
             });
         }
         function pushBrowserNotification(title, body) {
@@ -1820,39 +2122,6 @@
             } catch (e) { }
         }
 
-        const i18n = {
-            vi: {
-                brand_title: 'Hệ Thống Kính Thông Minh — Giám Sát & Chăm Sóc Từ Xa',
-                brand_sub: 'Hỗ trợ giao tiếp bằng mắt, chuyển động đầu và điều khiển thiết bị phòng cho người hạn chế vận động',
-                btn_lang: 'Ngôn ngữ: VI', btn_theme_light: 'Giao diện: Sáng', btn_theme_dark: 'Giao diện: Tối',
-                notif_ask: 'Bật thông báo', notif_on: 'Thông báo: Đã bật',
-                conn_online: 'KÍNH ĐANG KẾT NỐI', conn_offline: 'KÍNH CHƯA KẾT NỐI', conn_demo: 'CHẾ ĐỘ DỮ LIỆU MẪU', cloud_ok: 'MÁY CHỦ: SẴN SÀNG',
-                demo_off: 'Xem dữ liệu mẫu', demo_on: 'Tắt dữ liệu mẫu', btn_test: 'Thử cảnh báo',
-                lbl_pwr_usb: 'Nguồn Điện Trực Tiếp (USB)', lbl_pwr_lipo: 'Thời Lượng Pin Kính',
-                hint_pwr_usb: 'Đang cắm nguồn trực tiếp ổn định', hint_pwr_lipo: 'Pin tích hợp trên gọng kính • Tự động tiết kiệm điện',
-                sig_good: 'TÍN HIỆU ỔN ĐỊNH', sig_lost: 'ĐANG CHỜ KÍNH KẾT NỐI',
-                dist_pain: 'Báo đau & Cấp cứu', dist_food: 'Ăn uống & Thuốc men', dist_hygiene: 'Vệ sinh & Tư thế nằm',
-                dist_care: 'Gọi người nhà & Y tế', dist_iot: 'Đèn quạt & Tiện ích phòng', dist_feel: 'Cảm xúc & Trò chuyện',
-                peak_prefix: 'Khung giờ giao tiếp nhiều nhất: ', peak_none: 'Chưa có dữ liệu', btn_speak: 'Nghe lại',
-                waiting_logs: 'Đang chờ dữ liệu giao tiếp gửi về từ kính thông minh...', btn_rest: 'Cho nghỉ 30 phút'
-            },
-            en: {
-                brand_title: 'Smart Glasses Assistive System — Remote Care Monitor',
-                brand_sub: 'Eye & head gesture communication and room control for mobility-impaired users',
-                btn_lang: 'Language: EN', btn_theme_light: 'Theme: Light', btn_theme_dark: 'Theme: Dark',
-                notif_ask: 'Enable Alerts', notif_on: 'Alerts: Enabled',
-                conn_online: 'GLASSES ONLINE', conn_offline: 'GLASSES OFFLINE', conn_demo: 'DEMO MODE', cloud_ok: 'SERVER: READY',
-                demo_off: 'Sample Data', demo_on: 'Stop Sample', btn_test: 'Test Alert',
-                lbl_pwr_usb: 'Direct USB Power', lbl_pwr_lipo: 'Glasses Battery Level',
-                hint_pwr_usb: 'Connected to continuous USB power', hint_pwr_lipo: 'Built-in frame battery with auto power saving',
-                sig_good: 'SIGNAL STABLE', sig_lost: 'WAITING FOR CONNECTION',
-                dist_pain: 'Pain & Emergency', dist_food: 'Food, Drink & Meds', dist_hygiene: 'Hygiene & Posture',
-                dist_care: 'Call Family & Medical', dist_iot: 'Light, Fan & Room', dist_feel: 'Emotions & Chat',
-                peak_prefix: 'Most active hours: ', peak_none: 'No data yet', btn_speak: 'Replay',
-                waiting_logs: 'Waiting for communication messages from Smart Glasses...', btn_rest: 'Rest 30 min'
-            }
-        };
-
         let sensorChart = null, radarChart = null;
         function initChartsSafely() {
             try {
@@ -1862,15 +2131,15 @@
                     type: 'line',
                     data: {
                         labels: Array(50).fill(''), datasets: [
-                            { label: 'Góc gật đầu (°)', data: Array(50).fill(0), borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.1)', borderWidth: 2, pointRadius: 0, tension: 0.25, fill: true },
-                            { label: 'Tín hiệu chớp mắt', data: Array(50).fill(0), borderColor: '#fbbf24', borderWidth: 1.8, pointRadius: 0, tension: 0.2, fill: false }
+                            { label: i18n[currentLang].wave_l0, data: Array(50).fill(0), borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.1)', borderWidth: 2, pointRadius: 0, tension: 0.25, fill: true },
+                            { label: i18n[currentLang].wave_l1, data: Array(50).fill(0), borderColor: '#fbbf24', borderWidth: 1.8, pointRadius: 0, tension: 0.2, fill: false }
                         ]
                     },
                     options: { responsive: true, maintainAspectRatio: false, animation: false, scales: { x: { display: false }, y: { display: true, suggestedMin: -25, suggestedMax: 45, grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 11 } } } }, plugins: { legend: { display: true, position: 'top', align: 'end', labels: { color: '#94a3b8', boxWidth: 12, font: { size: 11, weight: '600' } } } } }
                 });
                 radarChart = new Chart(document.getElementById('radarChart').getContext('2d'), {
                     type: 'radar',
-                    data: { labels: ['Cường độ chọn', 'Độ chính xác', 'Sức bền cổ', 'Biên độ gật', 'Tín hiệu mắt'], datasets: [{ data: [0, 96.5, 88, 0, 0], backgroundColor: 'rgba(56,189,248,0.15)', borderColor: '#38bdf8', borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#38bdf8' }] },
+                    data: { labels: i18n[currentLang].radar_labels, datasets: [{ data: [0, 96.5, 88, 0, 0], backgroundColor: 'rgba(56,189,248,0.15)', borderColor: '#38bdf8', borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#38bdf8' }] },
                     options: { responsive: true, maintainAspectRatio: false, scales: { r: { suggestedMin: 0, suggestedMax: 100, angleLines: { color: 'rgba(148,163,184,0.16)' }, grid: { color: 'rgba(148,163,184,0.16)' }, pointLabels: { color: '#94a3b8', font: { size: 11, weight: '600' } }, ticks: { display: false } } }, plugins: { legend: { display: false } } }
                 });
             } catch (e) { console.warn('Chart init skipped:', e); }
@@ -1895,8 +2164,11 @@
         }
         function toggleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
         function toggleLanguage() { currentLang = currentLang === 'vi' ? 'en' : 'vi'; try { localStorage.setItem('smartglass_lang', currentLang); } catch (e) { } applyLanguage(); }
+
         function applyLanguage() {
             const t = i18n[currentLang];
+            document.documentElement.lang = currentLang;
+            document.title = t.page_title;
             setText('btn-lang', t.btn_lang);
             setText('btn-theme', currentTheme === 'light' ? t.btn_theme_dark : t.btn_theme_light);
             updateNotifButtonUI();
@@ -1905,7 +2177,56 @@
             setText('cloud-text', t.cloud_ok);
             setText('btn-demo', isDemoMode ? t.demo_on : t.demo_off);
             setText('btn-test-alert', t.btn_test);
+            setText('opt-test-cfi', t.opt_cfi); setText('opt-test-sos', t.opt_sos); setText('opt-test-spasm', t.opt_spasm);
+            setText('opt-test-bedsore', t.opt_bedsore); setText('opt-test-overheat', t.opt_overheat);
+            setText('lbl-lu-badge', t.lu_badge); setText('btn-lu-speak', t.lu_speak);
+            if (!lastLatestTelemetry?.lastSentence && getActiveLogs().length === 0) setText('global-last-sentence', t.lu_empty);
+            setText('patient-code', t.patient_change); setText('lbl-patient-diag', t.patient_diag_lbl);
+            setText('lbl-force-title', t.lbl_force); setText('hint-force', t.hint_force);
+            setText('lbl-cfi-title', t.lbl_cfi); setText('unit-cfi', t.unit_cfi); setText('cfi-hint', t.hint_cfi);
+            setText('lbl-bio-section-title', t.bio_title); setText('lbl-bio-section-sub', t.bio_sub);
+            setText('lbl-bio-sensor', t.bio_sensor_t); setText('lbl-bio-pose', t.bio_pose_t);
+            setText('bio-pose-sub', t.bio_pose_sub); setText('desc-bio-pose', t.bio_pose_desc); setText('bio-pose-badge', t.bio_pose_badge);
+            setText('lbl-bio-safety', t.bio_safety_t); setText('desc-bio-safety', t.bio_safety_desc); setText('bio-safety-badge', t.bio_safety_badge);
+            setText('lbl-bio-env', t.bio_env_t); setText('desc-bio-env', t.bio_env_desc);
+            setText('lbl-rc-glass', t.rc_glass_t); setText('lbl-rc-sync', t.rc_sync_sub);
+            setText('lbl-rc-mode', t.rc_mode_lbl); setText('rc-mode-hybrid', t.rc_m_hyb); setText('rc-mode-ir', t.rc_m_ir); setText('rc-mode-nod', t.rc_m_nod);
+            setText('lbl-rc-sens', t.rc_sens_lbl); setText('rc-sens-light', t.rc_s_l); setText('rc-sens-heavy', t.rc_s_h); setText('rc-sens-dual', t.rc_s_d);
+            setText('lbl-rc-speed', t.rc_spd_lbl);
+            setText('rc-speed-slow', t.spd_slow); setText('rc-speed-medium', t.spd_med); setText('rc-speed-fast', t.spd_fast); setText('rc-speed-vfast', t.spd_vfast);
+            setText('lbl-rc-safety', t.rc_saf_lbl); setText('rc-undo-btn', t.rc_undo);
+            setText('lbl-rc-iot', t.rc_iot_t); setText('rc-feedback', t.rc_fb_ready);
+            setText('lbl-rc-light', t.rc_light_lbl); setText('lbl-rc-fan', t.rc_fan_lbl); setText('lbl-rc-timer', t.rc_timer_lbl);
+            setText('rc-l-30', `${t.l_pct} 30%`); setText('rc-l-65', `${t.l_pct} 65%`); setText('rc-l-100', `${t.l_pct} 100%`);
+            setText('rc-f-45', `${t.f_pct} 45%`); setText('rc-f-70', `${t.f_pct} 70%`); setText('rc-f-100', `${t.f_pct} 100%`);
+            setText('rc-tm-30', t.rc_tm_30); setText('rc-tm-60', t.rc_tm_60); setText('rc-tm-0', t.rc_tm_0); setText('rc-reset-bed', t.rc_reset_bed);
+            setText('lbl-ai-title', t.ai_title); setText('lbl-ai-sub', t.ai_sub); setText('btn-ai-speak', t.ai_speak);
+            setText('lbl-ai-trend', t.ai_trend_t); setText('lbl-ai-clin', t.ai_clin_t); setText('lbl-ai-perf', t.ai_perf_t);
+            setText('ai-btn-switch-ir', t.ai_switch_ir); setText('btn-banner-ir', t.ai_switch_ir);
+            setText('btn-dismiss-alert', t.btn_dismiss); if (!isRestBreakActive) setText('btn-rest-toggle', t.btn_rest);
+            setText('lbl-chart-title', t.chart_title); setText('lbl-no-sig-title', t.no_sig_t); setText('lbl-no-sig-desc', t.no_sig_d);
+            setText('lbl-radar-title', t.radar_title);
+            setText('rl-force', t.rl_force); setText('rl-stability', t.rl_stab); setText('rl-neck', t.rl_neck); setText('rl-angle', t.rl_angle); setText('rl-tkeo', t.rl_tkeo);
+            setText('lbl-dist-title', t.dist_title);
+            setText('lbl-dist-pain', t.dist_pain); setText('lbl-dist-food', t.dist_food); setText('lbl-dist-hygiene', t.dist_hygiene);
+            setText('lbl-dist-care', t.dist_care); setText('lbl-dist-iot', t.dist_iot); setText('lbl-dist-feel', t.dist_feel);
+            setText('lbl-hourly-title', t.hourly_title);
+            setText('lbl-history-title', t.hist_title);
+            const si = document.getElementById('search-input'); if (si) si.placeholder = t.search_ph;
+            setText('opt-cat-all', t.opt_cat_all); setText('opt-cat-pain', t.dist_pain); setText('opt-cat-food', t.dist_food);
+            setText('opt-cat-hygiene', t.dist_hygiene); setText('opt-cat-care', t.dist_care); setText('opt-cat-iot', t.dist_iot); setText('opt-cat-feel', t.dist_feel);
+            setText('opt-time-all', t.opt_t_all); setText('opt-time-day', t.opt_t_day); setText('opt-time-week', t.opt_t_week); setText('opt-time-month', t.opt_t_month);
+            setText('btn-export-csv', t.btn_csv); setText('btn-export-json', t.btn_json);
+            setText('th-time', t.th_time); setText('th-sentence', t.th_sent); setText('th-cat', t.th_cat); setText('th-force', t.th_force); setText('th-status', t.th_stat); setText('th-action', t.th_act);
+            setText('lbl-footer', t.footer);
+            setText('modal-title', t.m_title); setText('btn-close-modal', t.m_close); setText('btn-add-profile', t.m_add); setText('btn-confirm-profile', t.m_pick);
+            setText('lbl-m-name', t.m_name); setText('lbl-m-age', t.m_age); setText('lbl-m-code', t.m_code); setText('lbl-m-room', t.m_room); setText('lbl-m-diag', t.m_diag);
+            setText('btn-back-profile', t.m_back); setText('btn-save-profile', t.m_save);
+            if (sensorChart) { sensorChart.data.datasets[0].label = t.wave_l0; sensorChart.data.datasets[1].label = t.wave_l1; sensorChart.update('none'); }
+            if (radarChart) { radarChart.data.labels = t.radar_labels; radarChart.update('none'); }
+            if (lastLatestTelemetry) updateUI(lastLatestTelemetry);
             applyFilters();
+            updateClock();
         }
 
         let savedProfiles = [];
@@ -1941,8 +2262,8 @@
         function cancelCreateUser() { openProfileModal(); }
         function saveNewPatient() {
             const name = document.getElementById('input-new-name').value.trim();
-            if (!name) return alert('Vui lòng nhập họ tên người sử dụng');
-            const newP = { id: 'pat-' + Date.now(), name, code: document.getElementById('input-new-code').value.trim() || 'HS-02', age: document.getElementById('input-new-age').value.trim() || '', room: document.getElementById('input-new-room').value.trim() || 'Tại nhà', diag: document.getElementById('input-new-diag').value.trim() || 'Hỗ trợ giao tiếp vận động' };
+            if (!name) return alert(currentLang === 'vi' ? 'Vui lòng nhập họ tên người sử dụng' : 'Please enter full name');
+            const newP = { id: 'pat-' + Date.now(), name, code: document.getElementById('input-new-code').value.trim() || 'HS-02', age: document.getElementById('input-new-age').value.trim() || '', room: document.getElementById('input-new-room').value.trim() || (currentLang === 'vi' ? 'Tại nhà' : 'Home Care'), diag: document.getElementById('input-new-diag').value.trim() || (currentLang === 'vi' ? 'Hỗ trợ giao tiếp vận động' : 'Mobility assistive communication') };
             savedProfiles.push(newP);
             try { localStorage.setItem('smartglass_profiles', JSON.stringify(savedProfiles)); } catch (e) { }
             activatePatient(newP);
@@ -1956,14 +2277,31 @@
             setText('patient-initials', initials);
         }
 
-        let allLogs = [], lastLatestLogKey = '', lastLogsVersion = -1, lastChartTimestamp = 0;
+        let allLogs = [], demoLogs = [], lastLatestLogKey = '', lastLogsVersion = -1, lastChartTimestamp = 0;
         let activeAlertType = null, isRestBreakActive = false, restBreakSecondsLeft = 1800, restTimerInterval = null, userDismissedLockUntil = 0;
-        let latestTelemetryState = { relay1: false, relay2: false, isControlLocked: false, enableAutoLock: false, imuUndoMode: 1, inputMode: 'HYBRID', nodMode: 'DUAL', scanSpeed: 'MEDIUM', gwLightPct: 100, gwFanPct: 100 };
+        let lastLatestTelemetry = null;
+        let latestTelemetryState = { relay1: false, relay2: false, rgbLed: true, isControlLocked: false, enableAutoLock: false, inputMode: 'HYBRID', nodMode: 'DUAL', scanSpeed: 'MEDIUM', gwLightPct: 100, gwFanPct: 100, cfi: 12, tinymlConf: 96.5, tinymlUs: 32, staticMinutes: 0, coreTemp: 46.5, battery: 100, signalQuality: 0, gatewayOnline: false };
+
+        function buildDemoLogs() {
+            const now = Date.now();
+            return [
+                { timestamp: new Date(now - 2 * 60000).toISOString(), sentence: 'Tôi khát, cho tôi uống một chút nước ấm', category: 'food', attention: 78, meditation: 97 },
+                { timestamp: new Date(now - 9 * 60000).toISOString(), sentence: 'Giúp tôi nghiêng người trở mình cho đỡ mỏi lưng', category: 'hygiene', attention: 72, meditation: 96 },
+                { timestamp: new Date(now - 18 * 60000).toISOString(), sentence: 'Tôi bị mỏi lưng và mỏi cổ', category: 'pain', attention: 81, meditation: 96 },
+                { timestamp: new Date(now - 38 * 60000).toISOString(), sentence: 'Tôi thấy hơi nóng, đã bật quạt mát hơn', category: 'iot', attention: 68, meditation: 97 },
+                { timestamp: new Date(now - 64 * 60000).toISOString(), sentence: 'Nhờ gọi người nhà vào với tôi', category: 'care', attention: 75, meditation: 95 },
+                { timestamp: new Date(now - 95 * 60000).toISOString(), sentence: 'Tôi cảm thấy dễ chịu và ổn rồi', category: 'feel', attention: 64, meditation: 98 }
+            ];
+        }
+
+        function getActiveLogs() {
+            return (isDemoMode && allLogs.length === 0) ? demoLogs : allLogs;
+        }
 
         function identifyCategory(sentence, serverCategory) {
             if (serverCategory && ['pain', 'food', 'hygiene', 'care', 'iot', 'feel'].includes(serverCategory)) return serverCategory;
             const s = String(sentence || '').toUpperCase();
-            if (s.includes('SOS') || s.includes('CẤP CỨU') || s.includes('CO GIẬT') || s.includes('TÉ NGÃ') || s.includes('QUÁ NHIỆT') || s.includes('ĐAU') || s.includes('NHỨC') || s.includes('KHÓ THỞ') || s.includes('VẾT MỔ') || s.includes('TÊ MỎI') || s.includes('CHÓNG MẶT') || s.includes('NGỨA')) return 'pain';
+            if (s.includes('SOS') || s.includes('CẤP CỨU') || s.includes('CO GIẬT') || s.includes('TÉ NGÃ') || s.includes('QUÁ NHIỆT') || s.includes('ĐAU') || s.includes('NHỨC') || s.includes('KHÓ THỞ') || s.includes('VẾT MỔ') || s.includes('TÊ MỎI') || s.includes('CHÓNG MẶT') || s.includes('NGỨA') || s.includes('MỎI CỔ') || s.includes('MỎI LƯNG')) return 'pain';
             if (s.includes('NƯỚC') || s.includes('UỐNG') || s.includes('ĂN') || s.includes('CƠM') || s.includes('CHÁO') || s.includes('SỮA') || s.includes('THUỐC') || s.includes('TRÁI CÂY') || s.includes('KHÁT') || s.includes('ĐÓI')) return 'food';
             if (s.includes('CHỐNG LOÉT') || s.includes('120 PHÚT') || s.includes('VỆ SINH') || s.includes('NGỒI') || s.includes('NẰM') || s.includes('NGHIÊNG') || s.includes('LẬT') || s.includes('TRỞ MÌNH') || s.includes('CHĂN') || s.includes('GỐI') || s.includes('GIƯỜNG') || s.includes('THAY ÁO') || s.includes('LAU')) return 'hygiene';
             if (s.includes('BÁC SĨ') || s.includes('Y TÁ') || s.includes('ĐIỀU DƯỠNG') || s.includes('NGƯỜI NHÀ') || s.includes('HUYẾT ÁP') || s.includes('HÔ HẤP') || s.includes('ĐỜM') || s.includes('XOA BÓP') || s.includes('GỌI')) return 'care';
@@ -1972,8 +2310,12 @@
         }
         function getTagHtml(cat, sentence) {
             const s = String(sentence || '').toUpperCase();
-            if (s.includes('SOS') || s.includes('CO GIẬT') || s.includes('TÉ NGÃ') || s.includes('QUÁ NHIỆT')) return `<span class="tag tag-sos">KHẨN CẤP</span>`;
-            if (s.includes('120 PHÚT') || s.includes('CHỐNG LOÉT')) return `<span class="tag tag-warn">NHẮC TRỞ MÌNH</span>`;
+            if (s.includes('SOS') || s.includes('CO GIẬT') || s.includes('TÉ NGÃ') || s.includes('QUÁ NHIỆT')) {
+                return `<span class="tag tag-sos">${currentLang === 'vi' ? 'KHẨN CẤP' : 'EMERGENCY'}</span>`;
+            }
+            if (s.includes('120 PHÚT') || s.includes('CHỐNG LOÉT')) {
+                return `<span class="tag tag-warn">${currentLang === 'vi' ? 'NHẮC TRỞ MÌNH' : 'POSTURE ALERT'}</span>`;
+            }
             const t = i18n[currentLang];
             const map = { pain: { label: t.dist_pain, cls: 'tag-sos' }, food: { label: t.dist_food, cls: 'tag-cyan' }, hygiene: { label: t.dist_hygiene, cls: 'tag-green' }, care: { label: t.dist_care, cls: 'tag-warn' }, iot: { label: t.dist_iot, cls: '' }, feel: { label: t.dist_feel, cls: '' } };
             const item = map[cat] || map.feel;
@@ -1983,7 +2325,8 @@
             if ('speechSynthesis' in window && text) { window.speechSynthesis.cancel(); const msg = new SpeechSynthesisUtterance(text); msg.lang = currentLang === 'vi' ? 'vi-VN' : 'en-US'; msg.rate = 0.98; window.speechSynthesis.speak(msg); }
         }
         function replayLatestSentence() {
-            const latest = allLogs.length > 0 ? allLogs[0].sentence : document.getElementById('global-last-sentence')?.innerText;
+            const logs = getActiveLogs();
+            const latest = logs.length > 0 ? logs[0].sentence : document.getElementById('global-last-sentence')?.innerText;
             if (latest) speakText(latest);
         }
         function formatTime(iso) {
@@ -2004,13 +2347,230 @@
             const t = i18n[currentLang];
             setText('peak-text', hours[peakIdx] > 0 ? `${t.peak_prefix}${peakIdx * 4}h - ${(peakIdx + 1) * 4}h` : `${t.peak_prefix}${t.peak_none}`);
         }
+
+        // =========================================================================
+        // MÔ-ĐUN TRỢ LÝ AI PHÂN TÍCH NHU CẦU & CẢNH BÁO CHĂM SÓC (100% CLIENT-SIDE)
+        // =========================================================================
+        let latestAiSummarySpeech = '';
+
+        function runAiCareAssistant(logs, tel) {
+            const isVi = (currentLang === 'vi');
+            const t = i18n[currentLang];
+            const catNames = {
+                pain: t.dist_pain, food: t.dist_food, hygiene: t.dist_hygiene,
+                care: t.dist_care, iot: t.dist_iot, feel: t.dist_feel
+            };
+
+            const total = logs.length;
+            const counts = { pain: 0, food: 0, hygiene: 0, care: 0, iot: 0, feel: 0 };
+            const hours = [0, 0, 0, 0, 0, 0];
+            const nowMs = Date.now();
+            let recent30Count = 0;
+            let acuteRecentCount = 0;
+            let latestAcuteText = '';
+
+            logs.forEach(l => {
+                const s = String(l.sentence || '');
+                const up = s.toUpperCase();
+                const c = identifyCategory(s, l.category);
+                if (counts[c] !== undefined) counts[c]++;
+                const d = new Date(l.timestamp);
+                const ts = d.getTime();
+                if (!isNaN(ts)) {
+                    hours[Math.floor(d.getHours() / 4)]++;
+                    if (Math.abs(nowMs - ts) <= 30 * 60 * 1000) {
+                        recent30Count++;
+                        const isAcute = (c === 'pain' || c === 'care' || up.includes('ĐAU') || up.includes('KHÓ THỞ') || up.includes('CẤP CỨU') || up.includes('SOS') || up.includes('BÁC SĨ') || up.includes('Y TÁ') || up.includes('ĐIỀU DƯỠNG'));
+                        if (isAcute) {
+                            acuteRecentCount++;
+                            if (!latestAcuteText) latestAcuteText = s;
+                        }
+                    }
+                }
+            });
+
+            // 1. Phân tích xu hướng nhu cầu
+            const sortedCats = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+            const topCat = sortedCats[0];
+            const secCat = sortedCats[1];
+            const maxH = Math.max(...hours);
+            const peakIdx = hours.indexOf(maxH);
+            const peakSlot = `${peakIdx * 4}h-${(peakIdx + 1) * 4}h`;
+
+            if (total === 0) {
+                setText('ai-trend-badge', isVi ? 'CHỜ DỮ LIỆU' : 'WAITING');
+                setText('ai-trend-main', isVi ? 'Chưa có câu giao tiếp trong phiên hiện tại' : 'No communication messages recorded yet');
+                setText('ai-trend-detail', isVi ? 'Hệ thống sẽ tự động xếp hạng 6 nhóm nhu cầu và khung giờ cao điểm ngay khi người bệnh gửi câu.' : 'Top demand groups and peak hours will appear automatically once messages arrive.');
+            } else {
+                const topPct = Math.round((topCat[1] / total) * 100);
+                const secTxt = (secCat && secCat[1] > 0)
+                    ? (isVi ? ` Kế tiếp là ${catNames[secCat[0]]} (${Math.round((secCat[1] / total) * 100)}%).` : ` Followed by ${catNames[secCat[0]]} (${Math.round((secCat[1] / total) * 100)}%).`)
+                    : '';
+                setText('ai-trend-badge', `${topPct}%`);
+                setText('ai-trend-main', isVi
+                    ? `Ưu tiên cao nhất: ${catNames[topCat[0]]} (${topCat[1]}/${total} lượt)`
+                    : `Top demand: ${catNames[topCat[0]]} (${topCat[1]}/${total} msgs)`);
+                setText('ai-trend-detail', isVi
+                    ? `Khung giờ giao tiếp nhiều nhất: ${peakSlot} (${maxH} lượt) • 30 phút qua: ${recent30Count} lượt.${secTxt}`
+                    : `Peak communication slot: ${peakSlot} (${maxH} msgs) • Last 30 min: ${recent30Count} msgs.${secTxt}`);
+            }
+
+            // 2. Phát hiện bất thường lâm sàng
+            const cfi = Number(tel.cfi !== undefined ? tel.cfi : 12);
+            const staticMin = Number(tel.staticMinutes !== undefined ? tel.staticMinutes : 0);
+            const coreTemp = Number(tel.coreTemp !== undefined ? tel.coreTemp : 46.5);
+            const bat = Number(tel.battery !== undefined ? tel.battery : 100);
+            const isUsb = (tel.powerSource === 'USB_5V') || (Number(tel.voltage || 0) >= 4.55);
+            const inMode = tel.inputMode || 'HYBRID';
+
+            const clinCard = document.getElementById('ai-card-clin');
+            const clinBadge = document.getElementById('ai-clin-badge');
+            const irSwitchBtn = document.getElementById('ai-btn-switch-ir');
+            const statusDot = document.getElementById('ai-status-dot');
+
+            const anomalies = [];
+            let severityLevel = 'OK'; // OK | WARN | DANGER
+
+            if (acuteRecentCount >= 2) {
+                severityLevel = 'DANGER';
+                anomalies.push(isVi
+                    ? `Lặp lại ${acuteRecentCount} lần câu đau/khó thở/gọi y tế trong 30 phút qua ("${latestAcuteText}").`
+                    : `${acuteRecentCount} repeated pain/dyspnea/medical requests in the last 30 min ("${latestAcuteText}").`);
+            }
+            if (cfi > 65) {
+                if (severityLevel !== 'DANGER') severityLevel = 'WARN';
+                anomalies.push(isVi
+                    ? `Chỉ số mỏi cổ CFI đạt ${cfi}% (> 65%). Nên chuyển sang chế độ Chỉ dùng mắt để giảm tải cơ cổ.`
+                    : `Neck fatigue CFI reached ${cfi}% (> 65%). Switch to Eye-Only mode to relieve neck strain.`);
+            }
+            if (staticMin >= 90) {
+                if (severityLevel === 'OK') severityLevel = 'WARN';
+                anomalies.push(isVi
+                    ? `Bệnh nhân nằm yên ${staticMin}/120 phút, sắp đến mốc nhắc nghiêng người chống loét.`
+                    : `Static posture at ${staticMin}/120 min, approaching turn reminder threshold.`);
+            }
+            if (coreTemp >= 65) {
+                severityLevel = 'DANGER';
+                anomalies.push(isVi ? `Nhiệt độ lõi kính tăng cao (${coreTemp.toFixed(1)}°C).` : `Glasses core temperature elevated (${coreTemp.toFixed(1)}°C).`);
+            }
+            if (!isUsb && bat > 0 && bat < 20) {
+                if (severityLevel === 'OK') severityLevel = 'WARN';
+                anomalies.push(isVi ? `Pin kính còn thấp (${bat}%).` : `Glasses battery low (${bat}%).`);
+            }
+
+            if (clinCard) {
+                clinCard.classList.toggle('alert-warn', severityLevel === 'WARN');
+                clinCard.classList.toggle('alert-danger', severityLevel === 'DANGER');
+            }
+            if (statusDot) {
+                statusDot.className = 'dot ' + (severityLevel === 'DANGER' ? 'dot-red' : (severityLevel === 'WARN' ? 'dot-yellow' : 'dot-green'));
+            }
+
+            if (anomalies.length === 0) {
+                if (clinBadge) { clinBadge.innerText = isVi ? 'AN TOÀN' : 'NORMAL'; clinBadge.style.color = 'var(--emerald)'; }
+                setText('ai-clin-main', isVi ? 'Chưa ghi nhận bất thường lâm sàng' : 'No clinical anomalies detected');
+                setText('ai-clin-detail', isVi
+                    ? `Chỉ số mỏi cổ CFI ở mức ${cfi}% (≤ 65%), không có câu đau/khó thở lặp lại ngắn hạn.`
+                    : `Neck fatigue CFI is ${cfi}% (≤ 65%) with no repeated acute distress messages.`);
+            } else {
+                if (clinBadge) {
+                    clinBadge.innerText = severityLevel === 'DANGER' ? (isVi ? 'BẤT THƯỜNG' : 'ALERT') : (isVi ? 'CẦN LƯU Ý' : 'WARNING');
+                    clinBadge.style.color = severityLevel === 'DANGER' ? 'var(--rose)' : 'var(--amber)';
+                }
+                setText('ai-clin-main', severityLevel === 'DANGER'
+                    ? (isVi ? 'Phát hiện dấu hiệu bất thường cần kiểm tra' : 'Clinical anomaly requires attention')
+                    : (isVi ? 'Cảnh báo mỏi cơ hoặc tư thế sớm' : 'Early fatigue or posture warning'));
+                setText('ai-clin-detail', anomalies.join(' '));
+            }
+
+            if (irSwitchBtn) {
+                if (cfi > 65 && inMode !== 'IR_ONLY') {
+                    irSwitchBtn.style.display = 'inline-block';
+                } else {
+                    irSwitchBtn.style.display = 'none';
+                }
+            }
+
+            // 3. Đánh giá hiệu suất tương tác & 3 khuyến nghị chăm sóc cụ thể
+            const conf = Number(tel.tinymlConf !== undefined ? tel.tinymlConf : 96.5);
+            const latUs = Number(tel.tinymlUs !== undefined ? tel.tinymlUs : 32);
+            const sigOk = (tel.signalQuality === 0);
+            const stabilityScore = Math.max(40, Math.min(99, Math.round(conf * 0.6 + (100 - cfi) * 0.25 + (sigOk ? 15 : 0))));
+            const spMsMap = { SLOW: '1650ms', MEDIUM: '1150ms', FAST: '820ms', VFAST: '580ms' };
+            const curSpMs = spMsMap[tel.scanSpeed || 'MEDIUM'] || '1150ms';
+
+            setText('ai-perf-badge', `TINYML ${conf.toFixed(1)}%`);
+            setText('ai-perf-summary', isVi
+                ? `Ổn định thao tác: ${stabilityScore}/100 • Suy luận: ${latUs}µs • Quét: ${curSpMs}`
+                : `Stability: ${stabilityScore}/100 • Inference: ${latUs}µs • Scan: ${curSpMs}`);
+
+            const recs = [];
+            if (cfi > 65 && inMode !== 'IR_ONLY') {
+                recs.push(isVi
+                    ? `<b>1. Giảm mỏi cổ ngay:</b> Bấm "Chuyển sang Chỉ dùng mắt" vì CFI đang ở ${cfi}% (> 65%).`
+                    : `<b>1. Relieve neck strain:</b> Switch to Eye-Only mode as CFI is ${cfi}% (> 65%).`);
+            } else if (acuteRecentCount >= 2) {
+                recs.push(isVi
+                    ? `<b>1. Kiểm tra trực tiếp:</b> Bệnh nhân vừa báo đau/y tế ${acuteRecentCount} lần trong 30 phút qua.`
+                    : `<b>1. Check bedside now:</b> ${acuteRecentCount} acute pain/medical requests in the last 30 min.`);
+            } else if (total > 0 && topCat[0] === 'food') {
+                recs.push(isVi
+                    ? `<b>1. Hỗ trợ dinh dưỡng:</b> Nhóm Ăn uống chiếm ${Math.round((topCat[1] / total) * 100)}%, chuẩn bị sẵn nước ấm hoặc sữa gần giường.`
+                    : `<b>1. Nutrition support:</b> Food/Drink is ${Math.round((topCat[1] / total) * 100)}% of requests; keep warm water/milk nearby.`);
+            } else {
+                recs.push(isVi
+                    ? `<b>1. Duy trì cấu hình tối ưu:</b> TinyML đạt ${conf.toFixed(1)}% (${latUs}µs) với chu kỳ quét ${curSpMs}.`
+                    : `<b>1. Maintain optimal setup:</b> TinyML at ${conf.toFixed(1)}% (${latUs}µs) with ${curSpMs} scan step.`);
+            }
+
+            if (staticMin >= 60) {
+                recs.push(isVi
+                    ? `<b>2. Phòng chống loét tỳ đè:</b> Đã nằm yên ${staticMin} phút; chuẩn bị hỗ trợ nghiêng người đổi tư thế.`
+                    : `<b>2. Pressure ulcer prevention:</b> Static for ${staticMin} min; prepare to assist repositioning.`);
+            } else if (!tel.gatewayOnline) {
+                recs.push(isVi
+                    ? `<b>2. Kết nối hộp điều khiển:</b> Hộp Đèn/Quạt phòng đang tắt; kiểm tra nguồn để bệnh nhân tự điều chỉnh nhiệt độ phòng.`
+                    : `<b>2. Room controller offline:</b> Check the room control box so patient can adjust light and fan.`);
+            } else {
+                recs.push(isVi
+                    ? `<b>2. Theo dõi tư thế & mắt:</b> Giữ gọng kính cân bằng, kiểm tra độ khít mắt đọc hồng ngoại sau mỗi 2 giờ.`
+                    : `<b>2. Posture & sensor check:</b> Verify symmetric frame fit and IR eye sensor alignment every 2 hours.`);
+            }
+
+            if (!isUsb && bat > 0 && bat < 35) {
+                recs.push(isVi
+                    ? `<b>3. Quản lý năng lượng:</b> Pin còn ${bat}%, cắm sạc USB dự phòng hoặc bật chế độ tự nghỉ khi không giao tiếp.`
+                    : `<b>3. Power management:</b> Battery at ${bat}%; connect USB charger or keep auto-sleep enabled.`);
+            } else if (tel.scanSpeed === 'VFAST' && conf < 92) {
+                recs.push(isVi
+                    ? `<b>3. Điều chỉnh tốc độ quét:</b> Đang ở mức 580ms; nên chuyển về 820ms hoặc 1150ms để chọn ô chính xác hơn.`
+                    : `<b>3. Tune scan speed:</b> Currently 580ms; consider 820ms or 1150ms for higher selection accuracy.`);
+            } else {
+                recs.push(isVi
+                    ? `<b>3. Chăm sóc chủ động:</b> Tập trung hỗ trợ vào khung giờ ${total > 0 ? peakSlot : 'ban ngày'} và bật thông báo trình duyệt.`
+                    : `<b>3. Proactive care:</b> Focus caregiver check-ins around ${total > 0 ? peakSlot : 'daytime'} and keep browser alerts active.`);
+            }
+
+            const recListEl = document.getElementById('ai-rec-list');
+            if (recListEl) recListEl.innerHTML = recs.map(r => `<li>${r}</li>`).join('');
+
+            latestAiSummarySpeech = isVi
+                ? `${document.getElementById('ai-trend-main')?.innerText}. ${document.getElementById('ai-clin-main')?.innerText}. ${document.getElementById('ai-perf-summary')?.innerText}.`
+                : `${document.getElementById('ai-trend-main')?.innerText}. ${document.getElementById('ai-clin-main')?.innerText}. ${document.getElementById('ai-perf-summary')?.innerText}.`;
+        }
+
+        function speakAiSummary() {
+            if (latestAiSummarySpeech) speakText(latestAiSummarySpeech);
+        }
+
         function applyFilters() {
+            const logs = getActiveLogs();
             const catFilter = document.getElementById('category-filter')?.value || 'all';
             const timeFilter = document.getElementById('time-filter')?.value || 'all';
             const search = (document.getElementById('search-input')?.value || '').toLowerCase();
             const now = new Date();
-            if (allLogs.length > 0 && allLogs[0].sentence) setText('global-last-sentence', allLogs[0].sentence);
-            const filtered = allLogs.filter(l => {
+            if (logs.length > 0 && logs[0].sentence) setText('global-last-sentence', logs[0].sentence);
+            const filtered = logs.filter(l => {
                 const s = String(l.sentence || ''), cat = identifyCategory(s, l.category);
                 const matchCat = catFilter === 'all' || cat === catFilter, matchSearch = !search || s.toLowerCase().includes(search);
                 const lt = new Date(l.timestamp); let matchTime = true;
@@ -2021,9 +2581,12 @@
                 }
                 return matchCat && matchSearch && matchTime;
             });
-            setText('count-badge', filtered.length + (currentLang === 'vi' ? ' MỤC' : ' ITEMS'));
+            const t = i18n[currentLang];
+            setText('count-badge', filtered.length + ' ' + t.items);
             updateCharts(filtered);
-            const t = i18n[currentLang], tbody = document.getElementById('logs-body');
+            runAiCareAssistant(logs, latestTelemetryState);
+
+            const tbody = document.getElementById('logs-body');
             if (!tbody) return;
             if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:50px;color:var(--text-dim);font-size:13px;">${escapeHtml(t.waiting_logs)}</td></tr>`; return; }
             tbody.innerHTML = filtered.map((l, idx) => {
@@ -2044,52 +2607,69 @@
             } catch (e) { return false; }
         }
         async function sendRemoteCommand(cmd) {
-            setText('rc-feedback', `Đang gửi lệnh điều khiển...`);
+            const t = i18n[currentLang];
+            setText('rc-feedback', t.rc_fb_sending);
             const ok = await syncRestCommandToCloud(cmd, 0);
             if (ok) {
-                setText('rc-feedback', `Đã gửi lệnh thành công`);
+                setText('rc-feedback', t.rc_fb_ok);
                 await fetchDataOnce();
             } else {
-                setText('rc-feedback', `Không thể kết nối máy chủ`);
+                setText('rc-feedback', t.rc_fb_err);
             }
         }
         function toggleRemoteRelay(ch) { const cur = ch === 1 ? latestTelemetryState.relay1 : latestTelemetryState.relay2; sendRemoteCommand(ch === 1 ? (cur ? 'R1_OFF' : 'R1_ON') : (cur ? 'R2_OFF' : 'R2_ON')); }
         function toggleRemoteControlLock() { sendRemoteCommand(latestTelemetryState.isControlLocked ? 'UNLOCK_CONTROL' : 'LOCK_CONTROL'); }
         function toggleRemoteAutoLock() { sendRemoteCommand(latestTelemetryState.enableAutoLock ? 'AUTO_LOCK_OFF' : 'AUTO_LOCK_ON'); }
-        function cycleRemoteUndoMode() { const cur = latestTelemetryState.imuUndoMode; sendRemoteCommand(`UNDO_MODE_${cur === 1 ? 2 : (cur === 2 ? 0 : 1)}`); }
+        function toggleRemoteRgb() { sendRemoteCommand(latestTelemetryState.rgbLed ? 'RGB_OFF' : 'RGB_ON'); }
 
         function startRestCountdown(secondsLeft) {
             if (restTimerInterval) clearInterval(restTimerInterval);
             isRestBreakActive = true; restBreakSecondsLeft = Math.max(1, secondsLeft);
             const btn = document.getElementById('btn-rest-toggle');
             if (btn) { btn.style.display = 'inline-block'; btn.style.background = 'var(--amber)'; btn.style.color = '#0f172a'; }
-            const tick = () => { const m = Math.floor(restBreakSecondsLeft / 60), s = restBreakSecondsLeft % 60; setText('btn-rest-toggle', `Đang nghỉ: ${m}:${s < 10 ? '0' : ''}${s}`); };
+            const tick = () => {
+                const m = Math.floor(restBreakSecondsLeft / 60), s = restBreakSecondsLeft % 60;
+                setText('btn-rest-toggle', (currentLang === 'vi' ? 'Đang nghỉ: ' : 'Resting: ') + `${m}:${s < 10 ? '0' : ''}${s}`);
+            };
             tick();
             restTimerInterval = setInterval(() => { restBreakSecondsLeft--; if (restBreakSecondsLeft <= 0) { clearInterval(restTimerInterval); restTimerInterval = null; isRestBreakActive = false; dismissClinicalAlert(); return; } tick(); }, 1000);
         }
         function showClinicalAlert(type, customMsg = '', sendLockToESP = false, durationSec = 1800) {
             const banner = document.getElementById('clinical-alert-banner'), restBtn = document.getElementById('btn-rest-toggle'), irBtn = document.getElementById('btn-banner-ir');
             if (!banner) return;
+            const isVi = currentLang === 'vi';
             activeAlertType = type; banner.style.display = 'flex'; banner.classList.remove('warn-mode'); if (irBtn) irBtn.style.display = 'none';
             if (type === 'SOS') {
-                const msg = customMsg || 'Người bệnh vừa phát tín hiệu gọi hỗ trợ khẩn cấp từ kính thông minh!';
-                setText('txt-alarm-tag', 'BÁO ĐỘNG KHẨN CẤP: NGƯỜI BỆNH CẦN HỖ TRỢ NGAY'); setText('clinical-banner-msg', msg); setText('txt-alarm-nurse', 'Chuông báo trên kính đã kích hoạt • Vui lòng kiểm tra người bệnh ngay.');
-                if (restBtn) restBtn.style.display = 'none'; playAlarmSiren('HIGH'); pushBrowserNotification('CẢNH BÁO KHẨN CẤP', msg); speakText('Cảnh báo khẩn cấp! Người bệnh đang gọi hỗ trợ!');
+                const msg = customMsg || (isVi ? 'Người bệnh vừa phát tín hiệu gọi hỗ trợ khẩn cấp từ kính thông minh!' : 'Patient triggered an emergency SOS call from Smart Glasses!');
+                setText('txt-alarm-tag', isVi ? 'BÁO ĐỘNG KHẨN CẤP: NGƯỜI BỆNH CẦN HỖ TRỢ NGAY' : 'EMERGENCY SOS: IMMEDIATE ASSISTANCE NEEDED');
+                setText('clinical-banner-msg', msg);
+                setText('txt-alarm-nurse', isVi ? 'Chuông báo trên kính đã kích hoạt • Vui lòng kiểm tra người bệnh ngay.' : 'Glasses buzzer activated • Please check patient immediately.');
+                if (restBtn) restBtn.style.display = 'none'; playAlarmSiren('HIGH'); pushBrowserNotification('SOS', msg);
+                speakText(isVi ? 'Cảnh báo khẩn cấp! Người bệnh đang gọi hỗ trợ!' : 'Emergency alert! Patient is calling for help!');
             } else if (type === 'SPASM') {
-                const msg = customMsg || 'Cảm biến chuyển động ghi nhận rung chấn mạnh bất thường hoặc dấu hiệu té ngã!';
-                setText('txt-alarm-tag', 'CẢNH BÁO AN TOÀN: PHÁT HIỆN RUNG CHẤN MẠNH / TÉ NGÃ'); setText('clinical-banner-msg', msg); setText('txt-alarm-nurse', 'Cần kiểm tra trực tiếp tình trạng của người bệnh.');
-                if (restBtn) restBtn.style.display = 'none'; playAlarmSiren('HIGH'); pushBrowserNotification('CẢNH BÁO TÉ NGÃ / CO GIẬT', msg); speakText('Cảnh báo! Phát hiện chuyển động mạnh bất thường!');
+                const msg = customMsg || (isVi ? 'Cảm biến chuyển động ghi nhận rung chấn mạnh bất thường hoặc dấu hiệu té ngã!' : 'Motion sensor detected severe impact or possible fall!');
+                setText('txt-alarm-tag', isVi ? 'CẢNH BÁO AN TOÀN: RUNG CHẤN MẠNH / TÉ NGÃ' : 'SAFETY ALERT: SEVERE IMPACT / FALL DETECTED');
+                setText('clinical-banner-msg', msg);
+                setText('txt-alarm-nurse', isVi ? 'Cần kiểm tra trực tiếp tình trạng của người bệnh.' : 'Please verify patient safety directly.');
+                if (restBtn) restBtn.style.display = 'none'; playAlarmSiren('HIGH'); pushBrowserNotification('FALL / SPASM', msg);
+                speakText(isVi ? 'Cảnh báo! Phát hiện chuyển động mạnh bất thường!' : 'Warning! Abnormal severe motion detected!');
             } else if (type === 'OVERHEAT') {
-                const msg = customMsg || 'Nhiệt độ thiết bị vượt ngưỡng 70°C! Hệ thống đã tự động giảm công suất để làm mát.';
-                setText('txt-alarm-tag', 'CẢNH BÁO THIẾT BỊ: NHIỆT ĐỘ CAO (>70°C)'); setText('clinical-banner-msg', msg); setText('txt-alarm-nurse', 'Thiết bị đã chuyển sang chế độ tiết kiệm điện để đảm bảo an toàn.');
-                if (restBtn) restBtn.style.display = 'none'; playAlarmSiren('HIGH'); pushBrowserNotification('CẢNH BÁO NHIỆT ĐỘ THIẾT BỊ', msg);
+                const msg = customMsg || (isVi ? 'Nhiệt độ thiết bị vượt ngưỡng 70°C! Hệ thống đã tự động giảm công suất để làm mát.' : 'Device temperature exceeded 70°C! Auto-throttling activated.');
+                setText('txt-alarm-tag', isVi ? 'CẢNH BÁO THIẾT BỊ: NHIỆT ĐỘ CAO (>70°C)' : 'HARDWARE ALERT: HIGH TEMPERATURE (>70°C)');
+                setText('clinical-banner-msg', msg);
+                setText('txt-alarm-nurse', isVi ? 'Thiết bị đã chuyển sang chế độ tiết kiệm điện để đảm bảo an toàn.' : 'Device switched to low-power safety mode.');
+                if (restBtn) restBtn.style.display = 'none'; playAlarmSiren('HIGH'); pushBrowserNotification('OVERHEAT', msg);
             } else if (type === 'BEDSORE') {
-                banner.classList.add('warn-mode'); const msg = customMsg || 'Người bệnh đã nằm nguyên một tư thế quá 120 phút.';
-                setText('txt-alarm-tag', 'NHẮC CHĂM SÓC ĐỊNH KỲ: HỖ TRỢ NGHIÊNG NGƯỜI (120 PHÚT)'); setText('clinical-banner-msg', msg); setText('txt-alarm-nurse', 'Bộ đếm sẽ tự động đặt lại về 0 khi người bệnh được đổi tư thế.');
-                if (restBtn) restBtn.style.display = 'none'; playAlarmSiren('LOW'); pushBrowserNotification('NHẮC TRỞ MÌNH 120 PHÚT', msg);
+                banner.classList.add('warn-mode'); const msg = customMsg || (isVi ? 'Người bệnh đã nằm nguyên một tư thế quá 120 phút.' : 'Patient remained in the same posture for over 120 minutes.');
+                setText('txt-alarm-tag', isVi ? 'NHẮC CHĂM SÓC ĐỊNH KỲ: HỖ TRỢ NGHIÊNG NGƯỜI (120 PHÚT)' : 'CARE REMINDER: ASSIST TURNING POSTURE (120 MIN)');
+                setText('clinical-banner-msg', msg);
+                setText('txt-alarm-nurse', isVi ? 'Bộ đếm sẽ tự động đặt lại về 0 khi người bệnh được đổi tư thế.' : 'Counter resets automatically once posture changes.');
+                if (restBtn) restBtn.style.display = 'none'; playAlarmSiren('LOW'); pushBrowserNotification('POSTURE 120M', msg);
             } else {
-                banner.classList.add('warn-mode'); const msg = customMsg || 'Mức độ mỏi cổ của người bệnh đã vượt 75%. Khuyến nghị chuyển sang chế độ chỉ dùng mắt.';
-                setText('txt-alarm-tag', 'NHẮC NGHỈ NGƠI: MỎI CƠ CỔ CAO (TRÊN 75%)'); setText('clinical-banner-msg', msg); setText('txt-alarm-nurse', 'Bạn có thể bấm nút bên phải để chuyển kính sang chế độ chỉ dùng mắt.');
+                banner.classList.add('warn-mode'); const msg = customMsg || (isVi ? 'Mức độ mỏi cổ của người bệnh đã vượt 75%. Khuyến nghị chuyển sang chế độ chỉ dùng mắt.' : 'Neck fatigue exceeded 75%. Recommend switching to Eye-Only mode.');
+                setText('txt-alarm-tag', isVi ? 'NHẮC NGHỈ NGƠI: MỎI CƠ CỔ CAO (TRÊN 75%)' : 'REST REMINDER: HIGH NECK FATIGUE (>75%)');
+                setText('clinical-banner-msg', msg);
+                setText('txt-alarm-nurse', isVi ? 'Bạn có thể bấm nút bên phải để chuyển kính sang chế độ chỉ dùng mắt.' : 'You can switch glasses to Eye-Only mode using the button on the right.');
                 if (restBtn) restBtn.style.display = 'inline-block'; if (irBtn) irBtn.style.display = 'inline-block'; playAlarmSiren('LOW');
                 if (sendLockToESP) { syncRestCommandToCloud('LOCK_REST', durationSec); startRestCountdown(durationSec); }
             }
@@ -2107,16 +2687,21 @@
             isDemoMode = !isDemoMode;
             document.getElementById('btn-demo')?.classList.toggle('active', isDemoMode);
             setText('btn-demo', isDemoMode ? i18n[currentLang].demo_on : i18n[currentLang].demo_off);
-            if (isDemoMode) runDemoTick();
-            else {
+            if (isDemoMode) {
+                demoLogs = buildDemoLogs();
+                runDemoTick();
+                applyFilters();
+            } else {
                 if (sensorChart) { sensorChart.data.datasets[0].data = Array(50).fill(0); sensorChart.data.datasets[1].data = Array(50).fill(0); sensorChart.update('none'); }
                 if (radarChart) { radarChart.data.datasets[0].data = [0, 0, 0, 0, 0]; radarChart.update('none'); }
-                lastChartTimestamp = 0; fetchDataOnce();
+                lastChartTimestamp = 0; applyFilters(); fetchDataOnce();
             }
         }
 
         function updateUI(tData) {
+            lastLatestTelemetry = tData;
             const t = i18n[currentLang];
+            const isVi = (currentLang === 'vi');
             const ageMs = (tData.ageMs !== undefined && Number(tData.ageMs) >= 0)
                 ? Number(tData.ageMs)
                 : (tData.lastUpdate ? Math.max(0, Date.now() - Number(tData.lastUpdate)) : -1);
@@ -2127,6 +2712,7 @@
 
             const force = hasSignal ? Math.min(100, Math.max(0, Number(tData.attention || 0))) : 0;
             const tinymlConf = tData.tinymlConf !== undefined ? Number(tData.tinymlConf) : 96.5;
+            const tinymlUs = tData.tinymlUs !== undefined ? Number(tData.tinymlUs) : 32;
             const cfi = tData.cfi !== undefined ? Math.min(100, Math.max(0, Math.round(Number(tData.cfi)))) : 12;
             const pitch = tData.pitch !== undefined ? Number(tData.pitch) : 0;
             const roll = tData.roll !== undefined ? Number(tData.roll) : 0;
@@ -2141,13 +2727,16 @@
             const isUsb5v = tData.powerSource === 'USB_5V' || voltNum >= 4.55;
             const gwLPct = tData.gwLightPct !== undefined ? Number(tData.gwLightPct) : 100;
             const gwFPct = tData.gwFanPct !== undefined ? Number(tData.gwFanPct) : 100;
+            const gwOnline = Boolean(tData.gatewayOnline) && isRecent;
 
             latestTelemetryState = {
                 relay1: Boolean(tData.relay1), relay2: Boolean(tData.relay2),
+                rgbLed: tData.rgbLed !== undefined ? Boolean(tData.rgbLed) : true,
                 isControlLocked: Boolean(tData.isControlLocked), enableAutoLock: Boolean(tData.enableAutoLock),
-                imuUndoMode: tData.imuUndoMode !== undefined ? Number(tData.imuUndoMode) : 1,
                 inputMode: tData.inputMode || 'HYBRID', nodMode: tData.nodMode || 'DUAL', scanSpeed: tData.scanSpeed || 'MEDIUM',
-                gwLightPct: gwLPct, gwFanPct: gwFPct
+                gwLightPct: gwLPct, gwFanPct: gwFPct,
+                cfi, tinymlConf, tinymlUs, staticMinutes: staticMin, coreTemp, battery: bat, voltage: voltNum,
+                powerSource: tData.powerSource, signalQuality: sig, gatewayOnline: gwOnline
             };
 
             if (tData.lastSentence && tData.lastSentence.trim()) setText('global-last-sentence', tData.lastSentence);
@@ -2159,65 +2748,64 @@
             const netMode = tData.netMode || (isRecent ? 'ROUTER' : '--');
             const netDot = document.getElementById('net-dot');
             if (netDot) netDot.className = (netMode === 'ROUTER') ? 'dot dot-green' : ((netMode === 'LOCAL_AP') ? 'dot dot-yellow' : 'dot dot-red');
-            setText('net-mode-text', (currentLang === 'vi' ? 'MẠNG: ' : 'NET: ') + (netMode === 'ROUTER' ? 'WIFI PHÒNG' : (netMode === 'LOCAL_AP' ? 'NỘI BỘ' : netMode)));
+            setText('net-mode-text', t.net_prefix + (netMode === 'ROUTER' ? t.net_router : (netMode === 'LOCAL_AP' ? t.net_ap : netMode)));
 
-            const gwOnline = Boolean(tData.gatewayOnline) && isRecent;
             const gwDot = document.getElementById('gw-dot'); if (gwDot) gwDot.className = gwOnline ? 'dot dot-green' : 'dot dot-red';
-            setText('gw-status-text', gwOnline ? `HỘP ĐIỀU KHIỂN: BẬT (${gwLPct}%/${gwFPct}%)` : 'HỘP ĐIỀU KHIỂN: TẮT');
+            setText('gw-status-text', gwOnline ? `${t.gw_on} (${gwLPct}%/${gwFPct}%)` : t.gw_off);
 
             const stateChip = document.getElementById('patient-state-badge');
             if (stateChip) {
-                if (tData.isSleeping) { stateChip.innerText = 'Đang nghỉ'; stateChip.style.color = 'var(--indigo)'; stateChip.style.borderColor = 'var(--indigo)'; }
-                else if (tData.isControlLocked || tData.isFatigueLocked) { stateChip.innerText = 'Tạm khóa'; stateChip.style.color = 'var(--rose)'; stateChip.style.borderColor = 'var(--rose)'; }
-                else { stateChip.innerText = 'Đang hoạt động'; stateChip.style.color = 'var(--emerald)'; stateChip.style.borderColor = 'var(--emerald)'; }
+                if (tData.isSleeping) { stateChip.innerText = t.st_sleep; stateChip.style.color = 'var(--indigo)'; stateChip.style.borderColor = 'var(--indigo)'; }
+                else if (tData.isControlLocked || tData.isFatigueLocked) { stateChip.innerText = t.st_locked; stateChip.style.color = 'var(--rose)'; stateChip.style.borderColor = 'var(--rose)'; }
+                else { stateChip.innerText = t.st_active; stateChip.style.color = 'var(--emerald)'; stateChip.style.borderColor = 'var(--emerald)'; }
             }
 
             setText('val-force', `${force}%`);
-            setText('unit-force', `Độ tin cậy: ${tinymlConf.toFixed(1)}%`);
+            setText('unit-force', (isVi ? 'Độ tin cậy: ' : 'Confidence: ') + `${tinymlConf.toFixed(1)}%`);
             const barForce = document.getElementById('bar-force'); if (barForce) barForce.style.width = `${force}%`;
-            setText('force-status', force >= 75 ? 'TÍN HIỆU RÕ' : (force > 0 ? 'ĐÃ CHỌN Ô' : 'SẴN SÀNG'));
+            setText('force-status', force >= 75 ? t.force_clear : (force > 0 ? t.force_sel : t.force_ready));
 
             setText('val-cfi', `${cfi}%`);
             const valCfiEl = document.getElementById('val-cfi'), barCfiEl = document.getElementById('bar-cfi'), stCfiEl = document.getElementById('cfi-status');
             if (barCfiEl) barCfiEl.style.width = `${cfi}%`;
-            if (cfi >= 75) { if (valCfiEl) valCfiEl.style.color = 'var(--rose)'; if (barCfiEl) barCfiEl.style.background = 'var(--rose)'; if (stCfiEl) { stCfiEl.innerText = 'MỎI CAO • NÊN NGHỈ'; stCfiEl.style.color = 'var(--rose)'; } }
-            else if (cfi >= 50) { if (valCfiEl) valCfiEl.style.color = 'var(--amber)'; if (barCfiEl) barCfiEl.style.background = 'var(--amber)'; if (stCfiEl) { stCfiEl.innerText = 'HƠI MỎI'; stCfiEl.style.color = 'var(--amber)'; } }
-            else { if (valCfiEl) valCfiEl.style.color = 'var(--emerald)'; if (barCfiEl) barCfiEl.style.background = 'var(--emerald)'; if (stCfiEl) { stCfiEl.innerText = 'BÌNH THƯỜNG'; stCfiEl.style.color = 'var(--emerald)'; } }
+            if (cfi >= 75) { if (valCfiEl) valCfiEl.style.color = 'var(--rose)'; if (barCfiEl) barCfiEl.style.background = 'var(--rose)'; if (stCfiEl) { stCfiEl.innerText = t.cfi_high; stCfiEl.style.color = 'var(--rose)'; } }
+            else if (cfi >= 50) { if (valCfiEl) valCfiEl.style.color = 'var(--amber)'; if (barCfiEl) barCfiEl.style.background = 'var(--amber)'; if (stCfiEl) { stCfiEl.innerText = t.cfi_mid; stCfiEl.style.color = 'var(--amber)'; } }
+            else { if (valCfiEl) valCfiEl.style.color = 'var(--emerald)'; if (barCfiEl) barCfiEl.style.background = 'var(--emerald)'; if (stCfiEl) { stCfiEl.innerText = t.cfi_ok; stCfiEl.style.color = 'var(--emerald)'; } }
 
             setText('lbl-pwr-title', isUsb5v ? t.lbl_pwr_usb : t.lbl_pwr_lipo);
             setText('hint-pwr', isUsb5v ? t.hint_pwr_usb : t.hint_pwr_lipo);
-            setText('val-bat', isUsb5v ? 'Cắm sạc' : `${bat}%`);
+            setText('val-bat', isUsb5v ? t.plugged : `${bat}%`);
             setText('val-volt', `${voltNum.toFixed(2)}V`);
             setText('val-pwr', `${pwr} mW`);
             const barBat = document.getElementById('bar-bat');
             if (barBat) { barBat.style.width = isUsb5v ? '100%' : `${bat}%`; barBat.style.background = isUsb5v ? 'var(--cyan)' : (bat < 20 ? 'var(--rose)' : (bat < 45 ? 'var(--amber)' : 'var(--emerald)')); }
-            setText('pwr-status', isUsb5v ? 'NGUỒN TRỰC TIẾP' : (bat < 20 ? 'PIN YẾU' : 'ỔN ĐỊNH'));
+            setText('pwr-status', isUsb5v ? t.pwr_usb : (bat < 20 ? t.pwr_low : t.pwr_ok));
 
-            const inMap = { HYBRID: 'Kết hợp Mắt + Đầu', IR_ONLY: 'Chỉ dùng Mắt', NOD_ONLY: 'Chỉ dùng Đầu' };
-            const nodMap = { LIGHT: 'Độ nhạy: Nhẹ', HEAVY: 'Độ nhạy: Mạnh', DUAL: 'Độ nhạy: Kép' };
-            const spMap = { SLOW: 'Chậm', MEDIUM: 'Vừa', FAST: 'Nhanh' };
+            const inMap = { HYBRID: t.in_hybrid, IR_ONLY: t.in_ir, NOD_ONLY: t.in_nod };
+            const nodMap = { LIGHT: t.sens_light, HEAVY: t.sens_heavy, DUAL: t.sens_dual };
+            const spMap = { SLOW: t.spd_slow, MEDIUM: t.spd_med, FAST: t.spd_fast, VFAST: t.spd_vfast };
             setText('bio-sensor-val', inMap[tData.inputMode] || inMap.HYBRID);
             setText('bio-sensor-sub', nodMap[tData.nodMode] || nodMap.DUAL);
-            setText('bio-sensor-badge', hasSignal ? 'SẴN SÀNG' : 'CHỜ TÍN HIỆU');
+            setText('bio-sensor-badge', hasSignal ? t.force_ready : (isVi ? 'CHỜ TÍN HIỆU' : 'WAITING'));
             const bsb = document.getElementById('bio-sensor-badge'); if (bsb) bsb.style.color = hasSignal ? 'var(--emerald)' : 'var(--amber)';
-            setText('desc-bio-sensor', `Ngưỡng mắt: ${(tData.irThresh || 30).toFixed(1)} • Sửa lại: ${latestTelemetryState.imuUndoMode === 1 ? 'Gật 1 nhịp' : (latestTelemetryState.imuUndoMode === 2 ? 'Gật kép' : 'Tắt')} • Quét: ${spMap[latestTelemetryState.scanSpeed] || 'Vừa'}`);
+            setText('desc-bio-sensor', (isVi ? `Ngưỡng mắt: ${(tData.irThresh || 34).toFixed(1)} • Quét: ` : `IR Threshold: ${(tData.irThresh || 34).toFixed(1)} • Scan: `) + (spMap[latestTelemetryState.scanSpeed] || t.spd_med));
 
             setText('bio-pose-val', `${pitch.toFixed(1)}° / ${roll.toFixed(1)}°`);
             const barPose = document.getElementById('bar-bio-pose'); if (barPose) barPose.style.width = `${Math.max(8, Math.min(100, Math.round((Math.max(Math.abs(pitch), Math.abs(roll)) / 30) * 100)))}%`;
 
-            setText('bio-safety-val', `${staticMin} / 120 phút`);
-            setText('bio-safety-sub', tData.isSleeping ? 'Đang nghỉ' : 'Đang thức');
+            setText('bio-safety-val', `${staticMin} / 120 ${t.unit_min}`);
+            setText('bio-safety-sub', tData.isSleeping ? t.asleep : t.awake);
             const barSaf = document.getElementById('bar-bio-safety');
             if (barSaf) { barSaf.style.width = `${Math.max(4, Math.min(100, Math.round((staticMin / 120) * 100)))}%`; barSaf.style.background = staticMin >= 110 ? 'var(--rose)' : (staticMin >= 80 ? 'var(--amber)' : 'var(--emerald)'); }
 
             setText('bio-env-val', `${coreTemp.toFixed(1)}°C / ${tempC.toFixed(1)}°C`);
-            const r1Txt = latestTelemetryState.relay1 ? `Bật (${gwLPct}%)` : 'Tắt';
-            const r2Txt = latestTelemetryState.relay2 ? `Bật (${gwFPct}%)` : 'Tắt';
-            setText('bio-env-sub', `Đèn: ${r1Txt} • Quạt: ${r2Txt}`);
+            const r1Txt = latestTelemetryState.relay1 ? `${t.light_on} (${gwLPct}%)` : t.light_off;
+            const r2Txt = latestTelemetryState.relay2 ? `${t.fan_on} (${gwFPct}%)` : t.fan_off;
+            setText('bio-env-sub', `${r1Txt} • ${r2Txt}`);
             const envB = document.getElementById('bio-env-badge');
             if (envB) {
-                if (coreTemp >= 70.0) { envB.innerText = 'NHIỆT ĐỘ CAO'; envB.style.color = 'var(--rose)'; }
-                else { envB.innerText = gwOnline ? 'ĐÃ KẾT NỐI PHÒNG' : 'CHƯA KẾT NỐI PHÒNG'; envB.style.color = gwOnline ? 'var(--emerald)' : 'var(--rose)'; }
+                if (coreTemp >= 70.0) { envB.innerText = isVi ? 'NHIỆT ĐỘ CAO' : 'OVERHEAT'; envB.style.color = 'var(--rose)'; }
+                else { envB.innerText = gwOnline ? (isVi ? 'ĐÃ KẾT NỐI PHÒNG' : 'ROOM LINKED') : (isVi ? 'CHƯA KẾT NỐI PHÒNG' : 'ROOM OFFLINE'); envB.style.color = gwOnline ? 'var(--emerald)' : 'var(--rose)'; }
             }
 
             document.getElementById('rc-mode-hybrid')?.classList.toggle('active', latestTelemetryState.inputMode === 'HYBRID');
@@ -2229,14 +2817,15 @@
             document.getElementById('rc-speed-slow')?.classList.toggle('active', latestTelemetryState.scanSpeed === 'SLOW');
             document.getElementById('rc-speed-medium')?.classList.toggle('active', latestTelemetryState.scanSpeed === 'MEDIUM');
             document.getElementById('rc-speed-fast')?.classList.toggle('active', latestTelemetryState.scanSpeed === 'FAST');
+            document.getElementById('rc-speed-vfast')?.classList.toggle('active', latestTelemetryState.scanSpeed === 'VFAST');
 
             const alBtn = document.getElementById('rc-autolock-btn');
-            if (alBtn) { alBtn.classList.toggle('active', latestTelemetryState.enableAutoLock); alBtn.innerText = latestTelemetryState.enableAutoLock ? 'Tự khóa khi mỏi: Bật' : 'Tự khóa khi mỏi: Tắt'; }
-            const unBtn = document.getElementById('rc-undo-btn');
-            if (unBtn) unBtn.innerText = `Sửa lại: ${latestTelemetryState.imuUndoMode === 1 ? 'Gật 1 nhịp' : (latestTelemetryState.imuUndoMode === 2 ? 'Gật kép' : 'Tắt')}`;
-            const r1Btn = document.getElementById('rc-relay-1'); if (r1Btn) { r1Btn.classList.toggle('relay-on', latestTelemetryState.relay1); r1Btn.innerText = `Đèn: ${r1Txt}`; }
-            const r2Btn = document.getElementById('rc-relay-2'); if (r2Btn) { r2Btn.classList.toggle('relay-on', latestTelemetryState.relay2); r2Btn.innerText = `Quạt: ${r2Txt}`; }
-            const lkBtn = document.getElementById('rc-ctrl-lock'); if (lkBtn) { lkBtn.classList.toggle('lock-on', latestTelemetryState.isControlLocked); lkBtn.innerText = latestTelemetryState.isControlLocked ? 'Đang tạm khóa (Mở lại)' : 'Khóa tạm nghỉ'; }
+            if (alBtn) { alBtn.classList.toggle('active', latestTelemetryState.enableAutoLock); alBtn.innerText = latestTelemetryState.enableAutoLock ? t.rc_auto_on : t.rc_auto_off; }
+            const rgbBtn = document.getElementById('rc-rgb-btn');
+            if (rgbBtn) { rgbBtn.classList.toggle('active', latestTelemetryState.rgbLed); rgbBtn.innerText = latestTelemetryState.rgbLed ? t.rgb_on : t.rgb_off; }
+            const r1Btn = document.getElementById('rc-relay-1'); if (r1Btn) { r1Btn.classList.toggle('relay-on', latestTelemetryState.relay1); r1Btn.innerText = r1Txt; }
+            const r2Btn = document.getElementById('rc-relay-2'); if (r2Btn) { r2Btn.classList.toggle('relay-on', latestTelemetryState.relay2); r2Btn.innerText = r2Txt; }
+            const lkBtn = document.getElementById('rc-ctrl-lock'); if (lkBtn) { lkBtn.classList.toggle('lock-on', latestTelemetryState.isControlLocked); lkBtn.innerText = latestTelemetryState.isControlLocked ? t.rc_lock_on : t.rc_lock_off; }
 
             if (tData.isFatigueLocked && Date.now() > userDismissedLockUntil) {
                 const sl = parseInt(tData.fatigueSecLeft, 10) || 1800;
@@ -2262,6 +2851,8 @@
                 radarChart.data.datasets[0].data = hasSignal ? [force, tinymlConf, neckHealth, Math.min(100, Math.round((angleDeg / 18) * 100)), Math.min(100, Math.round((irDeltaVal / 100) * 100))] : [0, 0, 0, 0, 0];
                 radarChart.update('none');
             }
+
+            runAiCareAssistant(getActiveLogs(), latestTelemetryState);
         }
 
         function getLogKey(l) { return l ? String(l._id || `${l.timestamp}|${l.sentence}`) : ''; }
@@ -2288,23 +2879,26 @@
                 signalQuality: 0, attention: blinkPulse > 20 ? Math.round(62 + Math.random() * 28) : Math.round(12 + Math.random() * 15),
                 meditation: 96, cfi: activeAlertType === 'CFI' ? 82 : Math.round(14 + Math.abs(Math.sin(demoPhase * 0.15)) * 18),
                 pitch: nodWave, roll: Math.cos(demoPhase * 0.6) * 4.2, coreTemp: 47.2, temperature: 34.4,
-                tinymlConf: 96.8, tinymlUs: 32, irThresh: 30.0, battery: 92, voltage: 4.02, current: 58, power: 233, powerSource: 'LIPO',
+                tinymlConf: 96.8, tinymlUs: 32, irThresh: 34.0, battery: 92, voltage: 4.02, current: 58, power: 233, powerSource: 'LIPO',
                 delta: Math.round(Math.abs(nodWave) * 100), theta: Math.round(blinkPulse * 3.2), irDelta: blinkPulse,
                 inputMode: latestTelemetryState.inputMode, nodMode: latestTelemetryState.nodMode, scanSpeed: latestTelemetryState.scanSpeed,
-                relay1: latestTelemetryState.relay1, relay2: latestTelemetryState.relay2, gwLightPct: latestTelemetryState.gwLightPct, gwFanPct: latestTelemetryState.gwFanPct,
+                relay1: latestTelemetryState.relay1, relay2: latestTelemetryState.relay2, rgbLed: latestTelemetryState.rgbLed,
+                gwLightPct: latestTelemetryState.gwLightPct, gwFanPct: latestTelemetryState.gwFanPct,
                 gatewayOnline: true, netMode: 'ROUTER', localIp: '192.168.1.105', staticMinutes: Math.floor(demoPhase * 2) % 120,
-                lastSentence: 'Cho tôi uống một chút nước ấm', isSleeping: false, isControlLocked: false, enableAutoLock: latestTelemetryState.enableAutoLock, imuUndoMode: latestTelemetryState.imuUndoMode
+                lastSentence: 'Tôi khát, cho tôi uống một chút nước ấm', isSleeping: false, isControlLocked: false, enableAutoLock: latestTelemetryState.enableAutoLock
             });
         }
 
         function exportCSV() {
-            if (!allLogs.length) return alert('Chưa có dữ liệu để tải xuống');
-            const csv = 'ThoiGian,NoiDung,NhomNhuCau,MucDo,CuongDo,DoOnDinh\n' + allLogs.map(l => `"${l.timestamp}","${String(l.sentence || '').replace(/"/g, '""')}","${identifyCategory(l.sentence, l.category)}","${l.severity || 'normal'}",${l.attention || 0},${l.meditation || 95}`).join('\n');
+            const logs = getActiveLogs();
+            if (!logs.length) return alert(currentLang === 'vi' ? 'Chưa có dữ liệu để tải xuống' : 'No data available to export');
+            const csv = 'ThoiGian,NoiDung,NhomNhuCau,MucDo,CuongDo,DoOnDinh\n' + logs.map(l => `"${l.timestamp}","${String(l.sentence || '').replace(/"/g, '""')}","${identifyCategory(l.sentence, l.category)}","${l.severity || 'normal'}",${l.attention || 0},${l.meditation || 95}`).join('\n');
             const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'NhatKy_KinhThongMinh.csv'; a.click();
         }
         function exportJSON() {
-            if (!allLogs.length) return alert('Chưa có dữ liệu để tải xuống');
-            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ device: 'KinhThongMinh', patient: currentPatient, logs: allLogs }, null, 2)], { type: 'application/json' })); a.download = 'NhatKy_KinhThongMinh.json'; a.click();
+            const logs = getActiveLogs();
+            if (!logs.length) return alert(currentLang === 'vi' ? 'Chưa có dữ liệu để tải xuống' : 'No data available to export');
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ device: 'KinhThongMinh', patient: currentPatient, logs }, null, 2)], { type: 'application/json' })); a.download = 'NhatKy_KinhThongMinh.json'; a.click();
         }
 
         async function fetchDataOnce() {
