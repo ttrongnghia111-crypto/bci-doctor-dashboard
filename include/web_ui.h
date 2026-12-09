@@ -189,8 +189,9 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
 </div>
 
 <div id="control-lock-banner">
-<span id="lock-banner-text">Đang tạm nghỉ (0/3)</span>
-<button onclick="sendCommand('TOGGLE_CONTROL_LOCK')">Mở Lại</button>
+  <span id="lock-banner-text">Đang Tạm Nghỉ (Eco 80MHz) • Mở: 0/3 nhịp (hoặc Nhắm mắt 2s)</span>
+  <button onclick="sendCommand('S')" style="background:#fde047;color:#0f172a">Tắt Màn Hình (Ngủ Sâu)</button>
+  <button onclick="sendCommand('TOGGLE_CONTROL_LOCK')">Mở Lại Ngay</button>
 </div>
 
 <div id="clinical-local-banner">
@@ -256,56 +257,61 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
 </div>
 </div>
 
-<!-- ĐÈN PHÒNG & QUẠT MÁY -->
+<!-- ĐÈN PHÒNG, QUẠT MÁY & TIỆN ÍCH CÁ NHÂN (QUÉT BẰNG MẮT 100%) -->
 <div id="gateway-mosfet-overlay" class="overlay">
-<div class="settings-card" style="max-width:540px">
-<div class="set-title" style="color:var(--primary)">ĐÈN PHÒNG &amp; QUẠT MÁY</div>
-<div style="display:flex;justify-content:space-between;background:var(--key-sys-bg);padding:10px 14px;border-radius:12px;margin-bottom:14px;font-size:13.5px;font-weight:700">
-  <span>Gateway: <b id="gwm-status" style="color:var(--danger)">Offline</b></span>
-  <span>Hẹn giờ: <b id="gwm-timer-lbl" style="color:var(--warning)">Không</b></span>
+<div class="settings-card" style="max-width:680px">
+<div class="set-title" style="color:var(--primary)">ĐÈN PHÒNG, QUẠT MÁY &amp; TIỆN ÍCH HIỂN THỊ</div>
+<div style="display:flex;justify-content:space-between;background:var(--key-sys-bg);padding:8px 14px;border-radius:12px;margin-bottom:10px;font-size:13px;font-weight:700">
+  <span>Hộp điều khiển: <b id="gwm-status" style="color:var(--danger)">Offline</b></span>
+  <span>Mức hiện tại: <b id="gwm-l-val" style="color:var(--warning)">100%</b> / <b id="gwm-f-val" style="color:var(--primary)">100%</b></span>
+  <span>Hẹn giờ: <b id="gwm-timer-lbl" style="color:var(--success)">Không</b></span>
 </div>
+<input type="range" id="gwm-l-slider" style="display:none" min="15" max="100" value="100">
+<input type="range" id="gwm-f-slider" style="display:none" min="35" max="100" value="100">
 
-<div class="set-group" style="background:var(--key-sys-bg);padding:14px;border-radius:14px;border:1.5px solid var(--key-border)">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-    <span style="font-size:16px;font-weight:900">ĐÈN PHÒNG</span>
-    <button class="pill-btn accent" id="gwm-btn-r1" onclick="toggleRelay(1)">Bật / Tắt</button>
-  </div>
-  <label class="set-label">Mức sáng: <span id="gwm-l-val" class="set-val">100%</span></label>
-  <input type="range" id="gwm-l-slider" class="set-slider" min="15" max="100" step="5" value="100" onchange="setGatewayPwm(1,this.value)">
-  <div style="display:flex;gap:8px;margin-top:10px">
-    <button class="ird-btn" onclick="setGatewayPwm(1,30)">30%</button>
-    <button class="ird-btn" onclick="setGatewayPwm(1,65)">65%</button>
-    <button class="ird-btn hi" onclick="setGatewayPwm(1,100)">100%</button>
-  </div>
-</div>
-
-<div class="set-group" style="background:var(--key-sys-bg);padding:14px;border-radius:14px;border:1.5px solid var(--key-border)">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-    <span style="font-size:16px;font-weight:900">QUẠT MÁY</span>
-    <button class="pill-btn accent" id="gwm-btn-r2" onclick="toggleRelay(2)">Bật / Tắt</button>
-  </div>
-  <label class="set-label">Mức gió: <span id="gwm-f-val" class="set-val">100%</span></label>
-  <input type="range" id="gwm-f-slider" class="set-slider" min="35" max="100" step="5" value="100" onchange="setGatewayPwm(2,this.value)">
-  <div style="display:flex;gap:8px;margin-top:10px">
-    <button class="ird-btn" onclick="setGatewayPwm(2,45)">45%</button>
-    <button class="ird-btn" onclick="setGatewayPwm(2,70)">70%</button>
-    <button class="ird-btn hi" onclick="setGatewayPwm(2,100)">100%</button>
-  </div>
-</div>
-
-<div class="set-group" style="background:var(--key-sys-bg);padding:12px 14px;border-radius:14px;border:1.5px solid var(--key-border)">
-  <div style="font-size:13.5px;font-weight:800;margin-bottom:8px">Hẹn giờ tắt Đèn &amp; Quạt</div>
+<div class="set-group scan-group" style="background:var(--key-sys-bg);padding:10px;border-radius:14px;border:1.5px solid var(--key-border)">
+  <div style="font-size:12.5px;font-weight:900;margin-bottom:6px;color:var(--warning)">1. ĐIỀU KHIỂN ĐÈN PHÒNG (PWM)</div>
   <div style="display:flex;gap:8px">
-    <button class="ird-btn" onclick="setGatewayTimer(30)">30 Phút</button>
-    <button class="ird-btn" onclick="setGatewayTimer(60)">1 Tiếng</button>
-    <button class="ird-btn" onclick="setGatewayTimer(120)">2 Tiếng</button>
-    <button class="ird-btn" style="color:var(--danger)" onclick="setGatewayTimer(0)">Tắt Hẹn</button>
+    <button class="ird-btn hi scan-item" id="gwm-btn-r1" data-voice="Bật tắt đèn phòng" onclick="toggleRelay(1)">Đèn: Bật/Tắt</button>
+    <button class="ird-btn scan-item" data-voice="Đèn dịu 30 phần trăm" onclick="setGatewayPwm(1,30)">Dịu 30%</button>
+    <button class="ird-btn scan-item" data-voice="Đèn vừa 65 phần trăm" onclick="setGatewayPwm(1,65)">Vừa 65%</button>
+    <button class="ird-btn scan-item" data-voice="Đèn sáng 100 phần trăm" onclick="setGatewayPwm(1,100)">Sáng 100%</button>
   </div>
 </div>
 
-<div class="set-btns">
-  <button class="btn-test" onclick="sendCommand('PING_GATEWAY')">Kết Nối Lại</button>
-  <button class="btn-close" onclick="closeGatewayModal()">Đóng</button>
+<div class="set-group scan-group" style="background:var(--key-sys-bg);padding:10px;border-radius:14px;border:1.5px solid var(--key-border)">
+  <div style="font-size:12.5px;font-weight:900;margin-bottom:6px;color:var(--primary)">2. ĐIỀU KHIỂN QUẠT MÁY (PWM)</div>
+  <div style="display:flex;gap:8px">
+    <button class="ird-btn hi scan-item" id="gwm-btn-r2" data-voice="Bật tắt quạt máy" onclick="toggleRelay(2)">Quạt: Bật/Tắt</button>
+    <button class="ird-btn scan-item" data-voice="Gió nhẹ 45 phần trăm" onclick="setGatewayPwm(2,45)">Gió 45%</button>
+    <button class="ird-btn scan-item" data-voice="Gió vừa 70 phần trăm" onclick="setGatewayPwm(2,70)">Gió 70%</button>
+    <button class="ird-btn scan-item" data-voice="Gió mạnh 100 phần trăm" onclick="setGatewayPwm(2,100)">Gió 100%</button>
+  </div>
+</div>
+
+<div class="set-group scan-group" style="background:var(--key-sys-bg);padding:10px;border-radius:14px;border:1.5px solid var(--key-border)">
+  <div style="font-size:12.5px;font-weight:900;margin-bottom:6px">3. HẸN GIỜ TẮT ĐÈN &amp; QUẠT</div>
+  <div style="display:flex;gap:8px">
+    <button class="ird-btn scan-item" data-voice="Hẹn tắt 30 phút" onclick="setGatewayTimer(30)">30 Phút</button>
+    <button class="ird-btn scan-item" data-voice="Hẹn tắt 1 tiếng" onclick="setGatewayTimer(60)">1 Tiếng</button>
+    <button class="ird-btn scan-item" data-voice="Hẹn tắt 2 tiếng" onclick="setGatewayTimer(120)">2 Tiếng</button>
+    <button class="ird-btn scan-item" data-voice="Hủy hẹn giờ" style="color:var(--danger)" onclick="setGatewayTimer(0)">Tắt Hẹn</button>
+  </div>
+</div>
+
+<div class="set-group scan-group" style="background:var(--key-sys-bg);padding:10px;border-radius:14px;border:1.5px solid var(--key-border)">
+  <div style="font-size:12.5px;font-weight:900;margin-bottom:6px;color:var(--success)">4. TÙY CHỈNH MÀN HÌNH &amp; ÂM THANH (DÀNH CHO NGƯỜI BỆNH)</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="ird-btn scan-item" data-voice="Đổi giao diện sáng tối" onclick="toggleTheme()">Đổi Sáng / Tối</button>
+    <button class="ird-btn scan-item" data-voice="Bật tắt đọc từng ô" onclick="toggleAudioScan()">Đọc Từng Ô</button>
+    <button class="ird-btn scan-item" data-voice="Đổi âm lượng loa" onclick="cycleVolumeQuick()">Đổi Âm Lượng</button>
+    <button class="ird-btn scan-item" data-voice="Đổi tốc độ giọng đọc" onclick="cycleSpeechRateQuick()">Tốc Độ Đọc</button>
+  </div>
+</div>
+
+<div class="set-btns scan-group">
+  <button class="btn-test scan-item" data-voice="Quay lại" onclick="closeGatewayModal()" style="background:var(--warning);color:#0f172a!important;border:none">Quay Lại (Undo)</button>
+  <button class="btn-close scan-item" data-voice="Đóng bảng" onclick="closeGatewayModal()">Đóng Bảng</button>
 </div>
 </div>
 </div>
@@ -356,12 +362,13 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
 <button class="btn-reader-menu scan-item" data-voice="Đọc sách báo truyện và giải trí" onclick="showReader()">SÁCH BÁO, TRUYỆN &amp; GIẢI TRÍ THƯ GIÃN</button>
 </div>
 
-<div class="sub-actions-row scan-group">
+<div class="sub-actions-row scan-group" style="grid-template-columns:repeat(6,1fr)">
+<button class="btn-sub scan-item" data-voice="Quay lại" onclick="executeUndo('Quay Lại')" style="border-color:var(--warning);color:var(--warning)">Quay Lại</button>
 <button class="btn-sub scan-item" data-voice="Tạm nghỉ" onclick="sendCommand('TOGGLE_CONTROL_LOCK')">Tạm Nghỉ</button>
-<button class="btn-sub scan-item" data-voice="Tốc độ quét" onclick="toggleSpeed()">Tốc Độ Quét: <span id="menu-speed-label">Vừa</span></button>
-<button class="btn-sub scan-item" data-voice="Độ nhạy" onclick="cycleNodMode()">Độ Nhạy: <span id="menu-mode-label">Kép</span></button>
-<button class="btn-sub scan-item" data-voice="Đèn phòng" onclick="toggleRelay(1)">Đèn Phòng: <span id="menu-r1">Tắt</span></button>
-<button class="btn-sub scan-item" data-voice="Quạt máy" onclick="toggleRelay(2)">Quạt Máy: <span id="menu-r2">Tắt</span></button>
+<button class="btn-sub scan-item" data-voice="Đèn quạt và giao diện" onclick="showGatewayInfo()">Đèn Quạt &amp; Sáng/Tối</button>
+<button class="btn-sub scan-item" data-voice="Tốc độ quét" onclick="toggleSpeed()">Tốc Độ: <span id="menu-speed-label">Vừa</span></button>
+<button class="btn-sub scan-item" data-voice="Đèn phòng" onclick="toggleRelay(1)">Đèn: <span id="menu-r1">Tắt</span></button>
+<button class="btn-sub scan-item" data-voice="Quạt máy" onclick="toggleRelay(2)">Quạt: <span id="menu-r2">Tắt</span></button>
 </div>
 </div>
 </div>
@@ -369,15 +376,13 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
 <!-- VIEW 2: BẢNG HÌNH ẢNH ĐA LỰA CHỌN (2 TRANG / NHÓM) -->
 <div id="view-quick">
 <div class="aac-header-bar scan-group" id="quick-nav-group">
-<button class="aac-nav-btn scan-item" data-voice="Về trang chủ" onclick="showMenu()">Trang Chủ</button>
-<button class="aac-nav-btn scan-item" id="btn-quick-back" data-voice="Quay lại nhóm chính" onclick="renderQuickGrid('main', 0)" style="display:none;background:var(--warning);color:#0f172a;border-color:transparent">Nhóm Chính</button>
+<button class="aac-nav-btn scan-item" data-voice="Quay lại bước trước" onclick="executeUndo('Quay Lại')" style="background:var(--warning);color:#0f172a;border-color:transparent">Quay Lại</button>
+<button class="aac-nav-btn scan-item" id="btn-quick-back" data-voice="Về nhóm chính" onclick="renderQuickGrid('main', 0)" style="display:none">Nhóm Chính</button>
 <button class="aac-nav-btn scan-item" id="btn-quick-page" data-voice="Trang tiếp theo" onclick="toggleQuickPage()" style="background:#3730a3;color:#fff;border-color:transparent">Trang 1/2 (Xem Thêm)</button>
-<button class="aac-nav-btn scan-item" data-voice="Đọc lại câu vừa nói" onclick="replayLastSentence()" style="background:var(--success);color:#fff;border-color:transparent">Đọc Lại</button>
+<button class="aac-nav-btn scan-item" data-voice="Đèn quạt và sáng tối" onclick="showGatewayInfo()">Đèn Quạt &amp; Sáng/Tối</button>
 <button class="aac-nav-btn scan-item" data-voice="Tạm nghỉ" onclick="sendCommand('TOGGLE_CONTROL_LOCK')" style="background:var(--danger);color:#fff;border-color:transparent">Tạm Nghỉ</button>
 <button class="aac-nav-btn scan-item" data-voice="Mở bàn phím" onclick="showKeyboard()" style="background:var(--primary);color:#fff;border-color:transparent">Bàn Phím</button>
-</div>
-<div class="recent-phrases-bar scan-group" id="quick-recent-group"></div>
-<div class="aac-grid-2x2" id="quick-grid"></div>
+<button class="aac-nav-btn scan-item" data-voice="Về trang chủ" onclick="showMenu()">Trang Chủ</button>
 </div>
 
 <!-- VIEW 3: BÀN PHÍM SIÊU DỰ ĐOÁN & GỠ LỖI TINYML -->
@@ -475,6 +480,26 @@ let isBeepEnabled = localStorage.getItem('aac_beep_en') !== '0';
 let lastCfiScore = 12, lastCoreTemp = 46.5, lastImuTemp = 34.5, lastSignalQuality = 0;
 let lastTinyMlConf = 96.5, lastTinyMlUs = 32, lastForcePct = 0, lastRgbLedOn = true;
 let curSleepMins = 5;
+let isGatewayModalOpen = false;
+
+function showGatewayInfo() {
+  sendCommand('PING_GATEWAY');
+  isGatewayModalOpen = true;
+  isSettingsOpen = false; // Vẫn cho bộ quét hoạt động trong Modal!
+  stopScannerTimer();
+  document.getElementById('gateway-mosfet-overlay').style.display = 'flex';
+  refreshGatewayModalUI();
+  buildScanTree();
+  if (!isSleeping && !isControlLocked) startScanning();
+}
+
+function closeGatewayModal() {
+  isGatewayModalOpen = false;
+  isSettingsOpen = false;
+  document.getElementById('gateway-mosfet-overlay').style.display = 'none';
+  buildScanTree();
+  if (!isSleeping && !isControlLocked) startScanning();
+}
 
 function updateBeepButtonUI() {
   const b = document.getElementById('ux-beep-pill');
@@ -1122,19 +1147,7 @@ function switchToIrAndUnlock() {
   sendCommand('UNLOCK_FATIGUE');
 }
 
-function showGatewayInfo() {
-  sendCommand('PING_GATEWAY');
-  isSettingsOpen = true;
-  stopScannerTimer();
-  document.getElementById('gateway-mosfet-overlay').style.display = 'flex';
-  refreshGatewayModalUI();
-}
-
-function closeGatewayModal() {
-  isSettingsOpen = false;
-  document.getElementById('gateway-mosfet-overlay').style.display = 'none';
-  if (!isSleeping && !isControlLocked) startScanning();
-}
+// Đã sử dụng showGatewayInfo và closeGatewayModal hỗ trợ quét mắt ở đầu script
 
 function setGatewayPwm(ch, pct) {
   if (ch === 1) { gwLightPctVal = parseInt(pct) || 100; document.getElementById('gwm-l-val').innerText = gwLightPctVal + '%'; }
@@ -1704,6 +1717,10 @@ function connectWebSocket() {
       }
     }
     else if (data.startsWith("DEV_LOG:")) appendDevSerialLog(data.substring(8));
+    else if (data.startsWith("ALERT:CFI_SWITCH_IR")) {
+      playClickBeep('HEAVY');
+      showLocalClinicalBanner('WARN', 'MỎI CỔ CAO (CFI >= 75%)', 'Đã tự động chuyển sang chế độ Chỉ Dùng Mắt để bảo vệ cơ cổ', false);
+    }
   };
 }
 connectWebSocket();
@@ -2512,6 +2529,7 @@ function executeUndo(sourceLabel = "Sửa Lại") {
   playClickBeep('HEAVY');
   isActionSpeechPlaying = false;
   try { if ('speechSynthesis' in window && !isArticleReading) window.speechSynthesis.cancel(); } catch(e) {}
+  if (isGatewayModalOpen) { closeGatewayModal(); showToastAlert("Đã đóng bảng Tiện ích"); return; }
 
   if (!isDirectItemScanActive() && scanState === 'ITEM') {
     stopScannerTimer(); scanState = 'GROUP'; currentItemIdx = 0;
@@ -2548,7 +2566,8 @@ function executeUndo(sourceLabel = "Sửa Lại") {
 function buildScanTree() {
   scanGroups = []; flatScanItems = [];
   let container = document.getElementById('view-menu');
-  if (currentView === 'KEYBOARD') container = document.getElementById('view-keyboard');
+  if (isGatewayModalOpen) container = document.getElementById('gateway-mosfet-overlay');
+  else if (currentView === 'KEYBOARD') container = document.getElementById('view-keyboard');
   else if (currentView === 'READER') container = document.getElementById('view-reader');
   else if (currentView === 'QUICK') container = document.getElementById('view-quick');
   if (!container) return;

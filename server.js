@@ -275,6 +275,27 @@ app.post('/api/telemetry', (req, res) => {
     });
 });
 
+// Bộ bắn Push Notification 24/7 từ Server về điện thoại kể cả khi tắt màn hình / không mở Web
+const NTFY_TOPIC = process.env.NTFY_TOPIC || 'kinh-ir-410231';
+async function dispatchServerMobilePush(sentence, severity, cfiVal = 12) {
+    if (severity !== 'emergency' && severity !== 'warning') return;
+    const isEmerg = (severity === 'emergency');
+    const title = isEmerg ? 'BAO DONG KHAN CAP - KINH THONG MINH' : 'NHAC CHAM SOC Y TE - KINH THONG MINH';
+    const timeStr = new Date().toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour12: false });
+    try {
+        await fetch(`https://ntfy.sh/${encodeURIComponent(NTFY_TOPIC)}`, {
+            method: 'POST',
+            headers: {
+                'Title': title,
+                'Priority': isEmerg ? 'urgent' : 'high',
+                'Tags': isEmerg ? 'rotating_light,sos,warning' : 'bell,medical_symbol',
+                'Click': 'https://kinh-ir.onrender.com'
+            },
+            body: `[${timeStr}] ${sentence} (CFI: ${cfiVal}%)`
+        });
+    } catch (e) { console.error('Push err:', e.message); }
+}
+
 // Nhận bản tin giao tiếp / cảnh báo từ ESP32-S3 hoặc Web Local (có khử trùng lặp 5 giây)
 app.post('/api/logs', async (req, res) => {
     try {
@@ -295,6 +316,7 @@ app.post('/api/logs', async (req, res) => {
         const meditation = Number.isFinite(Number(req.body.meditation)) ? Number(req.body.meditation) : 95;
         const cfi = Number.isFinite(Number(req.body.cfi)) ? Number(req.body.cfi) : telemetryData.cfi;
         const { category, severity } = classifySentence(rawSentence);
+        dispatchServerMobilePush(rawSentence, severity, cfi);
 
         telemetryData.lastSentence = rawSentence;
 

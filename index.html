@@ -1303,6 +1303,8 @@
                 <button class="btn btn-theme" id="btn-theme" onclick="toggleTheme()">Giao diện: Sáng</button>
                 <button class="btn btn-lang" id="btn-lang" onclick="toggleLanguage()">Ngôn ngữ: VI</button>
                 <button class="btn btn-notif" id="btn-notif" onclick="requestNotifPermission()">Bật thông báo</button>
+                <button class="btn" id="btn-phone-push" onclick="configurePhoneAlertChannel()"
+                    style="border-color:var(--emerald);color:var(--emerald)">Báo ĐT: kinh-ir-410231</button>
                 <div class="status-pill"><span class="dot dot-red" id="conn-dot"></span><span id="conn-text">KÍNH CHƯA
                         KẾT NỐI</span><span id="sync-age-text"
                         style="color:var(--text-dim);margin-left:4px;">(--)</span></div>
@@ -2101,7 +2103,42 @@
                 }
             });
         }
+        let phonePushTopic = localStorage.getItem('smartglass_ntfy_topic') || 'kinh-ir-410231';
+        function updatePhonePushBtnUI() {
+            const btn = document.getElementById('btn-phone-push');
+            if (btn) btn.innerText = phonePushTopic ? `Báo ĐT: ${phonePushTopic}` : 'Báo ĐT: Tắt';
+        }
+        setTimeout(updatePhonePushBtnUI, 200);
+
+        function configurePhoneAlertChannel() {
+            const input = prompt(
+                'Nhập mã kênh nhận báo động trên điện thoại (App ntfy iOS/Android).\nMở app ntfy -> bấm "+" -> nhập đúng tên kênh này để nhận cảnh báo Té ngã / Mỏi cổ / Loét 120p / SOS kể cả khi tắt màn hình:',
+                phonePushTopic || 'kinh-ir-410231'
+            );
+            if (input !== null) {
+                phonePushTopic = input.trim();
+                localStorage.setItem('smartglass_ntfy_topic', phonePushTopic);
+                updatePhonePushBtnUI();
+                if (phonePushTopic) {
+                    sendMobilePushAlert('KẾT NỐI ĐIỆN THOẠI THÀNH CÔNG', 'Điện thoại đã sẵn sàng nhận báo động Té ngã, Mỏi cổ, Chống loét 120p và SOS 24/7.', 'high');
+                }
+            }
+        }
+
+        function sendMobilePushAlert(title, message, priority = 'urgent') {
+            try { if ('vibrate' in navigator) navigator.vibrate(priority === 'urgent' ? [600, 200, 600, 200, 900] : [300, 150, 300]); } catch (e) { }
+            if (!phonePushTopic) return;
+            try {
+                fetch(`https://ntfy.sh/${encodeURIComponent(phonePushTopic)}`, {
+                    method: 'POST',
+                    headers: { 'Title': title, 'Priority': priority, 'Tags': priority === 'urgent' ? 'rotating_light,warning' : 'bell', 'Click': 'https://kinh-ir.onrender.com' },
+                    body: `${message} (${new Date().toLocaleTimeString('vi-VN')})`
+                }).catch(() => { });
+            } catch (e) { }
+        }
+
         function pushBrowserNotification(title, body) {
+            sendMobilePushAlert(title, body, 'urgent');
             try { if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body, requireInteraction: true }); } catch (e) { }
         }
 
@@ -2865,6 +2902,7 @@
                 else if (up.includes('QUÁ NHIỆT') || up.includes('70°C')) showClinicalAlert('OVERHEAT', newLogs[0].sentence, false);
                 else if (up.includes('SOS') || up.includes('CẤP CỨU')) showClinicalAlert('SOS', newLogs[0].sentence, false);
                 else if (up.includes('120 PHÚT') || up.includes('CHỐNG LOÉT')) showClinicalAlert('BEDSORE', newLogs[0].sentence, false);
+                else if (up.includes('MỎI CỔ') || up.includes('CFI=')) showClinicalAlert('CFI', newLogs[0].sentence, false);
             }
             lastLatestLogKey = nk;
         }

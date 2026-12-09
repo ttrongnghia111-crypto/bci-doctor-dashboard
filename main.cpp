@@ -618,6 +618,10 @@ void broadcastControlLock() {
 void setControlLock(bool lockState) {
   isControlLocked = lockState;
   unlockNodCount = 0;
+  // Khi Khóa Nghỉ: hạ xung CPU xuống 80MHz tiết kiệm pin (chuẩn Poster); khi Mở: lên lại 160MHz
+  if (!isSleeping && !isThermalThrottled) {
+    setCpuFrequencyMhz(isControlLocked ? 80 : 160);
+  }
   broadcastControlLock();
   syncTelemetryToCloud();
   triggerBuzzer(isControlLocked ? 3 : 2);
@@ -824,13 +828,14 @@ void fireInstantNodEvent(bool isHeavyNod, float angleDeg, float peakDps, float p
   lastNodTriggerMs = nowMs;
 
   if (isSleeping) {
-    if (isHeavyNod) {
+    // Cho phép đánh thức bằng 1 nhịp mạnh HOẶC gật/nháy 3 nhịp liên tiếp
+    if (isHeavyNod || checkTripleNodToUnlock(nowMs)) {
       lastActivityTime = nowMs; unlockNodCount = 0;
       applyPowerStage(PWR_STAGE_ACTIVE); triggerBuzzer(2);
     }
     return;
   }
-  if (currentPwrStage != PWR_STAGE_ACTIVE) applyPowerStage(PWR_STAGE_ACTIVE);
+  if (currentPwrStage != PWR_STAGE_ACTIVE && !isControlLocked) applyPowerStage(PWR_STAGE_ACTIVE);
   lastActivityTime = nowMs;
 
   if (isHeavyNod) {
@@ -851,9 +856,17 @@ void fireInstantNodEvent(bool isHeavyNod, float angleDeg, float peakDps, float p
     cfiScore = constrain(cfiScore + 1.1f, 0.0f, 100.0f);
   }
 
-  if (enableAutoLock && cfiScore >= 75.0f && !isFatigueLocked && millis() > ignoreLockUntil) {
-    triggerLocalFatigueLock(1800, "CFI_OVER_75%");
-    return;
+  // Chuẩn Bảng 3 Poster: Khi mỏi cổ CFI >= 75%, tự động chuyển sang CHỈ DÙNG MẮT và báo Cloud/Điện thoại
+  if (cfiScore >= 75.0f && millis() > ignoreLockUntil) {
+    if (currentInputMode != INPUT_IR_ONLY) {
+      setInputMode(INPUT_IR_ONLY);
+      webSocket.broadcastTXT("ALERT:CFI_SWITCH_IR," + String((int)cfiScore));
+      enqueueCloudSentence("CẢNH BÁO MỎI CỔ (CFI=" + String((int)cfiScore) + "%): Đã tự động chuyển sang chế độ Chỉ Dùng Mắt để bảo vệ cơ cổ", true);
+    }
+    if (enableAutoLock && !isFatigueLocked) {
+      triggerLocalFatigueLock(1800, "CFI_OVER_75%");
+      return;
+    }
   }
 
   if (isControlLocked) {
@@ -1064,7 +1077,8 @@ void processLSM6DS3() {
   float dotAccGrav = constrain((accX * uX + accY * uY + accZ * uZ) / ((accMag > 0.1f) ? accMag : 1.0f), -1.0f, 1.0f);
   headTiltFromRestDeg = 0.92f * headTiltFromRestDeg + 0.08f * (acosf(dotAccGrav) * 57.29578f);
 
-  if (enableAutoLock) {
+  // Chỉ dùng Cúi đầu 1.35s để MỞ KHÓA (khi đang khóa/ngủ) hoặc khi chủ động bật enableAutoLock
+  if (isControlLocked || isSleeping || enableAutoLock) {
     if (fabsf(rawPitchRate) > 18.0f && yawRate < 15.0f) nodHoldArmed = true;
     if (nodHoldArmed && headTiltFromRestDeg >= 13.5f && totalRawGyro < 20.0f && linearShockEnv < 0.25f) {
       if (nodHoldStartMs == 0) nodHoldStartMs = now;
@@ -1072,6 +1086,7 @@ void processLSM6DS3() {
         nodHoldTriggered = true; nodHoldArmed = false;
         gravX = accX; gravY = accY; gravZ = accZ; headTiltFromRestDeg = 0.0f;
         if (currentInputMode != INPUT_IR_ONLY) {
+          if (isSleeping) applyPowerStage(PWR_STAGE_ACTIVE);
           sendImuEvent("HOLD_LOCK", headTiltFromRestDeg, 13.5f, headTiltFromRestDeg, now - nodHoldStartMs);
           setControlLock(!isControlLocked);
         }
@@ -1810,7 +1825,7 @@ void processTCRT5000() {
                 fireInstantNodEvent(true, 4.8f, 45.0f, irPeakDelta, pulseDurationMs);
               }
             }
-            else if (!enableAutoLock && pulseDurationMs > 680UL) {
+            else if (!enableAutoLock && !isControlLocked && pulseDurationMs > 680UL && irPeakDelta < (irThresholdOn * 1.45f)) {
               centerBaseline = irEmaFast;
               irFrozenBaseAtOnset = centerBaseline;
               irBlinkActive = false;
@@ -1820,14 +1835,15 @@ void processTCRT5000() {
               sendIrEvent("GLANCE_HOLD", irPeakDelta, irThresholdOn, pulseDurationMs, false);
               return;
             }
-            else if (enableAutoLock && pulseDurationMs >= 2000UL && !irHoldLockTriggered) {
+            else if (pulseDurationMs >= 2200UL && !irHoldLockTriggered) {
               if (currentInputMode != INPUT_NOD_ONLY &&
-                  irPeakDelta >= max(45.0f, irThresholdOn * 1.30f) &&
-                  dirDelta >= (irThresholdOn * 0.55f) && (nowMs - irLastHoldLockMs >= 4000UL)) {
+                  irPeakDelta >= max(46.0f, irThresholdOn * 1.45f) &&
+                  dirDelta >= (irThresholdOn * 0.65f) && (nowMs - irLastHoldLockMs >= 4000UL)) {
                 irHoldLockTriggered = true;
                 irClickCommitted = true;
                 irLastHoldLockMs = nowMs;
                 irLastBlinkEndMs = nowMs;
+                if (isSleeping) applyPowerStage(PWR_STAGE_ACTIVE);
                 sendIrEvent("HOLD_LOCK", irPeakDelta, irThresholdOn, pulseDurationMs, false);
                 setControlLock(!isControlLocked);
               }
