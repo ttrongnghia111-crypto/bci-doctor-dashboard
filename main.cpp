@@ -452,6 +452,7 @@ enum PowerSaveStage : uint8_t {
 };
 
 volatile bool isSleeping = false;
+extern bool isThermalThrottled;
 volatile PowerSaveStage currentPwrStage = PWR_STAGE_ACTIVE;
 unsigned long lastActivityTime = 0;
 unsigned long autoSleepTimeoutMs = 5UL * 60UL * 1000UL;
@@ -1241,6 +1242,11 @@ void processLSM6DS3() {
       }
       break;
     }
+    
+
+    case PHASE_WAIT_REBOUND:
+      nodPhase = PHASE_RECOIL_ABSORB;
+      break;
 
     case PHASE_RECOIL_ABSORB: {
       if (absPitchRate < 9.0f) {
@@ -1312,7 +1318,7 @@ void loadSystemSettings() {
     currentInputMode = (inM <= INPUT_NOD_ONLY) ? (SensorInputMode)inM : INPUT_HYBRID_BOTH;
 
     uint8_t nodM = sysPrefs.getUChar("nodMode", (uint8_t)NOD_MODE_DUAL);
-    currentNodMode = (nodM <= NOD_MODE_DUAL) ? nodM : NOD_MODE_DUAL;
+    currentNodMode = (nodM <= (uint8_t)NOD_MODE_DUAL) ? nodM : (uint8_t)NOD_MODE_DUAL;
 
     uint8_t spd = sysPrefs.getUChar("scanSpd", 1);
     currentScanSpeed = (spd <= 3) ? spd : 1;

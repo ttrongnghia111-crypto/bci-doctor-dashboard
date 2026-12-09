@@ -384,6 +384,9 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
 <button class="aac-nav-btn scan-item" data-voice="Mở bàn phím" onclick="showKeyboard()" style="background:var(--primary);color:#fff;border-color:transparent">Bàn Phím</button>
 <button class="aac-nav-btn scan-item" data-voice="Về trang chủ" onclick="showMenu()">Trang Chủ</button>
 </div>
+<div class="recent-phrases-bar scan-group" id="quick-recent-group"></div>
+<div class="aac-grid-2x2" id="quick-grid"></div>
+</div>
 
 <!-- VIEW 3: BÀN PHÍM SIÊU DỰ ĐOÁN & GỠ LỖI TINYML -->
 <div id="view-keyboard">

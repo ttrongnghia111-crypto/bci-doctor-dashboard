@@ -132,6 +132,7 @@ let telemetryData = {
     nodMode: 'DUAL',
     relay1: false,
     relay2: false,
+    rgbLed: true,
     gwLightPct: 100,
     gwFanPct: 100,
     gwTimerSec: 0,
@@ -157,7 +158,8 @@ const ALLOWED_STATIC_COMMANDS = new Set([
     'UNDO_MODE_0', 'UNDO_MODE_1', 'UNDO_MODE_2',
     'INPUT_HYBRID', 'INPUT_IR', 'INPUT_NOD',
     'SENS_LIGHT', 'SENS_HEAVY', 'SENS_DUAL',
-    'SPEED_SLOW', 'SPEED_MEDIUM', 'SPEED_FAST',
+    'SPEED_SLOW', 'SPEED_MEDIUM', 'SPEED_FAST', 'SPEED_VFAST',
+    'REMOTE_UNDO', 'RGB_ON', 'RGB_OFF',
     'R1_ON', 'R1_OFF', 'R2_ON', 'R2_OFF',
     'RESET_BEDSORE', 'RECONNECT_ROUTER',
     'IR_AUTO_TUNE', 'IMU_AUTO_TUNE',
@@ -251,6 +253,7 @@ app.post('/api/telemetry', (req, res) => {
         nodMode: str(b.nodMode, telemetryData.nodMode, 16),
         relay1: bool(b.relay1, telemetryData.relay1),
         relay2: bool(b.relay2, telemetryData.relay2),
+        rgbLed: bool(b.rgbLed, telemetryData.rgbLed),
         gwLightPct: num(b.gwLightPct, telemetryData.gwLightPct),
         gwFanPct: num(b.gwFanPct, telemetryData.gwFanPct),
         gwTimerSec: num(b.gwTimerSec, telemetryData.gwTimerSec),
@@ -280,18 +283,20 @@ const NTFY_TOPIC = process.env.NTFY_TOPIC || 'kinh-ir-410231';
 async function dispatchServerMobilePush(sentence, severity, cfiVal = 12) {
     if (severity !== 'emergency' && severity !== 'warning') return;
     const isEmerg = (severity === 'emergency');
-    const title = isEmerg ? 'BAO DONG KHAN CAP - KINH THONG MINH' : 'NHAC CHAM SOC Y TE - KINH THONG MINH';
+    const title = isEmerg ? 'BÁO ĐỘNG KHẨN CẤP - KÍNH THÔNG MINH' : 'NHẮC CHĂM SÓC Y TẾ - KÍNH THÔNG MINH';
     const timeStr = new Date().toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour12: false });
     try {
-        await fetch(`https://ntfy.sh/${encodeURIComponent(NTFY_TOPIC)}`, {
+        await fetch('https://ntfy.sh', {
             method: 'POST',
-            headers: {
-                'Title': title,
-                'Priority': isEmerg ? 'urgent' : 'high',
-                'Tags': isEmerg ? 'rotating_light,sos,warning' : 'bell,medical_symbol',
-                'Click': 'https://kinh-ir.onrender.com'
-            },
-            body: `[${timeStr}] ${sentence} (CFI: ${cfiVal}%)`
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                topic: NTFY_TOPIC,
+                title: title,
+                message: `[${timeStr}] ${sentence} (Mỏi cổ CFI: ${cfiVal}%)`,
+                priority: isEmerg ? 5 : 4,
+                tags: isEmerg ? ['rotating_light', 'sos', 'warning'] : ['bell', 'medical_symbol'],
+                click: 'https://kinh-ir.onrender.com'
+            })
         });
     } catch (e) { console.error('Push err:', e.message); }
 }
@@ -398,6 +403,9 @@ app.post('/api/command', (req, res) => {
     else if (cmd === 'SPEED_SLOW') telemetryData.scanSpeed = 'SLOW';
     else if (cmd === 'SPEED_MEDIUM') telemetryData.scanSpeed = 'MEDIUM';
     else if (cmd === 'SPEED_FAST') telemetryData.scanSpeed = 'FAST';
+    else if (cmd === 'SPEED_VFAST') telemetryData.scanSpeed = 'VFAST';
+    else if (cmd === 'RGB_ON') telemetryData.rgbLed = true;
+    else if (cmd === 'RGB_OFF') telemetryData.rgbLed = false;
     else if (cmd === 'LOCK_CONTROL') telemetryData.isControlLocked = true;
     else if (cmd === 'UNLOCK_CONTROL') telemetryData.isControlLocked = false;
     else if (cmd === 'AUTO_LOCK_ON') telemetryData.enableAutoLock = true;

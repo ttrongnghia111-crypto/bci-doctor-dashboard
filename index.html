@@ -2129,10 +2129,17 @@
             try { if ('vibrate' in navigator) navigator.vibrate(priority === 'urgent' ? [600, 200, 600, 200, 900] : [300, 150, 300]); } catch (e) { }
             if (!phonePushTopic) return;
             try {
-                fetch(`https://ntfy.sh/${encodeURIComponent(phonePushTopic)}`, {
+                fetch('https://ntfy.sh', {
                     method: 'POST',
-                    headers: { 'Title': title, 'Priority': priority, 'Tags': priority === 'urgent' ? 'rotating_light,warning' : 'bell', 'Click': 'https://kinh-ir.onrender.com' },
-                    body: `${message} (${new Date().toLocaleTimeString('vi-VN')})`
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        topic: phonePushTopic,
+                        title: title,
+                        message: `${message} (${new Date().toLocaleTimeString('vi-VN')})`,
+                        priority: priority === 'urgent' ? 5 : 4,
+                        tags: priority === 'urgent' ? ['rotating_light', 'warning'] : ['bell'],
+                        click: 'https://kinh-ir.onrender.com'
+                    })
                 }).catch(() => { });
             } catch (e) { }
         }
