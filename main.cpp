@@ -89,7 +89,8 @@ enum CloudCmdAction : uint8_t {
   CLOUD_CMD_SPEED_VFAST    = 30,
   CLOUD_CMD_REMOTE_UNDO    = 31,
   CLOUD_CMD_RGB_ON         = 32,
-  CLOUD_CMD_RGB_OFF        = 33
+  CLOUD_CMD_RGB_OFF        = 33,
+  CLOUD_CMD_FORCE_LOCAL_AP = 34
 };
 
 void triggerBuzzer(uint8_t pattern);
@@ -208,7 +209,11 @@ volatile bool pendingUdpRebind = false;
 volatile bool pendingLanAnnounce = false;
 volatile bool pendingRouterBuzzer = false;
 volatile bool forceRouterRetry = false;
+volatile bool lockLocalApOnly = false;
+volatile bool pendingForceLocalAp = false;
+volatile bool pendingSerialNetReport = false;
 volatile uint8_t activeWsClientCount = 0;
+void printNetStatusToSerial(const char* tag = "NET");
 char currentNetIpBuf[24] = "0.0.0.0";
 bool mdnsIsRunning = false;
 unsigned long lastMdnsRefreshMs = 0;
@@ -2111,7 +2116,7 @@ void readPowerMonitor() {
     }
   } else if (espCoreTempC <= 62.0f && isThermalThrottled) {
     isThermalThrottled = false;
-    if (!isSleeping) setCpuFrequencyMhz((enableIrDebug || enableImuDebug) ? 160 : 80);
+    if (!isSleeping) setCpuFrequencyMhz((batPowerMode != 0 || enableIrDebug || enableImuDebug) ? 160 : 80);
     WiFi.setTxPower(WIFI_POWER_13dBm);
   }
 
@@ -2207,7 +2212,7 @@ void applyPowerStage(PowerSaveStage newStage) {
       writeI2CRegister(LSM6DS3_ADDR, LSM6DS3_CTRL1_XL, 0x5B);
       writeI2CRegister(LSM6DS3_ADDR, LSM6DS3_CTRL2_G,  0x54);
     }
-    bool needFullWifi = (activeWsClientCount > 0) || enableIrDebug || enableImuDebug || isOtaUpdating;
+    bool needFullWifi = !isSleeping || (batPowerMode != 0) || enableIrDebug || enableImuDebug || isOtaUpdating;
     WiFi.setSleep(!needFullWifi);
     esp_wifi_set_ps(needFullWifi ? WIFI_PS_NONE : WIFI_PS_MIN_MODEM);
     readPowerMonitor();
@@ -2266,6 +2271,7 @@ void parseTelemetryResponseForCmd(const String& resp) {
   else if (cmd == "RECONNECT_ROUTER") enqueueCloudAction(CLOUD_CMD_RECONNECT_RTR, 0);
   else if (cmd == "IR_AUTO_TUNE")   enqueueCloudAction(CLOUD_CMD_IR_AUTOTUNE, 0);
   else if (cmd == "IMU_AUTO_TUNE")  enqueueCloudAction(CLOUD_CMD_IMU_AUTOTUNE, 0);
+  else if (cmd == "FORCE_LOCAL_AP") enqueueCloudAction(CLOUD_CMD_FORCE_LOCAL_AP, 0);
   else if (cmd.startsWith("GW_PWM:")) {
     String sub = cmd.substring(7);
     int ch = sub.toInt();
@@ -2321,7 +2327,7 @@ void refreshGlassesMdns() {
 
   if (currentNetMode == NET_ROUTER && WiFi.status() == WL_CONNECTED) {
     // Giữ nguyên chế độ tiết kiệm pin WIFI_PS_MIN_MODEM khi đang Sleep/Doze/Khóa
-    bool fullPowerWifi = (currentPwrStage == PWR_STAGE_ACTIVE && !isControlLocked && activeWsClientCount > 0) || enableIrDebug || enableImuDebug;
+    bool fullPowerWifi = !isSleeping || (batPowerMode != 0) || enableIrDebug || enableImuDebug || isOtaUpdating;
     WiFi.setSleep(!fullPowerWifi);
     esp_wifi_set_ps(fullPowerWifi ? WIFI_PS_NONE : WIFI_PS_MIN_MODEM);
     if (!mdnsIsRunning) {
@@ -2445,7 +2451,7 @@ void saveOrUpdateWifiEntry(const char* ssid, const char* pass, bool setAsPreferr
 
 void forgetWifiEntry(const char* ssid) {
   if (!ssid || ssid[0] == '\0') return;
-  if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(50)) == pdTRUE) {
+  if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(250)) == pdTRUE) {
     for (uint8_t i = 0; i < savedWifiCount; i++) {
       if (strcmp(savedWifis[i].ssid, ssid) == 0) {
         for (uint8_t j = i; j + 1 < savedWifiCount; j++) savedWifis[j] = savedWifis[j + 1];
@@ -2597,8 +2603,33 @@ void broadcastWifiManagerSync() {
   webSocket.broadcastTXT("WIFI_SAVED_LIST:" + String(listBuf));
 }
 
+void printNetStatusToSerial(const char* tag) {
+  char ipCopy[24] = "0.0.0.0";
+  if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(15)) == pdTRUE) {
+    strncpy(ipCopy, currentNetIpBuf, sizeof(ipCopy) - 1);
+    ipCopy[sizeof(ipCopy) - 1] = '\0';
+    xSemaphoreGive(cloudMutex);
+  }
+  if (currentNetMode == NET_LOCAL_AP) {
+    Serial.printf("[%s] Mode=LOCAL_AP (Lock=%s) | WiFi: \"%s\" (Pass: %s) | http://%s | http://kinh-ir.local | GW=%s\n",
+                  tag, lockLocalApOnly ? "ON" : "OFF", AP_SSID, AP_PASS, ipCopy,
+                  gatewayOnline ? gatewayIP.toString().c_str() : "OFFLINE");
+    Serial.println("      -> Ket noi WiFi \"kinh-ir\" roi mo http://192.168.4.1 | Nhan 'r' de noi lai Router");
+  } else if (currentNetMode == NET_ROUTER && WiFi.status() == WL_CONNECTED) {
+    Serial.printf("[%s] Mode=ROUTER | SSID=\"%s\" (%d dBm) | http://%s | http://kinh-ir.local (%s) | GW=%s\n",
+                  tag, WiFi.SSID().c_str(), (int)WiFi.RSSI(), ipCopy,
+                  mdnsIsRunning ? "OK" : "ERR",
+                  gatewayOnline ? gatewayIP.toString().c_str() : "OFFLINE");
+    Serial.println("      -> Nhan 'x' de NGAT Router & ve ngay Local AP (kinh-ir / 192.168.4.1)");
+  } else {
+    Serial.printf("[%s] Dang thu ket noi Router... (Nhan 'x' de ngat & ve ngay Local AP)\n", tag);
+  }
+}
+
 void activateLocalApFallback() {
+  WiFi.setAutoReconnect(false);
   WiFi.disconnect(false);
+  vTaskDelay(pdMS_TO_TICKS(60));
   WiFi.mode(WIFI_AP_STA);
   WiFi.setHostname("kinh-ir");
   WiFi.setSleep(false);
@@ -2614,6 +2645,7 @@ void activateLocalApFallback() {
   pendingUdpRebind = true;
   pendingNetBroadcast = true;
   pendingLanAnnounce = true;
+  pendingSerialNetReport = true;
 }
 
 static bool connectToPreferredOrMulti(uint32_t multiTimeoutMs) {
@@ -2643,15 +2675,16 @@ static bool connectToPreferredOrMulti(uint32_t multiTimeoutMs) {
   }
   WiFi.scanDelete();
 
+  if (pendingForceLocalAp || lockLocalApOnly) return false;
   if (foundPref) {
     WiFi.begin(prefS, prefP);
     unsigned long st = millis();
-    while (WiFi.status() != WL_CONNECTED && (millis() - st < 8500UL)) {
+    while (WiFi.status() != WL_CONNECTED && (millis() - st < 8500UL) && !pendingForceLocalAp && !lockLocalApOnly) {
       vTaskDelay(pdMS_TO_TICKS(150));
     }
-    if (WiFi.status() == WL_CONNECTED) return true;
+    if (WiFi.status() == WL_CONNECTED && !pendingForceLocalAp && !lockLocalApOnly) return true;
   }
-  if (!foundAnyKnown) return false;
+  if (pendingForceLocalAp || lockLocalApOnly || !foundAnyKnown) return false;
   if (!wifiMultiPtr) rebuildWifiMulti();
   return (wifiMultiPtr && wifiMultiPtr->run(multiTimeoutMs) == WL_CONNECTED);
 }
@@ -2702,7 +2735,7 @@ void cloudSyncTask(void * parameter) {
   unsigned long routerConnectedAtMs = 0;
 
   while (millis() - routerBootStartMs < 25000UL) {
-    if (pendingWifiConnectNow || pendingWifiScan) break;
+    if (pendingWifiConnectNow || pendingWifiScan || pendingForceLocalAp || lockLocalApOnly) break;
     if (connectToPreferredOrMulti(10000)) {
       WiFi.setSleep(false);
       esp_wifi_set_ps(WIFI_PS_NONE);
@@ -2719,12 +2752,14 @@ void cloudSyncTask(void * parameter) {
       pendingNetBroadcast = true;
       pendingLanAnnounce = true;
       pendingRouterBuzzer = true;
+      pendingSerialNetReport = true;
       break;
     }
     vTaskDelay(pdMS_TO_TICKS(400));
   }
 
-  if (currentNetMode != NET_ROUTER) {
+  if (currentNetMode != NET_ROUTER || pendingForceLocalAp || lockLocalApOnly) {
+    pendingForceLocalAp = false;
     activateLocalApFallback();
     lastRecoveryProbeMs = millis();
   }
@@ -2733,6 +2768,14 @@ void cloudSyncTask(void * parameter) {
     vTaskDelay(pdMS_TO_TICKS(120));
     if (isOtaUpdating) continue;
     unsigned long now = millis();
+
+    if (pendingForceLocalAp) {
+      pendingForceLocalAp = false;
+      forceRouterRetry = false;
+      activateLocalApFallback();
+      lastRecoveryProbeMs = now;
+      continue;
+    }
 
     if (pendingWifiRebuild) {
       pendingWifiRebuild = false;
@@ -2870,11 +2913,19 @@ void cloudSyncTask(void * parameter) {
     }
 
     if (currentNetMode == NET_LOCAL_AP) {
-      if (forceRouterRetry || ((activeWsClientCount == 0) && (now - lastRecoveryProbeMs >= 12000UL))) {
+      if (forceRouterRetry) {
+        lockLocalApOnly = false;
         forceRouterRetry = false;
         lastRecoveryProbeMs = now;
         if (probeRouterRecovery()) {
           routerConnectedAtMs = millis();
+        }
+        pendingSerialNetReport = true;
+      } else if (!lockLocalApOnly && (activeWsClientCount == 0) && (now - lastRecoveryProbeMs >= 12000UL)) {
+        lastRecoveryProbeMs = now;
+        if (probeRouterRecovery()) {
+          routerConnectedAtMs = millis();
+          pendingSerialNetReport = true;
         }
       }
       continue;
@@ -3278,6 +3329,28 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
         String sDec = urlDecode(msg.substring(12));
         sDec.trim();
         forgetWifiEntry(sDec.c_str());
+        sendWifiManagerSyncTo(num);
+        webSocket.sendTXT(num, "WIFI_MGR_STATUS:FORGOT," + sDec);
+      }
+      else if (msg == "WIFI_FORGET_ALL") {
+        if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(250)) == pdTRUE) {
+          savedWifiCount = 0;
+          memset(savedWifis, 0, sizeof(savedWifis));
+          preferredWifiSsid[0] = '\0';
+          preferredWifiPass[0] = '\0';
+          saveWifiSettingsToNvs();
+          pendingWifiRebuild = true;
+          pendingWifiListBroadcast = true;
+          xSemaphoreGive(cloudMutex);
+        }
+        sendWifiManagerSyncTo(num);
+        webSocket.sendTXT(num, "WIFI_MGR_STATUS:FORGOT_ALL");
+      }
+      else if (msg == "FORCE_LOCAL_AP") {
+        lockLocalApOnly = true;
+        pendingForceLocalAp = true;
+        forceRouterRetry = false;
+        triggerBuzzer(1);
       }
 else if (msg == "IMU_DEBUG:OFF") {
   enableImuDebug = false;
@@ -3294,6 +3367,14 @@ else if (msg == "IMU_DEBUG:OFF") {
 }
 
 void handleRoot() {
+  if (currentNetMode == NET_LOCAL_AP) {
+    String host = server.hostHeader();
+    if (host.length() > 0 && host != "192.168.4.1" && host != "kinh-ir.local") {
+      server.sendHeader("Location", "http://192.168.4.1/", true);
+      server.send(302, "text/plain", "");
+      return;
+    }
+  }
   server.sendHeader("Cache-Control", "no-cache, no-store, must-revalidate");
   server.sendHeader("Pragma", "no-cache");
   server.sendHeader("Expires", "-1");
@@ -3500,6 +3581,9 @@ void setup() {
 
   xTaskCreatePinnedToCore(cloudSyncTask, "CloudNetTask", 12288, NULL, 1, NULL, 0);
 
+  Serial.println("\n================ KINH-IR SYSTEM READY ================");
+  Serial.println("[SERIAL] Phim nong: 'x'=Ngat mang ve Local AP | 'r'=Noi lai Router | 'g'=Xem mang");
+
   lastActivityTime = millis();
   lastTelemetrySyncTime = millis();
 }
@@ -3568,6 +3652,11 @@ void loop() {
       case CLOUD_CMD_REMOTE_UNDO:  webSocket.broadcastTXT("REMOTE_UNDO"); break;
       case CLOUD_CMD_RGB_ON:       setRgbLedEnabled(true, true);  break;
       case CLOUD_CMD_RGB_OFF:      setRgbLedEnabled(false, true); break;
+      case CLOUD_CMD_FORCE_LOCAL_AP:
+        lockLocalApOnly = true;
+        pendingForceLocalAp = true;
+        forceRouterRetry = false;
+        break;
       case CLOUD_CMD_RESET_BEDSORE:
         postureStaticStartMs = millis();
         staticPostureMinutes = 0;
@@ -3665,10 +3754,42 @@ void loop() {
     announceGlassesOnLan();
   }
 
+  if (pendingSerialNetReport) {
+    pendingSerialNetReport = false;
+    printNetStatusToSerial("NET");
+  }
+
+  static unsigned long lastPeriodicNetLogMs = 0;
+  if (!isSleeping && (millis() - lastPeriodicNetLogMs >= 10000UL)) {
+    lastPeriodicNetLogMs = millis();
+    printNetStatusToSerial("NET");
+  }
+
   if (Serial.available() > 0) {
+    static char lastSerChar = 0;
     char c = Serial.read();
-    if (c == '~' || c == '?') enableDevSerial = !enableDevSerial;
-    else if (enableDevSerial && c != '\r' && c != '\n') executeDevSerialCommand(c);
+    if (c == '~' || c == '?') {
+      enableDevSerial = !enableDevSerial;
+      Serial.printf("[SERIAL] DevMode=%s\n", enableDevSerial ? "ON" : "OFF");
+      printNetStatusToSerial("STATUS");
+    } else if (c == 'x' || c == 'X') {
+      lockLocalApOnly = true;
+      pendingForceLocalAp = true;
+      forceRouterRetry = false;
+      triggerBuzzer(1);
+      Serial.println("\n[SERIAL] >>> Nhan 'x': DANG NGAT ROUTER & VE LOCAL AP (kinh-ir / 192.168.4.1) <<<");
+    } else if (c == 'r' || c == 'R') {
+      lockLocalApOnly = false;
+      pendingForceLocalAp = false;
+      forceRouterRetry = true;
+      triggerBuzzer(1);
+      Serial.println("\n[SERIAL] >>> Nhan 'r': DANG THU NOI LAI ROUTER WIFI <<<");
+    } else if (c == 'g' || c == 'G' || (c == '\n' && lastSerChar != 'x' && lastSerChar != 'X' && lastSerChar != 'r' && lastSerChar != 'R' && lastSerChar != 'g' && lastSerChar != 'G')) {
+      printNetStatusToSerial("STATUS");
+    } else if (enableDevSerial && c != '\r' && c != '\n') {
+      executeDevSerialCommand(c);
+    }
+    if (c != '\r') lastSerChar = c;
   }
 
   if (isFatigueLocked) {
