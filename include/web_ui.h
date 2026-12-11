@@ -8,7 +8,40 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Hệ Thống Giao Tiếp Bằng Mắt</title>
-<style>:root{--bg-sky-top:#e0f2fe;--bg-sky-bottom:#f8fafc;--bg-card:rgba(255,255,255,0.94);--text-main:#0f172a;--text-muted:#475569;--primary:#0284c7;--primary-glow:rgba(2,132,199,0.25);--key-bg:rgba(255,255,255,0.98);--key-border:#cbd5e1;--key-shadow:rgba(15,23,42,0.08);--key-sys-bg:#f1f5f9;--grass-top:#4ade80;--grass-bottom:#16a34a;--scenery-brightness:1;--success:#059669;--danger:#e11d48;--warning:#d97706;--scan-border:#f59e0b}[data-theme="dark"]{--bg-sky-top:#030712;--bg-sky-bottom:#0b1120;--bg-card:rgba(15,23,42,0.95);--text-main:#f1f5f9;--text-muted:#94a3b8;--primary:#0d9488;--primary-glow:rgba(13,148,136,0.25);--key-bg:rgba(15,23,42,0.98);--key-border:#1e293b;--key-shadow:rgba(0,0,0,0.55);--key-sys-bg:#020617;--grass-top:#064e3b;--grass-bottom:#022c22;--scenery-brightness:0.5;--success:#10b981;--danger:#f43f5e;--warning:#f59e0b;--scan-border:#fde047}*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',Roboto,sans-serif;background:linear-gradient(180deg,var(--bg-sky-top) 0%,var(--bg-sky-bottom) 100%);color:var(--text-main);overflow:hidden;display:flex;flex-direction:column;align-items:center;height:100vh;width:100vw;user-select:none;-webkit-user-select:none}.scenery-layer{position:fixed;bottom:0;left:0;width:100%;height:100vh;pointer-events:none;z-index:0;overflow:hidden;filter:brightness(var(--scenery-brightness))}.grass{position:absolute;bottom:-2vh;left:-5%;width:110%;height:12vh;background:linear-gradient(to bottom,var(--grass-top),var(--grass-bottom));border-top-left-radius:50% 10vh;border-top-right-radius:50% 10vh;opacity:0.75}button,.cell{touch-action:manipulation;cursor:pointer;border:none;outline:none;font-family:inherit}.top-bar{width:100%;max-width:1360px;padding:10px 18px 0 18px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:100}.widget-pill{background:var(--bg-card);backdrop-filter:blur(14px);border:1.5px solid var(--key-border);padding:6px 12px;border-radius:20px;box-shadow:0 6px 20px var(--key-shadow);display:flex;align-items:center;gap:6px;flex-wrap:wrap}.clock-group{display:flex;align-items:baseline;gap:8px;padding-right:10px;border-right:1.5px solid var(--key-border)}#clock-time{font-size:18px;font-weight:900;color:var(--primary);font-variant-numeric:tabular-nums}#clock-date{font-size:12px;color:var(--text-muted);font-weight:700}.pill-btn{background:var(--key-sys-bg);color:var(--text-main);border:1.5px solid var(--key-border);font-weight:700;font-size:12.5px;padding:6px 11px;border-radius:12px;transition:0.15s}.pill-btn:hover{border-color:var(--primary)}.pill-btn.accent{background:var(--primary);color:#fff;border-color:transparent}.pill-btn.scan-mode-pill{background:#3730a3;color:#fff;border-color:transparent}.pill-btn.photo-mode-active{background:#047857;color:#fff;border-color:transparent}.pill-btn.lock-btn{background:rgba(16,185,129,0.14);color:var(--success);border-color:var(--success)}.pill-btn.lock-btn.locked{background:var(--danger);color:#fff;border-color:transparent}#control-lock-banner{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--danger);color:#fff;padding:10px 24px;border-radius:24px;font-size:15px;font-weight:800;z-index:950;display:none;align-items:center;gap:14px;box-shadow:0 12px 30px rgba(225,29,72,0.45)}#control-lock-banner button{background:#fff;color:var(--danger);font-weight:900;font-size:13px;padding:6px 14px;border-radius:10px}#clinical-local-banner{position:fixed;top:68px;left:50%;transform:translateX(-50%);width:min(92vw,760px);background:#9f1239;color:#fff;padding:14px 22px;border-radius:16px;border:2px solid #fde047;z-index:960;display:none;align-items:center;justify-content:space-between;gap:12px}#clinical-local-banner.warn{background:#92400e}#clinical-local-banner .cb-title{font-size:16px;font-weight:900}#clinical-local-banner .cb-btn{background:#fde047;color:#0f172a;font-weight:900;font-size:13px;padding:8px 14px;border-radius:10px}#view-menu{display:flex;flex-direction:column;justify-content:space-between;width:100%;flex:1;max-width:1280px;padding:10px 20px 18px 20px;z-index:10}.last-utterance-bar{width:100%;background:var(--bg-card);border:1.5px solid var(--primary);border-radius:16px;padding:10px 18px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:12px}.last-utterance-bar .lu-text{font-size:18px;font-weight:800;color:var(--text-main);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.last-utterance-bar .lu-replay{background:var(--primary);color:#fff;font-size:13.5px;font-weight:800;padding:7px 16px;border-radius:12px}.dash-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;width:100%}.dash-card{background:var(--bg-card);border:1.5px solid var(--key-border);border-radius:18px;padding:14px;text-align:center;box-shadow:0 6px 20px var(--key-shadow);display:flex;flex-direction:column;justify-content:center;gap:4px}.dash-title{font-size:12px;color:var(--text-muted);font-weight:800;text-transform:uppercase;letter-spacing:0.4px}.dash-value{font-size:26px;font-weight:900;color:var(--primary);font-variant-numeric:tabular-nums}.dash-value.good{color:var(--success);font-size:24px}.dash-value.bad{color:var(--warning);font-size:22px}.dash-sub{font-size:12.5px;color:var(--text-muted);font-weight:700}.menu-actions{display:flex;flex-direction:column;gap:12px;width:100%;flex:1;margin-top:10px}.dual-track-container{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:100%;flex:1}.track-card-btn{border-radius:22px;color:#fff;display:flex;align-items:center;justify-content:center;padding:18px 24px;box-shadow:0 10px 24px rgba(0,0,0,0.18);border:2.5px solid rgba(255,255,255,0.4)}.track-card-btn .track-title{font-size:26px;font-weight:900;text-transform:uppercase;text-align:center;line-height:1.25}.track-aac{background:linear-gradient(135deg,#0369a1,#075985)}.track-kb{background:linear-gradient(135deg,#0f766e,#115e59)}.btn-reader-menu{background:linear-gradient(135deg,#3730a3,#312e81);color:#fff;padding:14px;font-size:18px;font-weight:900;text-transform:uppercase;border-radius:18px;border:2px solid rgba(255,255,255,0.3);width:100%;letter-spacing:0.5px}.sub-actions-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;width:100%}.btn-sub{background:var(--bg-card);border:1.5px solid var(--key-border);color:var(--text-main);padding:12px 10px;font-size:14.5px;font-weight:800;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:6px}.btn-sub span{color:var(--primary);font-weight:900}#view-quick{display:none;flex-direction:column;width:100%;flex:1;max-width:1340px;padding:8px 20px 16px 20px;gap:8px;z-index:10}.aac-header-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}.aac-nav-btn{flex:1;background:var(--bg-card);color:var(--text-main);padding:10px 10px;border-radius:14px;font-size:14px;font-weight:800;border:1.5px solid var(--key-border)}.recent-phrases-bar{display:flex;gap:8px;width:100%}.recent-chip{flex:1;background:var(--bg-card);border:1.5px solid var(--key-border);color:var(--text-main);padding:7px 12px;border-radius:12px;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}.aac-grid-2x2{display:flex;flex-direction:column;gap:10px;flex:1;width:100%}.aac-row-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;width:100%}.aac-card{border-radius:20px;color:#fff;display:flex;align-items:center;justify-content:center;padding:10px 18px;gap:16px;text-align:left;position:relative;border:2.5px solid rgba(255,255,255,0.45);box-shadow:0 8px 20px rgba(0,0,0,0.2);overflow:hidden}.aac-visual-box{display:none;width:100px;height:100px;min-width:100px;background:rgba(255,255,255,0.20);border:2.5px solid rgba(255,255,255,0.9);border-radius:16px;align-items:center;justify-content:center;overflow:hidden;position:relative}.aac-visual-box.has-photo,.aac-visual-box.has-fallback{display:flex}.aac-visual-box .fallback-glyph{font-size:28px;font-weight:900;color:#fff;letter-spacing:0.5px;z-index:1;text-align:center}.aac-visual-box img.real-photo-img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0;z-index:2;transition:opacity 0.2s}.aac-visual-box img.real-photo-img.loaded{opacity:1}.aac-title{font-size:23px;font-weight:900;line-height:1.2;text-transform:uppercase;flex:1}.aac-sub-tag{display:block;font-size:12px;font-weight:700;opacity:0.88;text-transform:none;margin-top:3px}#view-keyboard{display:none;flex-direction:column;width:100%;flex:1;max-width:1320px;padding:8px 20px 18px 20px;gap:7px;z-index:10}#top-controls{width:100%;display:flex;gap:10px}.top-btn{flex:1;background:var(--bg-card);color:var(--text-main);padding:9px 14px;border-radius:14px;font-size:14px;font-weight:800;border:1.5px solid var(--key-border)}#output-box{width:100%;min-height:58px;padding:8px 22px;background:var(--bg-card);border-radius:16px;border:2px solid var(--primary);color:var(--text-main);font-size:28px;font-weight:900;display:flex;align-items:center;justify-content:center;text-align:center}.nlp-bar{width:100%;background:var(--bg-card);border:1.5px solid var(--key-border);border-radius:12px;padding:5px 14px;font-size:13px;font-weight:700;color:var(--text-muted);display:flex;justify-content:space-between;align-items:center;gap:10px}.nlp-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.nlp-pill{padding:2px 9px;border-radius:8px;font-size:11.5px;font-weight:800;background:rgba(56,189,248,0.14);color:#38bdf8;border:1px solid rgba(56,189,248,0.35)}.nlp-pill.warn{background:rgba(245,158,11,0.18);color:#fbbf24;border-color:#f59e0b}.nlp-pill.danger{background:rgba(244,63,94,0.18);color:#fb7185;border-color:#f43f5e}.nlp-undo-btn{background:var(--warning);color:#0f172a;padding:2px 10px;border-radius:8px;font-size:11.5px;font-weight:900;display:none}.grid{display:flex;flex-direction:column;gap:7px;width:100%;flex:1}.row{display:flex;gap:7px;flex:1}.cell{flex:1;background:var(--key-bg);border:1.5px solid var(--key-border);border-radius:14px;font-size:23px;font-weight:900;color:var(--text-main);display:flex;justify-content:center;align-items:center;padding:0 6px;text-align:center}.cell.suggest{background:rgba(16,185,129,0.14);border-color:var(--success);color:var(--success);font-size:17.5px;line-height:1.15}.cell.suggest.hyper{background:rgba(2,132,199,0.16);border-color:var(--primary);color:var(--primary);font-size:15.5px}.cell.sys{background:var(--key-sys-bg);font-size:15px}.cell.iot{background:rgba(217,119,6,0.14);border-color:var(--warning);color:var(--warning);font-size:15px}.cell.danger{background:rgba(225,29,72,0.15);border-color:var(--danger);color:var(--danger);font-size:16px}.cell.action{background:var(--primary);border-color:var(--primary);color:#fff;font-size:17px}#view-reader{display:none;flex-direction:column;width:100%;flex:1;max-width:1160px;padding:10px 20px 18px 20px;gap:10px;z-index:10;overflow:hidden}.reader-nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:var(--bg-card);padding:10px 16px;border-radius:18px;border:1.5px solid var(--key-border)}.reader-nav h2{font-size:18.5px;font-weight:900;color:var(--primary)}.reader-controls{display:flex;gap:7px;flex-wrap:wrap}.btn-reader-action{padding:8px 12px;background:var(--key-sys-bg);border:1.5px solid var(--key-border);color:var(--text-main);border-radius:12px;font-size:13.5px;font-weight:800}.btn-reader-action.active{background:var(--success);border-color:var(--success);color:#fff}.btn-reader-action.amb-on{background:#3730a3;border-color:#818cf8;color:#fff}.reader-progress-wrap{width:100%;height:6px;background:var(--key-sys-bg);border-radius:4px;overflow:hidden;border:1px solid var(--key-border)}.reader-progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--primary),var(--success));transition:width 0.2s}.reader-viewport{background:var(--bg-card);border:1.5px solid var(--key-border);border-radius:20px;padding:24px 30px;line-height:1.9;font-size:26px;font-weight:600;flex:1;overflow-y:auto}.reader-viewport p{margin-bottom:16px;text-align:justify;padding:6px 10px;border-radius:10px;transition:background-color 0.2s}.reader-viewport p.tts-active-para{background:rgba(16,185,129,0.16);border-left:4px solid var(--success)}.scan-group{border:3px solid transparent;border-radius:18px;padding:2px}.scanning-row{border-color:var(--scan-border)!important;background:rgba(250,204,21,0.14)!important}.scanning-cell{outline:4px solid #fde047!important;box-shadow:0 0 0 6px rgba(255,255,255,0.9),0 10px 26px rgba(0,0,0,0.45)!important;transform:translateY(-2px) scale(1.01)!important;z-index:25}.cell.scanning-cell,.btn-sub.scanning-cell,.top-btn.scanning-cell,.aac-nav-btn.scanning-cell,.btn-reader-action.scanning-cell,.recent-chip.scanning-cell{background:#facc15!important;color:#0f172a!important;border-color:#fff!important}.btn-sub.scanning-cell span{color:#0f172a!important}.overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,0.92);z-index:1000;display:none;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(12px)}.sleep-text{font-size:26px;font-weight:900;color:#f8fafc;margin-bottom:18px;text-align:center}.wake-hint{font-size:17px;color:var(--success);font-weight:800;background:rgba(16,185,129,0.15);padding:14px 28px;border-radius:22px;border:2px solid var(--success)}.settings-card{background:var(--bg-card);border:2px solid var(--primary);border-radius:20px;padding:22px;width:94%;max-width:560px;max-height:92vh;overflow-y:auto}.set-title{font-size:19px;font-weight:900;margin-bottom:14px;text-align:center}.set-group{margin-bottom:12px}.set-label{font-size:13px;font-weight:800;margin-bottom:5px;display:block}.set-select,.set-slider{width:100%;padding:7px 10px;font-size:13px;font-weight:700;background:var(--key-sys-bg);color:var(--text-main);border:1.5px solid var(--key-border);border-radius:10px}.set-val{float:right;color:var(--primary)}.set-btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.set-btns button{flex:1;min-width:105px;padding:10px;border-radius:12px;font-size:13px;font-weight:800;color:#fff}.btn-test{background:var(--key-sys-bg);color:var(--text-main)!important;border:1.5px solid var(--key-border)}.btn-close{background:var(--primary)}#blink-counter{position:fixed;top:66px;right:22px;background:var(--success);color:#fff;border:2px solid #fff;padding:7px 16px;border-radius:20px;font-size:13.5px;font-weight:900;z-index:200;display:none}.toast{position:fixed;top:24px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;padding:11px 26px;border-radius:24px;font-size:17px;font-weight:800;z-index:9999;display:none;border:2px solid #fff;text-align:center}#dev-corner-trigger{position:fixed;bottom:10px;right:12px;padding:6px 14px;border-radius:14px;background:rgba(15,23,42,0.85);color:#cbd5e1;border:1px solid rgba(148,163,184,0.4);font-size:12px;font-weight:800;z-index:995;opacity:0.7}#dev-corner-trigger:hover,#dev-corner-trigger.active{opacity:1;background:#0f172a;color:#fde047;border-color:#fde047}#dev-corner-drawer{position:fixed;bottom:44px;right:12px;width:min(94vw,510px);max-height:86vh;overflow-y:auto;background:rgba(15,23,42,0.98);color:#f8fafc;border:1.5px solid #334155;border-radius:16px;padding:14px;z-index:994;display:none;flex-direction:column;gap:9px;box-shadow:0 18px 42px rgba(0,0,0,0.7)}.dev-sec-title{font-size:11px;font-weight:900;color:#38bdf8;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:4px}.dev-pill-grid{display:flex;flex-wrap:wrap;gap:6px}.dev-serial-box{background:#020617;border:1px solid #1e293b;border-radius:10px;padding:8px;font-family:Consolas,monospace;font-size:11.5px;color:#34d399;height:130px;overflow-y:auto;white-space:pre-wrap}.dev-serial-bar{display:flex;gap:6px}.dev-serial-input{flex:1;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-family:Consolas,monospace;font-size:12px}#ir-debug-banner,#imu-debug-banner{position:fixed;bottom:48px;width:min(92vw,375px);background:rgba(15,23,42,0.96);color:#f8fafc;padding:11px 13px;border-radius:14px;font-size:12px;z-index:990;display:none;box-shadow:0 16px 38px rgba(0,0,0,0.6)}#ir-debug-banner{left:14px;border:2px solid #f59e0b}#imu-debug-banner{right:14px;border:2px solid #38bdf8}.dbg-collapsed .ird-body{display:none}.ird-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:900;color:#fbbf24;cursor:move;user-select:none}.dbg-collapsed .ird-head{margin-bottom:0}.ird-close{background:transparent;color:#94a3b8;font-size:13px;font-weight:900;margin-left:8px}.ird-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}.ird-stat{background:rgba(30,41,59,0.9);border:1px solid #334155;border-radius:8px;padding:5px;text-align:center}.ird-stat small{display:block;font-size:9.5px;color:#94a3b8;font-weight:700}.ird-stat b{font-size:14px;font-weight:900}.ird-gauge{position:relative;height:12px;background:#1e293b;border-radius:6px;overflow:hidden;border:1px solid #334155;margin-bottom:8px}.ird-fill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#34d399)}.ird-mark{position:absolute;top:0;bottom:0;width:3px;background:#facc15}.ird-btns{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}.ird-btn{flex:1;min-width:68px;background:#1e293b;color:#f8fafc;border:1px solid #475569;border-radius:8px;padding:6px 8px;font-size:11.5px;font-weight:800}.ird-btn.hi{background:#059669;border-color:#10b981;color:#fff}.ird-hist-title{font-size:10.5px;font-weight:800;color:#94a3b8;margin-bottom:5px;display:flex;justify-content:space-between}.ird-hist{max-height:135px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}.ird-row{display:flex;justify-content:space-between;align-items:center;gap:5px;background:rgba(30,41,59,0.75);border:1px solid #334155;border-radius:7px;padding:5px 8px;font-size:11px}.ird-badge{padding:2px 6px;border-radius:5px;font-size:10px;font-weight:900}.b-ok{background:rgba(16,185,129,0.22);color:#34d399;border:1px solid #10b981}.b-low{background:rgba(245,158,11,0.22);color:#fbbf24;border:1px solid #f59e0b}.b-err{background:rgba(244,63,94,0.22);color:#fb7185;border:1px solid #f43f5e}.b-dim{background:rgba(148,163,184,0.18);color:#cbd5e1;border:1px solid #64748b}#bat-chart-panel{background:var(--bg-card);border:2px solid var(--primary);border-radius:20px;padding:20px;width:94%;max-width:760px;color:var(--text-main)}.bc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px}.bc-title{font-size:18px;font-weight:900;color:var(--primary)}.bc-stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.bc-stat-box{background:var(--key-sys-bg);border:1.5px solid var(--key-border);border-radius:12px;padding:8px;text-align:center}.bc-stat-box small{display:block;font-size:10.5px;color:var(--text-muted);font-weight:800}.bc-stat-box b{font-size:15px;font-weight:900}.bc-canvas-wrap{background:#090f1f;border:1.5px solid #334155;border-radius:14px;padding:10px;margin-bottom:10px}#bat-history-canvas{width:100%;height:220px;display:block;cursor:crosshair}.bc-legend{display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;color:#94a3b8;padding:0 4px 4px 4px}.bc-controls{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.bc-btn{padding:7px 12px;border-radius:10px;font-size:12px;font-weight:900;background:var(--key-sys-bg);color:var(--text-main);border:1.5px solid var(--key-border)}.bc-btn.active{background:var(--primary);color:#fff;border-color:transparent}.bc-hourly-log{max-height:95px;overflow-y:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-bottom:10px}.bc-log-item{background:var(--key-sys-bg);border:1px solid var(--key-border);border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:700;display:flex;justify-content:space-between}</style>
+<style>:root{--bg-sky-top:#e0f2fe;--bg-sky-bottom:#f8fafc;--bg-card:rgba(255,255,255,0.94);--text-main:#0f172a;--text-muted:#475569;--primary:#0284c7;--primary-glow:rgba(2,132,199,0.25);--key-bg:rgba(255,255,255,0.98);--key-border:#cbd5e1;--key-shadow:rgba(15,23,42,0.08);--key-sys-bg:#f1f5f9;--grass-top:#4ade80;--grass-bottom:#16a34a;--scenery-brightness:1;--success:#059669;--danger:#e11d48;--warning:#d97706;--scan-border:#f59e0b}[data-theme="dark"]{--bg-sky-top:#030712;--bg-sky-bottom:#0b1120;--bg-card:rgba(15,23,42,0.95);--text-main:#f1f5f9;--text-muted:#94a3b8;--primary:#0d9488;--primary-glow:rgba(13,148,136,0.25);--key-bg:rgba(15,23,42,0.98);--key-border:#1e293b;--key-shadow:rgba(0,0,0,0.55);--key-sys-bg:#020617;--grass-top:#064e3b;--grass-bottom:#022c22;--scenery-brightness:0.5;--success:#10b981;--danger:#f43f5e;--warning:#f59e0b;--scan-border:#fde047}*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',Roboto,sans-serif;background:linear-gradient(180deg,var(--bg-sky-top) 0%,var(--bg-sky-bottom) 100%);color:var(--text-main);overflow:hidden;display:flex;flex-direction:column;align-items:center;height:100vh;width:100vw;user-select:none;-webkit-user-select:none}.scenery-layer{position:fixed;bottom:0;left:0;width:100%;height:100vh;pointer-events:none;z-index:0;overflow:hidden;filter:brightness(var(--scenery-brightness))}.grass{position:absolute;bottom:-2vh;left:-5%;width:110%;height:12vh;background:linear-gradient(to bottom,var(--grass-top),var(--grass-bottom));border-top-left-radius:50% 10vh;border-top-right-radius:50% 10vh;opacity:0.75}button,.cell{touch-action:manipulation;cursor:pointer;border:none;outline:none;font-family:inherit}.top-bar{width:100%;max-width:1360px;padding:10px 18px 0 18px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:100}.widget-pill{background:var(--bg-card);backdrop-filter:blur(14px);border:1.5px solid var(--key-border);padding:6px 12px;border-radius:20px;box-shadow:0 6px 20px var(--key-shadow);display:flex;align-items:center;gap:6px;flex-wrap:wrap}.clock-group{display:flex;align-items:baseline;gap:8px;padding-right:10px;border-right:1.5px solid var(--key-border)}#clock-time{font-size:18px;font-weight:900;color:var(--primary);font-variant-numeric:tabular-nums}#clock-date{font-size:12px;color:var(--text-muted);font-weight:700}.pill-btn{background:var(--key-sys-bg);color:var(--text-main);border:1.5px solid var(--key-border);font-weight:700;font-size:12.5px;padding:6px 11px;border-radius:12px;transition:0.15s}.pill-btn:hover{border-color:var(--primary)}.pill-btn.accent{background:var(--primary);color:#fff;border-color:transparent}.pill-btn.scan-mode-pill{background:#3730a3;color:#fff;border-color:transparent}.pill-btn.photo-mode-active{background:#047857;color:#fff;border-color:transparent}.pill-btn.lock-btn{background:rgba(16,185,129,0.14);color:var(--success);border-color:var(--success)}.pill-btn.lock-btn.locked{background:var(--danger);color:#fff;border-color:transparent}#control-lock-banner{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--danger);color:#fff;padding:10px 24px;border-radius:24px;font-size:15px;font-weight:800;z-index:950;display:none;align-items:center;gap:14px;box-shadow:0 12px 30px rgba(225,29,72,0.45)}#control-lock-banner button{background:#fff;color:var(--danger);font-weight:900;font-size:13px;padding:6px 14px;border-radius:10px}#clinical-local-banner{position:fixed;top:68px;left:50%;transform:translateX(-50%);width:min(92vw,760px);background:#9f1239;color:#fff;padding:14px 22px;border-radius:16px;border:2px solid #fde047;z-index:960;display:none;align-items:center;justify-content:space-between;gap:12px}#clinical-local-banner.warn{background:#92400e}#clinical-local-banner .cb-title{font-size:16px;font-weight:900}#clinical-local-banner .cb-btn{background:#fde047;color:#0f172a;font-weight:900;font-size:13px;padding:8px 14px;border-radius:10px}#view-menu{display:flex;flex-direction:column;justify-content:space-between;width:100%;flex:1;max-width:1280px;padding:10px 20px 18px 20px;z-index:10}.last-utterance-bar{width:100%;background:var(--bg-card);border:1.5px solid var(--primary);border-radius:16px;padding:10px 18px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:12px}.last-utterance-bar .lu-text{font-size:18px;font-weight:800;color:var(--text-main);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.last-utterance-bar .lu-replay{background:var(--primary);color:#fff;font-size:13.5px;font-weight:800;padding:7px 16px;border-radius:12px}.dash-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;width:100%}.dash-card{background:var(--bg-card);border:1.5px solid var(--key-border);border-radius:18px;padding:14px;text-align:center;box-shadow:0 6px 20px var(--key-shadow);display:flex;flex-direction:column;justify-content:center;gap:4px}.dash-title{font-size:12px;color:var(--text-muted);font-weight:800;text-transform:uppercase;letter-spacing:0.4px}.dash-value{font-size:26px;font-weight:900;color:var(--primary);font-variant-numeric:tabular-nums}.dash-value.good{color:var(--success);font-size:24px}.dash-value.bad{color:var(--warning);font-size:22px}.dash-sub{font-size:12.5px;color:var(--text-muted);font-weight:700}.menu-actions{display:flex;flex-direction:column;gap:12px;width:100%;flex:1;margin-top:10px}.dual-track-container{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:100%;flex:1}.track-card-btn{border-radius:22px;color:#fff;display:flex;align-items:center;justify-content:center;padding:18px 24px;box-shadow:0 10px 24px rgba(0,0,0,0.18);border:2.5px solid rgba(255,255,255,0.4)}.track-card-btn .track-title{font-size:26px;font-weight:900;text-transform:uppercase;text-align:center;line-height:1.25}.track-aac{background:linear-gradient(135deg,#0369a1,#075985)}.track-kb{background:linear-gradient(135deg,#0f766e,#115e59)}.btn-reader-menu{background:linear-gradient(135deg,#3730a3,#312e81);color:#fff;padding:14px;font-size:18px;font-weight:900;text-transform:uppercase;border-radius:18px;border:2px solid rgba(255,255,255,0.3);width:100%;letter-spacing:0.5px}.sub-actions-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;width:100%}.btn-sub{background:var(--bg-card);border:1.5px solid var(--key-border);color:var(--text-main);padding:12px 10px;font-size:14.5px;font-weight:800;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:6px}.btn-sub span{color:var(--primary);font-weight:900}#view-quick{display:none;flex-direction:column;width:100%;flex:1;max-width:1340px;padding:8px 20px 16px 20px;gap:8px;z-index:10}.aac-header-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}.aac-nav-btn{flex:1;background:var(--bg-card);color:var(--text-main);padding:10px 10px;border-radius:14px;font-size:14px;font-weight:800;border:1.5px solid var(--key-border)}.recent-phrases-bar{display:flex;gap:8px;width:100%}.recent-chip{flex:1;background:var(--bg-card);border:1.5px solid var(--key-border);color:var(--text-main);padding:7px 12px;border-radius:12px;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}.aac-grid-2x2{display:flex;flex-direction:column;gap:10px;flex:1;width:100%}.aac-row-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;width:100%}.aac-card{border-radius:20px;color:#fff;display:flex;align-items:center;justify-content:center;padding:10px 18px;gap:16px;text-align:left;position:relative;border:2.5px solid rgba(255,255,255,0.45);box-shadow:0 8px 20px rgba(0,0,0,0.2);overflow:hidden}.aac-visual-box{display:none;width:100px;height:100px;min-width:100px;background:rgba(255,255,255,0.20);border:2.5px solid rgba(255,255,255,0.9);border-radius:16px;align-items:center;justify-content:center;overflow:hidden;position:relative}.aac-visual-box.has-photo,.aac-visual-box.has-fallback{display:flex}.aac-visual-box .fallback-glyph{font-size:28px;font-weight:900;color:#fff;letter-spacing:0.5px;z-index:1;text-align:center}.aac-visual-box img.real-photo-img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0;z-index:2;transition:opacity 0.2s}.aac-visual-box img.real-photo-img.loaded{opacity:1}.aac-title{font-size:23px;font-weight:900;line-height:1.2;text-transform:uppercase;flex:1}.aac-sub-tag{display:block;font-size:12px;font-weight:700;opacity:0.88;text-transform:none;margin-top:3px}#view-keyboard{display:none;flex-direction:column;width:100%;flex:1;max-width:1320px;padding:8px 20px 18px 20px;gap:7px;z-index:10}#top-controls{width:100%;display:flex;gap:10px}.top-btn{flex:1;background:var(--bg-card);color:var(--text-main);padding:9px 14px;border-radius:14px;font-size:14px;font-weight:800;border:1.5px solid var(--key-border)}#output-box{width:100%;min-height:58px;padding:8px 22px;background:var(--bg-card);border-radius:16px;border:2px solid var(--primary);color:var(--text-main);font-size:28px;font-weight:900;display:flex;align-items:center;justify-content:center;text-align:center}.nlp-bar{width:100%;background:var(--bg-card);border:1.5px solid var(--key-border);border-radius:12px;padding:5px 14px;font-size:13px;font-weight:700;color:var(--text-muted);display:flex;justify-content:space-between;align-items:center;gap:10px}.nlp-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.nlp-pill{padding:2px 9px;border-radius:8px;font-size:11.5px;font-weight:800;background:rgba(56,189,248,0.14);color:#38bdf8;border:1px solid rgba(56,189,248,0.35)}.nlp-pill.warn{background:rgba(245,158,11,0.18);color:#fbbf24;border-color:#f59e0b}.nlp-pill.danger{background:rgba(244,63,94,0.18);color:#fb7185;border-color:#f43f5e}.nlp-undo-btn{background:var(--warning);color:#0f172a;padding:2px 10px;border-radius:8px;font-size:11.5px;font-weight:900;display:none}.grid{display:flex;flex-direction:column;gap:7px;width:100%;flex:1}.row{display:flex;gap:7px;flex:1}.cell{flex:1;background:var(--key-bg);border:1.5px solid var(--key-border);border-radius:14px;font-size:23px;font-weight:900;color:var(--text-main);display:flex;justify-content:center;align-items:center;padding:0 6px;text-align:center}.cell.suggest{background:rgba(16,185,129,0.14);border-color:var(--success);color:var(--success);font-size:17.5px;line-height:1.15}.cell.suggest.hyper{background:rgba(2,132,199,0.16);border-color:var(--primary);color:var(--primary);font-size:15.5px}.cell.sys{background:var(--key-sys-bg);font-size:15px}.cell.iot{background:rgba(217,119,6,0.14);border-color:var(--warning);color:var(--warning);font-size:15px}.cell.danger{background:rgba(225,29,72,0.15);border-color:var(--danger);color:var(--danger);font-size:16px}.cell.action{background:var(--primary);border-color:var(--primary);color:#fff;font-size:17px}#view-reader{display:none;flex-direction:column;width:100%;flex:1;max-width:1160px;padding:10px 20px 18px 20px;gap:10px;z-index:10;overflow:hidden}.reader-nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:var(--bg-card);padding:10px 16px;border-radius:18px;border:1.5px solid var(--key-border)}.reader-nav h2{font-size:18.5px;font-weight:900;color:var(--primary)}.reader-controls{display:flex;gap:7px;flex-wrap:wrap}.btn-reader-action{padding:8px 12px;background:var(--key-sys-bg);border:1.5px solid var(--key-border);color:var(--text-main);border-radius:12px;font-size:13.5px;font-weight:800}.btn-reader-action.active{background:var(--success);border-color:var(--success);color:#fff}.btn-reader-action.amb-on{background:#3730a3;border-color:#818cf8;color:#fff}.reader-progress-wrap{width:100%;height:6px;background:var(--key-sys-bg);border-radius:4px;overflow:hidden;border:1px solid var(--key-border)}.reader-progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--primary),var(--success));transition:width 0.2s}.reader-viewport{background:var(--bg-card);border:1.5px solid var(--key-border);border-radius:20px;padding:24px 30px;line-height:1.9;font-size:26px;font-weight:600;flex:1;overflow-y:auto}.reader-viewport p{margin-bottom:16px;text-align:justify;padding:6px 10px;border-radius:10px;transition:background-color 0.2s}.reader-viewport p.tts-active-para{background:rgba(16,185,129,0.16);border-left:4px solid var(--success)}.scan-group{border:3px solid transparent;border-radius:18px;padding:2px}.scanning-row{border-color:var(--scan-border)!important;background:rgba(250,204,21,0.14)!important}.scanning-cell{outline:4px solid #fde047!important;box-shadow:0 0 0 6px rgba(255,255,255,0.9),0 10px 26px rgba(0,0,0,0.45)!important;transform:translateY(-2px) scale(1.01)!important;z-index:25}.cell.scanning-cell,.btn-sub.scanning-cell,.top-btn.scanning-cell,.aac-nav-btn.scanning-cell,.btn-reader-action.scanning-cell,.recent-chip.scanning-cell{background:#facc15!important;color:#0f172a!important;border-color:#fff!important}.btn-sub.scanning-cell span{color:#0f172a!important}.overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,0.92);z-index:1000;display:none;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(12px)}.sleep-text{font-size:26px;font-weight:900;color:#f8fafc;margin-bottom:18px;text-align:center}.wake-hint{font-size:17px;color:var(--success);font-weight:800;background:rgba(16,185,129,0.15);padding:14px 28px;border-radius:22px;border:2px solid var(--success)}.settings-card{background:var(--bg-card);border:2px solid var(--primary);border-radius:20px;padding:22px;width:94%;max-width:560px;max-height:92vh;overflow-y:auto}.set-title{font-size:19px;font-weight:900;margin-bottom:14px;text-align:center}.set-group{margin-bottom:12px}.set-label{font-size:13px;font-weight:800;margin-bottom:5px;display:block}.set-select,.set-slider{width:100%;padding:7px 10px;font-size:13px;font-weight:700;background:var(--key-sys-bg);color:var(--text-main);border:1.5px solid var(--key-border);border-radius:10px}.set-val{float:right;color:var(--primary)}.set-btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.set-btns button{flex:1;min-width:105px;padding:10px;border-radius:12px;font-size:13px;font-weight:800;color:#fff}.btn-test{background:var(--key-sys-bg);color:var(--text-main)!important;border:1.5px solid var(--key-border)}.btn-close{background:var(--primary)}#blink-counter{position:fixed;top:66px;right:22px;background:var(--success);color:#fff;border:2px solid #fff;padding:7px 16px;border-radius:20px;font-size:13.5px;font-weight:900;z-index:200;display:none}.toast{position:fixed;top:24px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;padding:11px 26px;border-radius:24px;font-size:17px;font-weight:800;z-index:9999;display:none;border:2px solid #fff;text-align:center}#dev-corner-trigger{position:fixed;bottom:10px;right:12px;padding:6px 14px;border-radius:14px;background:rgba(15,23,42,0.85);color:#cbd5e1;border:1px solid rgba(148,163,184,0.4);font-size:12px;font-weight:800;z-index:995;opacity:0.7}#dev-corner-trigger:hover,#dev-corner-trigger.active{opacity:1;background:#0f172a;color:#fde047;border-color:#fde047}#dev-corner-drawer{position:fixed;bottom:44px;right:12px;width:min(94vw,510px);max-height:86vh;overflow-y:auto;background:rgba(15,23,42,0.98);color:#f8fafc;border:1.5px solid #334155;border-radius:16px;padding:14px;z-index:994;display:none;flex-direction:column;gap:9px;box-shadow:0 18px 42px rgba(0,0,0,0.7)}.dev-sec-title{font-size:11px;font-weight:900;color:#38bdf8;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:4px}.dev-pill-grid{display:flex;flex-wrap:wrap;gap:6px}.dev-serial-box{background:#020617;border:1px solid #1e293b;border-radius:10px;padding:8px;font-family:Consolas,monospace;font-size:11.5px;color:#34d399;height:130px;overflow-y:auto;white-space:pre-wrap}.dev-serial-bar{display:flex;gap:6px}.dev-serial-input{flex:1;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-family:Consolas,monospace;font-size:12px}#ir-debug-banner,#imu-debug-banner{position:fixed;bottom:48px;width:min(92vw,375px);background:rgba(15,23,42,0.96);color:#f8fafc;padding:11px 13px;border-radius:14px;font-size:12px;z-index:990;display:none;box-shadow:0 16px 38px rgba(0,0,0,0.6)}#ir-debug-banner{left:14px;border:2px solid #f59e0b}#imu-debug-banner{right:14px;border:2px solid #38bdf8}.dbg-collapsed .ird-body{display:none}.ird-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:900;color:#fbbf24;cursor:move;user-select:none}.dbg-collapsed .ird-head{margin-bottom:0}.ird-close{background:transparent;color:#94a3b8;font-size:13px;font-weight:900;margin-left:8px}.ird-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}.ird-stat{background:rgba(30,41,59,0.9);border:1px solid #334155;border-radius:8px;padding:5px;text-align:center}.ird-stat small{display:block;font-size:9.5px;color:#94a3b8;font-weight:700}.ird-stat b{font-size:14px;font-weight:900}.ird-gauge{position:relative;height:12px;background:#1e293b;border-radius:6px;overflow:hidden;border:1px solid #334155;margin-bottom:8px}.ird-fill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#34d399)}.ird-mark{position:absolute;top:0;bottom:0;width:3px;background:#facc15}.ird-btns{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}.ird-btn{flex:1;min-width:68px;background:#1e293b;color:#f8fafc;border:1px solid #475569;border-radius:8px;padding:6px 8px;font-size:11.5px;font-weight:800}.ird-btn.hi{background:#059669;border-color:#10b981;color:#fff}.ird-hist-title{font-size:10.5px;font-weight:800;color:#94a3b8;margin-bottom:5px;display:flex;justify-content:space-between}.ird-hist{max-height:135px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}.ird-row{display:flex;justify-content:space-between;align-items:center;gap:5px;background:rgba(30,41,59,0.75);border:1px solid #334155;border-radius:7px;padding:5px 8px;font-size:11px}.ird-badge{padding:2px 6px;border-radius:5px;font-size:10px;font-weight:900}.b-ok{background:rgba(16,185,129,0.22);color:#34d399;border:1px solid #10b981}.b-low{background:rgba(245,158,11,0.22);color:#fbbf24;border:1px solid #f59e0b}.b-err{background:rgba(244,63,94,0.22);color:#fb7185;border:1px solid #f43f5e}.b-dim{background:rgba(148,163,184,0.18);color:#cbd5e1;border:1px solid #64748b}#bat-chart-panel{background:var(--bg-card);border:2px solid var(--primary);border-radius:20px;padding:20px;width:94%;max-width:760px;color:var(--text-main)}.bc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px}.bc-title{font-size:18px;font-weight:900;color:var(--primary)}.bc-stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.bc-stat-box{background:var(--key-sys-bg);border:1.5px solid var(--key-border);border-radius:12px;padding:8px;text-align:center}.bc-stat-box small{display:block;font-size:10.5px;color:var(--text-muted);font-weight:800}.bc-stat-box b{font-size:15px;font-weight:900}.bc-canvas-wrap{background:#090f1f;border:1.5px solid #334155;border-radius:14px;padding:10px;margin-bottom:10px}#bat-history-canvas{width:100%;height:220px;display:block;cursor:crosshair}.bc-legend{display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;color:#94a3b8;padding:0 4px 4px 4px}.bc-controls{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.bc-btn{padding:7px 12px;border-radius:10px;font-size:12px;font-weight:900;background:var(--key-sys-bg);color:var(--text-main);border:1.5px solid var(--key-border)}.bc-btn.active{background:var(--primary);color:#fff;border-color:transparent}.bc-hourly-log{max-height:95px;overflow-y:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-bottom:10px}if (pendingNetBroadcast) {
+    pendingNetBroadcast = false;
+    gatewayOnline = false;
+    gatewayIP = IPAddress(0, 0, 0, 0);.bc-log-item{background:var(--key-sys-bg);border:1px solid var(--key-border);border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:700;display:flex;justify-content:space-between}.wm-status-card{background:var(--key-sys-bg);border:1.5px solid var(--key-border);border-radius:14px;padding:10px 14px;margin-bottom:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12.5px;font-weight:700}.wm-fb{display:none;padding:9px 12px;border-radius:10px;font-size:12.5px;font-weight:800;margin-bottom:10px;border:1.5px solid #38bdf8;background:rgba(56,189,248,0.14);color:var(--text-main)}.wm-fb.ok{border-color:#10b981;background:rgba(16,185,129,0.16);color:#34d399}.wm-fb.err{border-color:#f43f5e;background:rgba(244,63,94,0.16);color:#fb7185}.wm-list{max-height:155px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-top:6px}.wm-row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--key-sys-bg);border:1px solid var(--key-border);border-radius:10px;padding:7px 10px;font-size:12.5px;font-weight:700}.wm-row.clickable{cursor:pointer}.wm-row.clickable:hover{border-color:var(--primary)}.wm-tag{font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:6px;background:rgba(56,189,248,0.15);color:#38bdf8}.wm-tag.pref{background:rgba(16,185,129,0.2);color:#34d399}</style>
+    broadcastNetStatus();
+    broadcastGatewayStatus();
+    broadcastWifiManagerSync();
+    if (currentNetMode == NET_LOCAL_AP) flashStatusLedOnce(8, 4, 0, 350);
+  }
+
+  if (pendingWifiScanBroadcast) {
+    pendingWifiScanBroadcast = false;
+    char scanCopy[1400] = "[]";
+    if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(20)) == pdTRUE) {
+      strncpy(scanCopy, wifiScanJsonBuf, sizeof(scanCopy) - 1);
+      xSemaphoreGive(cloudMutex);
+    }
+    webSocket.broadcastTXT("WIFI_SCAN_RES:" + String(scanCopy));
+  }
+
+  if (pendingWifiMgrStatusBroadcast) {
+    pendingWifiMgrStatusBroadcast = false;
+    char stCopy[160] = "";
+    if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(20)) == pdTRUE) {
+      strncpy(stCopy, wifiMgrStatusBuf, sizeof(stCopy) - 1);
+      xSemaphoreGive(cloudMutex);
+    }
+    webSocket.broadcastTXT("WIFI_MGR_STATUS:" + String(stCopy));
+  }
+
+  if (pendingWifiListBroadcast) {
+    pendingWifiListBroadcast = false;
+    broadcastWifiManagerSync();
+  }
 </head>
 <body>
 <div class="scenery-layer"><div class="grass"></div></div>
@@ -87,7 +120,8 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
 <div class="dev-sec-title"><span>CẤU HÌNH HỆ THỐNG</span></div>
 <div class="dev-pill-grid">
 <button class="pill-btn" onclick="sendCommand('TOGGLE_AUTO_LOCK')" id="top-autolock-pill" style="border-color:#10b981;color:#34d399">Tự Khóa: Tắt</button>
-<button class="pill-btn" onclick="sendCommand('CYCLE_IR_DIR')" id="top-irgaze-pill" style="border-color:#38bdf8;color:#38bdf8">Hướng IR: Đa Cử Chỉ</button>
+<button class="pill-btn" onclick="toggleAutoCorrectMode()" id="top-autocorrect-pill" style="border-color:#38bdf8;color:#38bdf8">Sửa Lỗi: Chỉ Gợi Ý</button>
+<button class="pill-btn" onclick="sendCommand('IR_RECAL');showToastAlert('Đã lấy lại nền IR')" id="top-irgaze-pill" style="border-color:#38bdf8;color:#38bdf8">Lấy Nền IR: Đa Cử Chỉ</button>
 <button class="pill-btn scan-mode-pill" onclick="cycleScanStrategy()" id="top-scanmode-pill">Quét: Thông Minh</button>
 <button class="pill-btn photo-mode-active" onclick="toggleRealPhotoMode()" id="top-realmode-pill">Ảnh: Chân Thực</button>
 <button class="pill-btn" onclick="togglePhotoEditMode()" id="top-photo-pill">Tải Ảnh: Tắt</button>
@@ -96,7 +130,7 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
 <button class="pill-btn" onclick="toggleIrDebug()" id="top-irdbg-pill">Sóng IR</button>
 <button class="pill-btn" onclick="toggleImuDebug()" id="top-imudbg-pill">Sóng IMU</button>
 <button class="pill-btn" onclick="sendCommand('TOGGLE_RGB')" id="top-rgb-pill">LED Kính: Bật</button>
-<button class="pill-btn" onclick="sendCommand('RECONNECT_ROUTER')" id="top-net-pill">WiFi: --</button>
+<button class="pill-btn" onclick="openWifiManagerModal()" id="top-net-pill">WiFi: --</button>
 <button class="pill-btn" onclick="showGatewayInfo()" id="top-gw-pill">GW: Offline</button>
 </div>
 
@@ -162,7 +196,7 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
 <span>SÓNG IMU</span>
 <div>
 <button class="ird-close" onclick="toggleDbgCollapse('imu-debug-banner',this)">Thu gọn</button>
-<button class="ird-close" onclick="toggleImuDebug()">Đóng</button>
+<button class="ird-close" onclick="closeImuDebug()">Đóng</button>
 </div>
 </div>
 <div class="ird-body">
@@ -316,6 +350,44 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
 </div>
 </div>
 
+<!-- WIFI MANAGER LƯU NVS ESP32 -->
+<div id="wifi-mgr-overlay" class="overlay">
+<div class="settings-card" style="max-width:620px">
+<div class="set-title" style="color:var(--primary)">QUẢN LÝ WIFI (LƯU VÀO ESP32)</div>
+<div class="wm-status-card">
+  <div>Chế độ: <b id="wm-cur-mode" style="color:var(--primary)">--</b></div>
+  <div>Tên WiFi: <b id="wm-cur-ssid" style="color:var(--success)">--</b></div>
+  <div>Địa chỉ IP: <b id="wm-cur-ip">--</b></div>
+  <div>Tín hiệu: <b id="wm-cur-rssi">--</b></div>
+</div>
+<div id="wm-feedback-banner" class="wm-fb"></div>
+<div class="set-group" style="background:var(--key-sys-bg);padding:11px;border-radius:14px;border:1.5px solid var(--key-border)">
+  <div style="font-size:12px;font-weight:900;color:var(--primary);margin-bottom:7px">KẾT NỐI &amp; LƯU WIFI MỚI VÀO BỘ NHỚ ESP32</div>
+  <input type="text" id="wm-ssid" class="set-select" style="margin-bottom:7px" placeholder="Tên WiFi (hoặc chọn ở danh sách quét bên dưới)">
+  <div style="display:flex;gap:6px;margin-bottom:8px">
+    <input type="password" id="wm-pass" class="set-select" placeholder="Mật khẩu WiFi (để trống nếu WiFi mở)">
+    <button class="ird-btn" style="flex:0 0 64px" onclick="wmTogglePassVis()" id="wm-eye-btn">Hiện</button>
+  </div>
+  <div style="display:flex;gap:7px;flex-wrap:wrap">
+    <button class="ird-btn hi" style="flex:1.4" onclick="wmSaveAndConnect()">Lưu Vào ESP &amp; Kết Nối</button>
+    <button class="ird-btn" style="flex:1" onclick="wmScanWifi()">Quét WiFi Xung Quanh</button>
+    <button class="ird-btn" style="flex:0.8" onclick="sendCommand('RECONNECT_ROUTER');showToastAlert('Đang thử nối lại Router...')">Dò Router</button>
+  </div>
+</div>
+<div class="set-group">
+  <div style="font-size:12px;font-weight:900;color:var(--text-muted)">WIFI QUÉT ĐƯỢC XUNG QUANH (Chạm để điền nhanh)</div>
+  <div class="wm-list" id="wm-scan-list"><div class="wm-row" style="color:var(--text-muted)">Bấm "Quét WiFi Xung Quanh" để tìm mạng...</div></div>
+</div>
+<div class="set-group">
+  <div style="font-size:12px;font-weight:900;color:var(--text-muted)">WIFI ĐÃ LƯU TRONG ESP32</div>
+  <div class="wm-list" id="wm-saved-list"></div>
+</div>
+<div class="set-btns">
+  <button class="btn-close" onclick="closeWifiManagerModal()">Đóng Quản Lý WiFi</button>
+</div>
+</div>
+</div>
+
 <!-- VIEW 1: TRANG CHỦ -->
 <div id="view-menu">
 <div class="last-utterance-bar">
@@ -351,10 +423,10 @@ Pin: <span id="bat-mini" style="color:var(--success);font-weight:900">100%</span
 <div class="menu-actions">
 <div class="dual-track-container scan-group">
 <button class="track-card-btn track-aac scan-item" data-voice="Giao tiếp bằng hình ảnh" onclick="showQuick()">
-<span class="track-title">GIAO TIẾP BẰNG HÌNH ẢNH (8 NHÓM)</span>
+<span class="track-title">GIAO TIẾP BẰNG HÌNH ẢNH</span>
 </button>
 <button class="track-card-btn track-kb scan-item" data-voice="Bàn phím gõ chữ thông minh" onclick="showKeyboard()">
-<span class="track-title">BÀN PHÍM SIÊU DỰ ĐOÁN</span>
+<span class="track-title">BÀN PHÍM GÕ CHỮ THÔNG MINH</span>
 </button>
 </div>
 
@@ -576,28 +648,132 @@ makePanelDraggable('ir-debug-banner', 'ir-debug-drag');
 makePanelDraggable('imu-debug-banner', 'imu-debug-drag');
 
 const photoIds = {
-  cat_pain:"images.unsplash.com/photo-1696243144337-cb0532507e9a",cat_food:"images.unsplash.com/photo-1512621776951-a57141f2eefd",
-  cat_life:"images.unsplash.com/photo-1765222385397-6c2ea556086f",cat_help:"images.unsplash.com/photo-1559839734-2b71ea197ec2",
-  cat_room:"images.unsplash.com/photo-1513506003901-1e6a229e2d15",cat_feel:"images.unsplash.com/photo-1507003211169-0a1dd7228f2d",
-  cat_media:"images.unsplash.com/photo-1511671782779-c97d3d27a1d4",cat_talk:"images.unsplash.com/photo-1511895426328-dc8714191300",
-  pain_head:"images.unsplash.com/photo-1758691030894-b8d6fda73d38",pain_chest:"images.unsplash.com/photo-1654588836262-fb473e1a34ee",
-  pain_belly:"images.unsplash.com/photo-1769029174021-b305fa92f0ae",pain_back:"plus.unsplash.com/premium_photo-1749497972290-0597467cd74a",
-  pain_limbs:"plus.unsplash.com/premium_photo-1661779204668-1453dc7435ae",pain_wound:"images.unsplash.com/photo-1559757148-5c350d0d3c56",
-  food_water:"images.unsplash.com/photo-1548839140-29a749e1cf4d",food_milk:"images.unsplash.com/photo-1550583724-b2692b85b150",
-  food_porridge:"images.unsplash.com/photo-1547592166-23ac45744acd",food_rice:"images.unsplash.com/photo-1536304993881-ff6e9eefa2a6",
-  food_fruit:"images.unsplash.com/photo-1610832958506-aa56368176cf",food_meds:"images.unsplash.com/photo-1584308666744-24d5c474f2ae",
-  life_toilet:"images.unsplash.com/photo-1584622650111-993a426fbf0a",life_liedown:"plus.unsplash.com/premium_photo-1666299237086-aeb47e4ea8cd",
-  life_situp:"images.unsplash.com/photo-1645636989016-4c7f9eab2f1b",life_turn:"images.unsplash.com/photo-1708461859488-2a0c081ff826",
-  life_clothes:"images.unsplash.com/photo-1489987707025-afc232f7ea0f",life_blanket:"images.unsplash.com/photo-1522771739844-6a9f6d5f14af",
-  help_doctor:"images.unsplash.com/photo-1622253692010-333f2da6031d",help_nurse:"images.unsplash.com/photo-1559839734-2b71ea197ec2",
-  help_family:"images.unsplash.com/photo-1511895426328-dc8714191300",help_bp:"images.unsplash.com/photo-1631815587646-b85a1bb027e1",
-  help_breath:"images.unsplash.com/photo-1712232413815-faf411f16011",help_massage:"images.unsplash.com/photo-1544161515-4ab6ce6db874",
-  room_light:"images.unsplash.com/photo-1513506003901-1e6a229e2d15",room_fan:"images.unsplash.com/photo-1565151443833-29bf2ba5dd8d",
-  room_cold:"plus.unsplash.com/premium_photo-1678523786700-ebc67fd4a0f1",room_hot:"plus.unsplash.com/premium_photo-1753126721071-867b0e3ac18d",
-  room_book:"images.unsplash.com/photo-1544716278-ca5e3f4abd8c",room_lock:"images.unsplash.com/photo-1558002038-1055907df827",
-  feel_good:"images.unsplash.com/photo-1507003211169-0a1dd7228f2d",feel_sleepy:"images.unsplash.com/photo-1541781774459-bb2af2f05b55",
-  feel_thanks:"images.unsplash.com/photo-1518199266791-5375a83190b7",feel_yes:"images.unsplash.com/photo-1758600587880-1d11b8a08b6c",
-  feel_no:"images.unsplash.com/photo-1755549746558-1d0d212c46c3",feel_tv:"images.unsplash.com/photo-1593359677879-a4bb92f829d1"
+  // 8 Nhóm chính & 4 Phím tắt Trang 2 Nhóm chính
+  cat_pain:"images.unsplash.com/photo-1696243144337-cb0532507e9a",
+  cat_food:"images.unsplash.com/photo-1512621776951-a57141f2eefd",
+  cat_life:"images.unsplash.com/photo-1765222385397-6c2ea556086f",
+  cat_help:"images.unsplash.com/photo-1559839734-2b71ea197ec2",
+  cat_room:"images.unsplash.com/photo-1513506003901-1e6a229e2d15",
+  cat_media:"images.unsplash.com/photo-1511671782779-c97d3d27a1d4",
+  cat_feel:"images.unsplash.com/photo-1507003211169-0a1dd7228f2d",
+  cat_talk:"images.unsplash.com/photo-1511895426328-dc8714191300",
+  room_light_q:"images.unsplash.com/photo-1513506003901-1e6a229e2d15",
+  room_fan_q:"images.unsplash.com/photo-1565151443833-29bf2ba5dd8d",
+  media_story_q:"images.unsplash.com/photo-1544716278-ca5e3f4abd8c",
+  help_sos_q:"images.unsplash.com/photo-1622253692010-333f2da6031d",
+
+  // Nhóm 1: Báo đau & Khó chịu (Trang 1 + Trang 2)
+  pain_head:"images.unsplash.com/photo-1758691030894-b8d6fda73d38",
+  pain_chest:"images.unsplash.com/photo-1654588836262-fb473e1a34ee",
+  pain_belly:"images.unsplash.com/photo-1769029174021-b305fa92f0ae",
+  pain_back:"plus.unsplash.com/premium_photo-1749497972290-0597467cd74a",
+  pain_limbs:"plus.unsplash.com/premium_photo-1661779204668-1453dc7435ae",
+  pain_wound:"images.unsplash.com/photo-1559757148-5c350d0d3c56",
+  pain_fever:"images.unsplash.com/photo-1583947581879-41e4c88394c3",
+  pain_nausea:"images.unsplash.com/photo-1769029174021-b305fa92f0ae",
+  pain_throat:"images.unsplash.com/photo-1654588836262-fb473e1a34ee",
+  pain_eye:"images.unsplash.com/photo-1758691030894-b8d6fda73d38",
+  pain_cramp:"plus.unsplash.com/premium_photo-1661779204668-1453dc7435ae",
+  pain_less:"images.unsplash.com/photo-1507003211169-0a1dd7228f2d",
+
+  // Nhóm 2: Ăn uống & Thuốc men (Trang 1 + Trang 2)
+  food_water:"images.unsplash.com/photo-1548839140-29a749e1cf4d",
+  food_milk:"images.unsplash.com/photo-1550583724-b2692b85b150",
+  food_porridge:"images.unsplash.com/photo-1547592166-23ac45744acd",
+  food_rice:"images.unsplash.com/photo-1536304993881-ff6e9eefa2a6",
+  food_fruit:"images.unsplash.com/photo-1610832958506-aa56368176cf",
+  food_meds:"images.unsplash.com/photo-1584308666744-24d5c474f2ae",
+  food_juice:"images.unsplash.com/photo-1615616932948-2fc57b342a23",
+  food_cool:"images.unsplash.com/photo-1548839140-29a749e1cf4d",
+  food_pho:"images.unsplash.com/photo-1615444814527-f5ebbea2cadb",
+  food_wipe:"images.unsplash.com/photo-1584622650111-993a426fbf0a",
+  food_full:"images.unsplash.com/photo-1512621776951-a57141f2eefd",
+  food_later:"images.unsplash.com/photo-1558395872-85709c6d3639",
+
+  // Nhóm 3: Vệ sinh & Tư thế nằm (Trang 1 + Trang 2)
+  life_toilet:"images.unsplash.com/photo-1584622650111-993a426fbf0a",
+  life_liedown:"plus.unsplash.com/premium_photo-1666299237086-aeb47e4ea8cd",
+  life_situp:"images.unsplash.com/photo-1645636989016-4c7f9eab2f1b",
+  life_turn:"images.unsplash.com/photo-1708461859488-2a0c081ff826",
+  life_clothes:"images.unsplash.com/photo-1489987707025-afc232f7ea0f",
+  life_blanket:"images.unsplash.com/photo-1522771739844-6a9f6d5f14af",
+  life_turn_l:"images.unsplash.com/photo-1708461859488-2a0c081ff826",
+  life_turn_r:"images.unsplash.com/photo-1645636989016-4c7f9eab2f1b",
+  life_leg:"plus.unsplash.com/premium_photo-1666299237086-aeb47e4ea8cd",
+  life_uncover:"images.unsplash.com/photo-1522771739844-6a9f6d5f14af",
+  life_teeth:"images.unsplash.com/photo-1584622650111-993a426fbf0a",
+  life_diaper:"images.unsplash.com/photo-1489987707025-afc232f7ea0f",
+
+  // Nhóm 4: Gọi người thân & Y tế (Trang 1 + Trang 2)
+  help_doctor:"images.unsplash.com/photo-1622253692010-333f2da6031d",
+  help_nurse:"images.unsplash.com/photo-1559839734-2b71ea197ec2",
+  help_family:"images.unsplash.com/photo-1511895426328-dc8714191300",
+  help_bp:"images.unsplash.com/photo-1631815587646-b85a1bb027e1",
+  help_breath:"images.unsplash.com/photo-1712232413815-faf411f16011",
+  help_massage:"images.unsplash.com/photo-1544161515-4ab6ce6db874",
+  help_glasses:"plus.unsplash.com/premium_photo-1661721933196-3e4dd7c6cb3c",
+  help_phone:"plus.unsplash.com/premium_photo-1769842985250-5ca30935b4af",
+  help_iv:"images.unsplash.com/photo-1631815587646-b85a1bb027e1",
+  help_sugar:"images.unsplash.com/photo-1584308666744-24d5c474f2ae",
+  help_scratch:"images.unsplash.com/photo-1544161515-4ab6ce6db874",
+  help_stay:"images.unsplash.com/photo-1511895426328-dc8714191300",
+
+  // Nhóm 5: Đèn quạt & Tiện ích phòng (Trang 1 + Trang 2)
+  room_light:"images.unsplash.com/photo-1513506003901-1e6a229e2d15",
+  room_fan:"images.unsplash.com/photo-1565151443833-29bf2ba5dd8d",
+  room_cold:"plus.unsplash.com/premium_photo-1678523786700-ebc67fd4a0f1",
+  room_hot:"plus.unsplash.com/premium_photo-1753126721071-867b0e3ac18d",
+  room_dim:"images.unsplash.com/photo-1541781774459-bb2af2f05b55",
+  room_lock:"images.unsplash.com/photo-1558002038-1055907df827",
+  room_bright:"images.unsplash.com/photo-1513506003901-1e6a229e2d15",
+  room_fan_med:"images.unsplash.com/photo-1565151443833-29bf2ba5dd8d",
+  room_window:"images.unsplash.com/photo-1752343186236-eee11956960f",
+  room_curtain:"images.unsplash.com/photo-1763098844247-141e76ea20fb",
+  room_quiet:"images.unsplash.com/photo-1541781774459-bb2af2f05b55",
+  room_book:"images.unsplash.com/photo-1544716278-ca5e3f4abd8c",
+
+  // Nhóm 6: Giải trí, Truyện & Nhạc (Trang 1 + Trang 2)
+  media_story:"images.unsplash.com/photo-1544716278-ca5e3f4abd8c",
+  media_health:"images.unsplash.com/photo-1512621776951-a57141f2eefd",
+  media_poem:"images.unsplash.com/photo-1544716278-ca5e3f4abd8c",
+  media_zen:"images.unsplash.com/photo-1651746810983-2b5fef50e61e",
+  media_rain:"images.unsplash.com/photo-1509635022432-0220ac12960b",
+  media_tv:"images.unsplash.com/photo-1593359677879-a4bb92f829d1",
+  media_bolero:"images.unsplash.com/photo-1511671782779-c97d3d27a1d4",
+  media_radio:"images.unsplash.com/photo-1511671782779-c97d3d27a1d4",
+  media_photo:"images.unsplash.com/photo-1511895426328-dc8714191300",
+  media_bell:"images.unsplash.com/photo-1682821629535-cbfab6bd9e08",
+  media_stopamb:"images.unsplash.com/photo-1558002038-1055907df827",
+  media_breath:"images.unsplash.com/photo-1651746810983-2b5fef50e61e",
+
+  // Nhóm 7: Cảm xúc & Trạng thái (Trang 1 + Trang 2)
+  feel_good:"images.unsplash.com/photo-1507003211169-0a1dd7228f2d",
+  feel_sleepy:"images.unsplash.com/photo-1541781774459-bb2af2f05b55",
+  feel_thanks:"images.unsplash.com/photo-1518199266791-5375a83190b7",
+  feel_yes:"images.unsplash.com/photo-1758600587880-1d11b8a08b6c",
+  feel_no:"images.unsplash.com/photo-1755549746558-1d0d212c46c3",
+  feel_tv:"images.unsplash.com/photo-1593359677879-a4bb92f829d1",
+  feel_happy:"images.unsplash.com/photo-1507003211169-0a1dd7228f2d",
+  feel_tired:"images.unsplash.com/photo-1541781774459-bb2af2f05b55",
+  feel_miss:"images.unsplash.com/photo-1511895426328-dc8714191300",
+  feel_hope:"images.unsplash.com/photo-1758600587880-1d11b8a08b6c",
+  feel_sorry:"images.unsplash.com/photo-1518199266791-5375a83190b7",
+  feel_wait:"images.unsplash.com/photo-1558395872-85709c6d3639",
+  feel_ready:"images.unsplash.com/photo-1507003211169-0a1dd7228f2d",
+
+  // Nhóm 8: Giao tiếp hàng ngày (Trang 1 + Trang 2)
+  talk_morn:"images.unsplash.com/photo-1649945624740-69d73e3972aa",
+  talk_night:"images.unsplash.com/photo-1541781774459-bb2af2f05b55",
+  talk_ask:"images.unsplash.com/photo-1511895426328-dc8714191300",
+  talk_eat:"images.unsplash.com/photo-1536304993881-ff6e9eefa2a6",
+  talk_time:"images.unsplash.com/photo-1558395872-85709c6d3639",
+  talk_weather:"images.unsplash.com/photo-1752343186236-eee11956960f",
+  talk_love:"images.unsplash.com/photo-1518199266791-5375a83190b7",
+  talk_repeat:"plus.unsplash.com/premium_photo-1661721933196-3e4dd7c6cb3c",
+  talk_kb:"images.unsplash.com/photo-1544716278-ca5e3f4abd8c",
+  talk_kids:"plus.unsplash.com/premium_photo-1682002740534-1f1b57b45dcd",
+  talk_go:"images.unsplash.com/photo-1651746810983-2b5fef50e61e",
+  talk_ok:"images.unsplash.com/photo-1758600587880-1d11b8a08b6c"
 };
 const defaultRealPhotos = {};
 Object.keys(photoIds).forEach(k => { defaultRealPhotos[k] = "https://" + photoIds[k] + "?auto=format&fit=crop&w=300&q=80"; });
@@ -1068,7 +1244,7 @@ function resetAllCustomPhotos() {
 }
 
 function preloadAllRealPhotos(showFeedback = false) {
-  if (!navigator.onLine) return;
+  if (!navigator.onLine) { if (showFeedback) showToastAlert('Cần có mạng Internet để tải ảnh'); return; }
   const keys = Object.keys(defaultRealPhotos);
   let loadedCount = 0;
   const btn = document.getElementById('btn-preload-cache');
@@ -1368,7 +1544,7 @@ let ws, wsReconnecting = false, currentView = 'MENU', isSleeping = false;
 
 function sendCommand(cmd) {
   if (typeof window.labOnSendCmd === 'function') window.labOnSendCmd(cmd);
-  if (ws && ws.readyState === WebSocket.OPEN) ws.send(cmd);
+  if (ws && ws.readyState === WebSocket.OPEN) { ws.send(cmd); } else { showToastAlert('Mất kết nối kính, đang nối lại...'); if (!ws || ws.readyState === WebSocket.CLOSED) connectWebSocket(); }
 }
 
 function applyControlLockState(locked, announce = true) {
@@ -1526,15 +1702,19 @@ function connectWebSocket() {
     else if (data.startsWith("ALERT:")) {
       let payload = data.substring(6);
       if (payload.startsWith("SPASM_FALL")) {
+        let p = payload.split(','), gVal = p[1] || "2.5";
         playClickBeep('SOS');
-        showLocalClinicalBanner('DANGER', 'CẢNH BÁO TÉ NGÃ', 'Phát hiện va chạm mạnh', false);
+        showLocalClinicalBanner('DANGER', 'CẢNH BÁO TÉ NGÃ', `Phát hiện va chạm mạnh (||A||=${gVal}g)`, false);
+        forwardSentenceToCloudIfBridge(`CẢNH BÁO KHẨN CẤP: PHÁT HIỆN CO GIẬT / TÉ NGÃ (||A||=${gVal}g)`);
       } else if (payload.startsWith("BEDSORE_120M")) {
         playClickBeep('HEAVY');
         showLocalClinicalBanner('WARN', 'NHẮC NGHIÊNG NGƯỜI (120P)', 'Nằm một tư thế quá 2 giờ', false, 'BEDSORE');
+        forwardSentenceToCloudIfBridge('NHẮC ĐIỀU DƯỠNG: Bệnh nhân nằm nguyên 1 tư thế quá 120 phút');
       } else if (payload.startsWith("OVERHEAT")) {
         let tVal = payload.split(',')[1] || "72.0";
         playClickBeep('SOS');
         showLocalClinicalBanner('DANGER', `QUÁ NHIỆT (${tVal}°C)`, 'Đã tự hạ công suất', false);
+        forwardSentenceToCloudIfBridge(`CẢNH BÁO AN TOÀN: Nhiệt độ lõi ESP32-S3 vượt 70°C (${tVal}°C)`);
       }
     }
     else if (data.startsWith("BLINK:")) {
@@ -1610,8 +1790,21 @@ function connectWebSocket() {
       let p = data.substring(4).split(',');
       window._glassNetMode = p[0] || "CONNECTING";
       window._glassLocalIp = p[1] || "0.0.0.0";
-      const netBtn = document.getElementById('top-net-pill');
-      if (netBtn) netBtn.innerText = (p[0] === "ROUTER") ? "WiFi: Router" : (p[0] === "LOCAL_AP") ? "WiFi: Nội Bộ" : "WiFi: ...";
+      const lbl = (p[0] === "ROUTER") ? "WiFi: Router" : (p[0] === "LOCAL_AP") ? "WiFi: Nội Bộ" : "WiFi: ...";
+      const netBtn = document.getElementById('top-net-pill'); if (netBtn) netBtn.innerText = lbl;
+      const uxW = document.getElementById('ux-wifi-pill'); if (uxW) uxW.innerText = lbl;
+    }
+    else if (data.startsWith("WIFI_CUR_STATUS:")) {
+      try { renderWifiCurStatus(JSON.parse(data.substring(16))); } catch(e) {}
+    }
+    else if (data.startsWith("WIFI_SAVED_LIST:")) {
+      try { renderWifiSavedList(JSON.parse(data.substring(16))); } catch(e) {}
+    }
+    else if (data.startsWith("WIFI_SCAN_RES:")) {
+      try { renderWifiScanList(JSON.parse(data.substring(14))); } catch(e) {}
+    }
+    else if (data.startsWith("WIFI_MGR_STATUS:")) {
+      handleWifiMgrStatusMsg(data.substring(16));
     }
     else if (data.startsWith("GW:")) {
       let p = data.substring(3).split(',');
@@ -1642,7 +1835,7 @@ function connectWebSocket() {
     else if (data.startsWith("IR_CFG:")) {
       let p = data.substring(7).split(',');
       if (p[0]) document.getElementById('ir-min-th').innerText = p[0];
-      if (p[1] !== undefined) setIrDebugPillUI(p[1] === '1');
+      if (p[1] !== undefined && !window._labModeActive) setIrDebugPillUI(p[1] === '1');
       if (p[2] !== undefined) {
         const autoOn = (p[2] === '1');
         window._autoLockState = autoOn;
@@ -1907,6 +2100,7 @@ function computeDischargeStats() {
   for (let i = 1; i < batHistory.length; i++) {
     const prev = batHistory[i - 1], cur = batHistory[i];
     if (cur.pMode !== 0 || prev.pMode !== 0) continue;
+    if ((cur.epoch - prev.epoch) > 30 * 60 * 1000) continue; // Bỏ qua khoảng nghỉ qua đêm
     const dPct = prev.pct - cur.pct;
     const dVolt = prev.volt - cur.volt;
     if (dPct > 0 && dVolt >= 0.01) {
@@ -2149,7 +2343,7 @@ function setImuDebugPillUI(on) {
   const pill = document.getElementById('top-imudbg-pill');
   if (pill) { pill.style.background = on ? '#0284c7' : 'var(--key-sys-bg)'; pill.style.color = on ? '#fff' : 'var(--text-main)'; }
 }
-function toggleImuDebug() { sendCommand('TOGGLE_IMU_DEBUG'); }
+function toggleImuDebug() { sendCommand('TOGGLE_IMU_DEBUG'); } function closeImuDebug() { setImuDebugPillUI(false); sendCommand('IMU_DEBUG:OFF'); }
 function clearImuHistory() { imuHistory = []; document.getElementById('imu-hist-list').innerHTML = ''; }
 function pushImuHistoryEvent(status, peak, thresh, angle, durMs) {
   const ts = new Date().toLocaleTimeString('vi-VN', { hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false });
@@ -2288,11 +2482,18 @@ function showReader(catIdxOverride = null, storyIdxOverride = null) {
   if (!isControlLocked) startScanning();
 }
 
+const quickGroupNames = {
+  main: '8 Nhóm Chính', pain: 'Báo Đau & Khó Chịu', food: 'Ăn Uống & Thuốc Men',
+  life: 'Vệ Sinh & Tư Thế', help: 'Gọi Người & Y Tế', room: 'Đèn Quạt & Phòng',
+  media: 'Giải Trí & Nhạc', feel: 'Cảm Xúc & Trạng Thái', talk: 'Trò Chuyện Hàng Ngày'
+};
+
 function toggleQuickPage() {
   const fullList = quickData[currentQuickSubView] || quickData.main;
   const totalPages = Math.max(1, Math.ceil(fullList.length / 6));
   const nextPage = (currentQuickPage + 1) % totalPages;
   renderQuickGrid(currentQuickSubView, nextPage);
+  speakActionFeedback(`Trang ${nextPage + 1}`, resumeScanningAfterAction);
 }
 
 function renderQuickGrid(type, page = 0) {
@@ -2306,7 +2507,8 @@ function renderQuickGrid(type, page = 0) {
   const pageBtn = document.getElementById('btn-quick-page');
   if (pageBtn) {
     pageBtn.style.display = (totalPages > 1) ? 'inline-block' : 'none';
-    pageBtn.innerText = `Trang ${currentQuickPage + 1}/${totalPages} (${currentQuickPage === 0 ? 'Xem Thêm' : 'Quay Lại'})`;
+    const grpLbl = quickGroupNames[type] || 'Bảng Ảnh';
+    pageBtn.innerText = `${grpLbl}: Trang ${currentQuickPage + 1}/${totalPages} (${currentQuickPage === 0 ? 'Xem Thêm' : 'Trang 1'})`;
   }
   renderRecentPhrasesBar();
 
@@ -2317,7 +2519,8 @@ function renderQuickGrid(type, page = 0) {
     const renderCard = (it) => {
       if (!it) return '<div></div>';
       const cls = it.target ? 'aac-card quick-cat scan-item' : 'aac-card quick-phrase scan-item';
-      const subHtml = it.sub ? `<span class="aac-sub-tag">${it.sub}</span>` : '';
+      const subText = it.sub || it.speakOut || '';
+      const subHtml = subText ? `<span class="aac-sub-tag">${subText}</span>` : '';
       return `<button class="${cls}" data-slot="${it.id}" data-target="${it.target || ''}" data-voice="${it.voice}" data-speakout="${it.speakOut || it.voice}" data-phrase="${it.title}" data-syscmd="${it.sysCmd || ''}" data-sos="${it.isSOS ? '1' : '0'}" style="background:${it.bg}">${buildVisualBoxHTML(it)}<div class="aac-title">${it.title}${subHtml}</div></button>`;
     };
     html += `<div class="aac-row-2 scan-group">${renderCard(item1)}${renderCard(item2)}</div>`;
@@ -2447,8 +2650,10 @@ const silentStepMs = [1650, 1150, 820, 580], holdAfterSpeechMs = [900, 580, 380,
 const speedLabels = ["Chậm", "Vừa", "Nhanh", "Rất Nhanh"];
 let speedIdx = 1, scanTimer = null, scanGroups = [], flatScanItems = [], currentGroupIdx = 0, currentItemIdx = 0, currentFlatIdx = 0, scanState = 'GROUP', loopCount = 0;
 
+window.__ttsPool = [];
 function speakActionFeedback(text, onDoneCallback = null) {
   stopScannerTimer();
+  if (isArticleReading) stopArticleTTS();
   activeSpeechToken++;
   const myToken = activeSpeechToken;
   lastScanActivityEpoch = Date.now();
@@ -2456,32 +2661,51 @@ function speakActionFeedback(text, onDoneCallback = null) {
   if (speechCancelDelayTimer) { clearTimeout(speechCancelDelayTimer); speechCancelDelayTimer = null; }
 
   const safeResume = () => {
-    isActionSpeechPlaying = false; lastScanActivityEpoch = Date.now();
+    if (myToken !== activeSpeechToken) return;
+    isActionSpeechPlaying = false;
+    lastScanActivityEpoch = Date.now();
     if (onDoneCallback) onDoneCallback();
     else if (!isSleeping && !isSettingsOpen && !isFatigueLocked && !isControlLocked) runCurrentScanStep();
   };
+
   const cleanText = normalizeVietnameseSpeechText(text);
-  if (!('speechSynthesis' in window) || !cleanText || isArticleReading) { safeResume(); return; }
+  if (!('speechSynthesis' in window) || !cleanText) { safeResume(); return; }
 
   isActionSpeechPlaying = true;
-  try { window.speechSynthesis.cancel(); window.speechSynthesis.resume(); } catch(e) {}
+  // Ngắt ngay lập tức câu đang đọc trước đó để câu mới đè lên luôn
+  try { window.speechSynthesis.cancel(); } catch(e) {}
+
   let finished = false;
   const finish = () => {
-    if (finished) return; finished = true;
+    if (finished || myToken !== activeSpeechToken) return;
+    finished = true;
     if (activeSpeechSafetyTimer) { clearTimeout(activeSpeechSafetyTimer); activeSpeechSafetyTimer = null; }
-    if (myToken === activeSpeechToken) safeResume();
+    safeResume();
   };
+
   const effRate = Math.min(1.5, Math.max(0.85, ttsRate * ((speedIdx >= 2) ? 1.15 : 1.04)));
-  activeSpeechSafetyTimer = setTimeout(finish, Math.min(4800, Math.max(1200, cleanText.length * 105 + 750)));
+  activeSpeechSafetyTimer = setTimeout(finish, Math.min(6500, Math.max(1400, cleanText.length * 110 + 900)));
+
   speechCancelDelayTimer = setTimeout(() => {
     if (myToken !== activeSpeechToken || finished) return;
     try {
       const msg = new SpeechSynthesisUtterance(cleanText);
-      window.__activeTtsMsg = msg; msg.rate = effRate; msg.volume = ttsVolume; selectVietnameseVoice(msg);
-      msg.onend = finish; msg.onerror = finish;
-      window.speechSynthesis.speak(msg); window.speechSynthesis.resume();
+      window.__activeTtsMsg = msg;
+      window.__ttsPool.push(msg);
+      if (window.__ttsPool.length > 8) window.__ttsPool.shift();
+      msg.rate = effRate;
+      msg.volume = ttsVolume;
+      selectVietnameseVoice(msg);
+      msg.onstart = () => { lastScanActivityEpoch = Date.now(); };
+      msg.onend = finish;
+      msg.onerror = (ev) => {
+        if (ev && (ev.error === 'interrupted' || ev.error === 'canceled') && myToken !== activeSpeechToken) return;
+        finish();
+      };
+      window.speechSynthesis.resume();
+      window.speechSynthesis.speak(msg);
     } catch(e) { finish(); }
-  }, 45);
+  }, 15);
 }
 
 function speakScanPromptAndWait(text, onPromptFinished) {
@@ -2750,11 +2974,11 @@ const vietDict = [
 const unaccentedRestoreMap = {
   "TOI":"TÔI","CAN":"CẦN","MUON":"MUỐN","NHO":"NHỜ","GIUP":"GIÚP","BI":"BỊ","DANG":"ĐANG","RAT":"RẤT","HOI":"HƠI","VANG":"VÂNG","KHONG":"KHÔNG","CHUA":"CHƯA","DUOC":"ĐƯỢC","ROI":"RỒI","VOI":"VỚI",
   "UONG":"UỐNG","NUOC":"NƯỚC","LOC":"LỌC","AM":"ẤM","NGUOI":"NGUỘI","NONG":"NÓNG","LANH":"LẠNH","SUA":"SỮA","TRA":"TRÀ","AN":"ĂN","CHAO":"CHÁO","COM":"CƠM","MEM":"MỀM","SUP":"SÚP","PHO":"PHỞ","BUN":"BÚN","BANH":"BÁNH","TRAI":"TRÁI","CAY":"CÂY","THUOC":"THUỐC","VIEN":"VIÊN",
-  "DAU":"ĐAU","NHUC":"NHỨC","BUOT":"BUỐT","RAT":"RÁT","BUNG":"BỤNG","LUNG":"LƯNG","NGUC":"NGỰC","CHAN":"CHÂN","CO":"CỔ","HONG":"HỌNG","MAT":"MẮT","RANG":"RĂNG","MOI":"MỎI","NGUA":"NGỨA","TE":"TÊ","KHO":"KHÓ","THO":"THỞ","CHONG":"CHÓNG","BUON":"BUỒN","NON":"NÔN","SOT":"SỐT","RET":"RÉT","DOM":"ĐỜM","VET":"VẾT","MO":"MỔ","THUONG":"THƯƠNG","SUNG":"SƯNG","CHUOT":"CHUỘT","RUT":"RÚT",
-  "BAC":"BÁC","SI":"SĨ","TA":"TÁ","DIEU":"ĐIỀU","DUONG":"DƯỠNG","NGUOI":"NGƯỜI","NHA":"NHÀ","THAN":"THÂN","CHAU":"CHÁU","VO":"VỢ","CHONG":"CHỒNG","ME":"MẸ","BO":"BỐ","CHI":"CHỊ","MOI":"MỌI","DINH":"ĐÌNH",
-  "DI":"ĐI","VE":"VỆ","SINH":"SINH","TIEU":"TIỂU","TA":"TÃ","BIM":"BỈM","NAM":"NẰM","NGOI":"NGỒI","DAY":"DẬY","TRO":"TRỞ","MINH":"MÌNH","NGHIENG":"NGHIÊNG","PHAI":"PHẢI","HA":"HẠ","NANG":"NÂNG","GIUONG":"GIƯỜNG","DAP":"ĐẮP","GOI":"GỐI","KE":"KÊ","AO":"ÁO","QUAN":"QUẦN","RUA":"RỬA","GOI":"GỘI","XUC":"XÚC","MIENG":"MIỆNG",
-  "BAT":"BẬT","TAT":"TẮT","GIAM":"GIẢM","TANG":"TĂNG","DEN":"ĐÈN","QUAT":"QUẠT","DAI":"ĐÀI","NHAC":"NHẠC","TRUYEN":"TRUYỆN","BAO":"BÁO","THIEN":"THIỀN","CUA":"CỬA","SO":"SỔ","REM":"RÈM","SANG":"SÁNG","NGU":"NGỦ","NGHI":"NGHỈ","NGOI":"NGƠI","THUC":"THỨC","KHAT":"KHÁT","DOI":"ĐÓI","MET":"MỆT","KHOE":"KHỎE","ON":"ỔN","NHO":"NHỚ",
-  "CAM":"CẢM","ON":"ƠN","LOI":"LỖI","DUNG":"ĐÚNG","DO":"ĐO","HUYET":"HUYẾT","AP":"ÁP","NHIET":"NHIỆT","DUONG":"ĐƯỜNG","BOP":"BÓP","GAI":"GÃI","CHINH":"CHỈNH","KINH":"KÍNH","DOI":"ĐỢI","CHO":"CHỜ","LAI":"LẠI","CHUT":"CHÚT","NHE":"NHÉ","NHIEU":"NHIỀU","GIO":"GIỜ","MAY":"MẤY","TRO":"TRỜI","MUA":"MƯA","NANG":"NẮNG","KHOA":"KHÓA"
+  "DAU":"ĐAU","NHUC":"NHỨC","BUOT":"BUỐT","BUNG":"BỤNG","LUNG":"LƯNG","NGUC":"NGỰC","CHAN":"CHÂN","CO":"CỔ","HONG":"HỌNG","MAT":"MẮT","RANG":"RĂNG","MOI":"MỎI","NGUA":"NGỨA","TE":"TÊ","KHO":"KHÓ","THO":"THỞ","CHONG":"CHÓNG","BUON":"BUỒN","NON":"NÔN","SOT":"SỐT","RET":"RÉT","DOM":"ĐỜM","VET":"VẾT","MO":"MỔ","THUONG":"THƯƠNG","SUNG":"SƯNG","CHUOT":"CHUỘT","RUT":"RÚT",
+  "BAC":"BÁC","SI":"SĨ","TA":"TÁ","DIEU":"ĐIỀU","DUONG":"DƯỠNG","NHA":"NHÀ","THAN":"THÂN","CHAU":"CHÁU","VO":"VỢ","CHONG":"CHỒNG","ME":"MẸ","BO":"BỐ","CHI":"CHỊ","DINH":"ĐÌNH",
+  "DI":"ĐI","VE":"VỆ","SINH":"SINH","TIEU":"TIỂU","BIM":"BỈM","NAM":"NẰM","NGOI":"NGỒI","DAY":"DẬY","TRO":"TRỞ","MINH":"MÌNH","NGHIENG":"NGHIÊNG","PHAI":"PHẢI","HA":"HẠ","NANG":"NÂNG","GIUONG":"GIƯỜNG","DAP":"ĐẮP","GOI":"GỐI","KE":"KÊ","AO":"ÁO","QUAN":"QUẦN","RUA":"RỬA","XUC":"XÚC","MIENG":"MIỆNG",
+  "BAT":"BẬT","TAT":"TẮT","GIAM":"GIẢM","TANG":"TĂNG","DEN":"ĐÈN","QUAT":"QUẠT","DAI":"ĐÀI","NHAC":"NHẠC","TRUYEN":"TRUYỆN","BAO":"BÁO","THIEN":"THIỀN","CUA":"CỬA","SO":"SỔ","REM":"RÈM","SANG":"SÁNG","NGU":"NGỦ","NGHI":"NGHỈ","THUC":"THỨC","KHAT":"KHÁT","DOI":"ĐÓI","MET":"MỆT","KHOE":"KHỎE","ON":"ỔN",
+  "CAM":"CẢM","LOI":"LỖI","DUNG":"ĐÚNG","DO":"ĐO","HUYET":"HUYẾT","AP":"ÁP","NHIET":"NHIỆT","DUONG":"ĐƯỜNG","BOP":"BÓP","GAI":"GÃI","CHINH":"CHỈNH","KINH":"KÍNH","LAI":"LẠI","CHUT":"CHÚT","NHE":"NHÉ","NHIEU":"NHIỀU","GIO":"GIỜ","MAY":"MẤY","TROI":"TRỜI","MUA":"MƯA","KHOA":"KHÓA"
 };
 
 const acronymMap = {
@@ -2764,7 +2988,7 @@ const acronymMap = {
   "KT":"KHÓ THỞ", "ĐĐ":"ĐAU ĐẦU", "DD":"ĐAU ĐẦU", "ĐB":"ĐAU BỤNG", "ĐN":"ĐAU NGỰC",
   "ML":"MỎI LƯNG", "MC":"MỎI CỔ", "CM":"CẢM ƠN", "CO":"CẢM ƠN",
   "BĐ":"BẬT ĐÈN", "BQ":"BẬT QUẠT", "TĐ":"TẮT ĐÈN", "TQ":"TẮT QUẠT",
-  "ĐC":"ĐẮP CHĂN", "TM":"TRỞ MÌNH", "ND":"NGỒI DẬY", "HA":"HUYẾT ÁP", "MN":"MỞ NHẠC", "ĐB":"ĐỌC BÁO"
+  "ĐC":"ĐẮP CHĂN", "TM":"TRỞ MÌNH", "ND":"NGỒI DẬY", "HA":"HUYẾT ÁP", "MN":"MỞ NHẠC", "ĐSB":"ĐỌC SÁCH BÁO"
 };
 
 const bigramContextFixMap = {
@@ -3096,6 +3320,17 @@ function trySplitMergedWords(merged, prevWord) {
   return bestSplit;
 }
 
+let autoCorrectReplaceMode = false;
+function toggleAutoCorrectMode() {
+  autoCorrectReplaceMode = !autoCorrectReplaceMode;
+  const b = document.getElementById('top-autocorrect-pill');
+  if (b) {
+    b.innerText = autoCorrectReplaceMode ? "Sửa Lỗi: Tự Động" : "Sửa Lỗi: Chỉ Gợi Ý";
+    b.style.borderColor = autoCorrectReplaceMode ? "#f59e0b" : "#38bdf8";
+    b.style.color = autoCorrectReplaceMode ? "#fbbf24" : "#38bdf8";
+  }
+  showToastAlert(autoCorrectReplaceMode ? "Tự sửa lỗi cảm biến: Bật" : "Sửa lỗi: Chỉ gợi ý (Giữ nguyên chữ lạ)");
+}
 let nlpAutoFixTimer = null;
 function updateNlpStatusBar(msg, isFixed = false, confVal = null) {
   const barTxt = document.getElementById('nlp-status-text');
@@ -3125,7 +3360,8 @@ function runTinyMlAutoCorrectOnOutput(triggerSource = "AUTO") {
   const words = raw.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return false;
 
-  const beforeText = raw;
+  if (!autoCorrectReplaceMode) return false;
+const beforeText = raw;
   let anyFixed = false, fixedFrom = "", fixedTo = "", fixConf = 98.5, fixReason = "";
 
   if (words.length >= 2) {
@@ -3174,7 +3410,7 @@ function runTinyMlAutoCorrectOnOutput(triggerSource = "AUTO") {
   return false;
 }
 
-function applyTelexToText(txt, newChar) {
+function applyTelexToText(txt, newChar) { if (newChar === 'Z') { if (!txt) return ""; const p = txt.split(/(\s+)/); for (let i = p.length - 1; i >= 0; i--) { if (p[i].trim()) { p[i] = stripVietnameseAccents(p[i]); break; } } return p.join(""); }
   if (!txt) return newChar;
   const lastChar = txt.slice(-1);
   const pair = lastChar + newChar;
@@ -3201,8 +3437,8 @@ function updatePredictiveText() {
   }
 
   let suggestions = [], fullPhraseSug = "";
-  const normLast = unaccentedRestoreMap[lastWord] || lastWord;
-  const normPrev1 = unaccentedRestoreMap[prev1] || prev1;
+  const normLast = vietDict.includes(lastWord) ? lastWord : (unaccentedRestoreMap[lastWord] || lastWord);
+  const normPrev1 = vietDict.includes(prev1) ? prev1 : (unaccentedRestoreMap[prev1] || prev1);
 
   if (endsWithSpace && lastWord) {
     // Dự đoán theo Trigram (2 từ gần nhất) + Personal N-grams + Bigram
@@ -3231,7 +3467,7 @@ function updatePredictiveText() {
     const evalRes = tinyML_EvaluateContextualWord(lastWord, prev1, prev2);
     if (evalRes.shouldFix && evalRes.bestWord !== lastWord) {
       if (!suggestions.includes(evalRes.bestWord)) suggestions.push(evalRes.bestWord);
-      updateNlpStatusBar(`[${evalRes.reason}] ${lastWord} -> ${evalRes.bestWord}`, true, evalRes.conf);
+      updateNlpStatusBar(`Gợi ý TinyML: ${lastWord} -> ${evalRes.bestWord} (chọn ô 1 nếu muốn đổi)`, false, evalRes.conf);
     } else if (unaccentedRestoreMap[lastWord] && unaccentedRestoreMap[lastWord] !== lastWord) {
       suggestions.push(unaccentedRestoreMap[lastWord]);
     }
@@ -3326,10 +3562,16 @@ function executeAction(el) {
   if (nlpAutoFixTimer) { clearTimeout(nlpAutoFixTimer); nlpAutoFixTimer = null; }
 
   if (el.classList.contains('quick-cat')) {
-    const target = el.getAttribute('data-target');
-    if (target) { pushUndoState("Nhóm " + target); renderQuickGrid(target, 0); }
-    return;
+  const target = el.getAttribute('data-target');
+  const catVoice = el.getAttribute('data-voice') || el.innerText.trim();
+  if (target) {
+    pushUndoState("Nhóm " + target);
+    renderQuickGrid(target, 0);
+    showToastAlert(catVoice);
+    speakActionFeedback(catVoice, resumeScanningAfterAction);
   }
+  return;
+}
 
   if (el.classList.contains('quick-phrase')) {
     const speakOut = el.getAttribute('data-speakout') || el.innerText.trim();
@@ -3363,14 +3605,12 @@ function executeAction(el) {
       forwardSentenceToCloudIfBridge(speakOut);
     }
     showToastAlert(speakOut);
-    speakActionFeedback(speakOut, () => {
-      if (currentView === 'QUICK' && currentQuickSubView !== 'main') renderQuickGrid('main', 0);
-      else resumeScanningAfterAction();
-    });
+    // Đọc ngay câu vừa chọn (nếu click nhanh câu khác sẽ tự đè lên câu trước) và giữ nguyên trang hiện tại
+    speakActionFeedback(speakOut, resumeScanningAfterAction);
     return;
   }
 
-  if (!el.classList.contains('cell') && typeof el.onclick === 'function') { el.click(); return; }
+  if (!el.classList.contains('cell')) { el.click(); return; }
 
   const outBox = document.getElementById('output-box');
   const txt = el.textContent.trim();
@@ -3401,7 +3641,7 @@ function executeAction(el) {
     const jumpToRow1 = (curW.length >= 2 || checkNow.shouldFix || Boolean(acronymMap[curW]));
 
     if (curW.length >= 2 && checkNow.shouldFix && checkNow.conf >= 90) {
-      nlpAutoFixTimer = setTimeout(() => { runTinyMlAutoCorrectOnOutput("REALTIME_CONTEXT"); }, 550);
+      // Đã tắt tự ghi đè khi đang gõ dở
     }
     speakActionFeedback(txt, () => resumeScanningAfterAction(jumpToRow1));
   }
@@ -3489,7 +3729,129 @@ if (voiceSelEl) voiceSelEl.onchange = function() { savedVoiceURI = this.value; l
 document.getElementById('rate-slider').oninput = function() { ttsRate = parseFloat(this.value); localStorage.setItem('ttsRate', ttsRate); syncAudioUxPills(); };
 document.getElementById('vol-slider').oninput = function() { ttsVolume = parseFloat(this.value); localStorage.setItem('ttsVolume', ttsVolume); syncAudioUxPills(); };
 
+function openWifiManagerModal() {
+  isSettingsOpen = true;
+  stopScannerTimer();
+  const drawer = document.getElementById('dev-corner-drawer');
+  if (drawer) drawer.style.display = 'none';
+  document.getElementById('dev-corner-trigger')?.classList.remove('active');
+  document.getElementById('wifi-mgr-overlay').style.display = 'flex';
+  sendCommand('WIFI_GET_LIST');
+}
+function closeWifiManagerModal() {
+  isSettingsOpen = false;
+  document.getElementById('wifi-mgr-overlay').style.display = 'none';
+  if (!isSleeping && !isControlLocked && !isFatigueLocked) startScanning();
+}
+function wmTogglePassVis() {
+  const inp = document.getElementById('wm-pass'), btn = document.getElementById('wm-eye-btn');
+  if (!inp) return;
+  inp.type = (inp.type === 'password') ? 'text' : 'password';
+  if (btn) btn.innerText = (inp.type === 'password') ? 'Hiện' : 'Ẩn';
+}
+function wmSetFeedback(msg, cls = '') {
+  const fb = document.getElementById('wm-feedback-banner');
+  if (!fb) return;
+  fb.className = 'wm-fb' + (cls ? ' ' + cls : '');
+  fb.innerHTML = msg;
+  fb.style.display = msg ? 'block' : 'none';
+}
+function wmScanWifi() {
+  wmSetFeedback('Đang quét các mạng WiFi xung quanh (khoảng 2 giây)...');
+  sendCommand('WIFI_SCAN');
+}
+function wmSaveAndConnect() {
+  const ssid = (document.getElementById('wm-ssid')?.value || '').trim();
+  const pass = document.getElementById('wm-pass')?.value || '';
+  if (!ssid) { wmSetFeedback('Vui lòng nhập hoặc chọn tên WiFi!', 'err'); return; }
+  wmSetFeedback(`Đang lưu "${escapeWmHtml(ssid)}" vào ESP32 và kết nối...`);
+  sendCommand('WIFI_SAVE:' + encodeURIComponent(ssid) + '\n' + encodeURIComponent(pass));
+}
+function wmConnectSaved(ssid) {
+  wmSetFeedback(`Đang chuyển sang WiFi "${escapeWmHtml(ssid)}"...`);
+  sendCommand('WIFI_CONNECT_SAVED:' + encodeURIComponent(ssid));
+}
+function wmForgetSaved(ssid) {
+  sendCommand('WIFI_FORGET:' + encodeURIComponent(ssid));
+  wmSetFeedback(`Đã xóa "${escapeWmHtml(ssid)}" khỏi bộ nhớ ưu tiên.`, 'ok');
+}
+function wmPickScanned(ssid) {
+  const sEl = document.getElementById('wm-ssid'), pEl = document.getElementById('wm-pass');
+  if (sEl) sEl.value = ssid;
+  if (pEl) { pEl.value = ''; pEl.focus(); }
+  wmSetFeedback(`Đã chọn "${escapeWmHtml(ssid)}". Nhập mật khẩu rồi bấm Lưu Vào ESP & Kết Nối.`);
+}
+function escapeWmHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function renderWifiCurStatus(st) {
+  if (!st) return;
+  const isRtr = st.mode === 'ROUTER';
+  const mEl = document.getElementById('wm-cur-mode');
+  if (mEl) { mEl.innerText = isRtr ? 'Router WiFi (Online Cloud)' : 'AP Nội Bộ (kinh-ir)'; mEl.style.color = isRtr ? 'var(--success)' : 'var(--warning)'; }
+  const sEl = document.getElementById('wm-cur-ssid'); if (sEl) sEl.innerText = st.ssid || '--';
+  const iEl = document.getElementById('wm-cur-ip'); if (iEl) iEl.innerText = st.ip ? `${st.ip} / kinh-ir.local` : '--';
+  const rEl = document.getElementById('wm-cur-rssi');
+  if (rEl) rEl.innerText = (isRtr && st.rssi < 0) ? `${st.rssi} dBm (${st.rssi >= -60 ? 'Mạnh' : (st.rssi >= -74 ? 'Khá' : 'Yếu')})` : 'AP Cục Bộ';
+}
+function renderWifiScanList(arr) {
+  const listEl = document.getElementById('wm-scan-list');
+  if (!listEl) return;
+  if (!Array.isArray(arr) || arr.length === 0) {
+    listEl.innerHTML = '<div class="wm-row">Không tìm thấy mạng WiFi 2.4GHz nào gần đây.</div>';
+    wmSetFeedback('Quét xong: không thấy mạng 2.4GHz nào.', 'err');
+    return;
+  }
+  wmSetFeedback(`Tìm thấy ${arr.length} mạng WiFi. Chạm vào tên WiFi để chọn nhanh.`, 'ok');
+  listEl.innerHTML = arr.map((it, idx) => {
+    const q = it.r >= -60 ? 'Rất mạnh' : (it.r >= -72 ? 'Tốt' : (it.r >= -82 ? 'Trung bình' : 'Yếu'));
+    return `<div class="wm-row clickable" data-wm-idx="${idx}"><span><b>${escapeWmHtml(it.s)}</b> <span class="wm-tag">${it.e ? 'Khóa' : 'Mở'}</span></span><span style="color:#38bdf8">${q} (${it.r} dBm)</span></div>`;
+  }).join('');
+  listEl.querySelectorAll('.wm-row.clickable').forEach(el => {
+    el.onclick = () => {
+      const it = arr[parseInt(el.getAttribute('data-wm-idx'))];
+      if (it) wmPickScanned(it.s);
+    };
+  });
+}
+function renderWifiSavedList(obj) {
+  const listEl = document.getElementById('wm-saved-list');
+  if (!listEl) return;
+  const saved = (obj && Array.isArray(obj.saved)) ? obj.saved : [];
+  const pref = (obj && obj.pref) ? obj.pref : '';
+  if (saved.length === 0) {
+    listEl.innerHTML = '<div class="wm-row" style="color:var(--text-muted)">Chưa có WiFi nào được lưu.</div>';
+    return;
+  }
+  listEl.innerHTML = saved.map((it, idx) => {
+    const isPref = (pref && it.s === pref);
+    const srcTag = (it.src === 'nvs') ? '<span class="wm-tag">ESP NVS</span>' : '<span class="wm-tag">Mặc định</span>';
+    const prefTag = isPref ? '<span class="wm-tag pref">Ưu tiên</span>' : '';
+    return `<div class="wm-row"><span><b>${escapeWmHtml(it.s)}</b> ${srcTag} ${prefTag}</span><div style="display:flex;gap:5px"><button class="lab-b ok" data-wm-conn="${idx}">Kết nối</button><button class="lab-b err" data-wm-del="${idx}">Quên</button></div></div>`;
+  }).join('');
+  listEl.querySelectorAll('[data-wm-conn]').forEach(b => {
+    b.onclick = () => { const it = saved[parseInt(b.getAttribute('data-wm-conn'))]; if (it) wmConnectSaved(it.s); };
+  });
+  listEl.querySelectorAll('[data-wm-del]').forEach(b => {
+    b.onclick = () => { const it = saved[parseInt(b.getAttribute('data-wm-del'))]; if (it) wmForgetSaved(it.s); };
+  });
+}
+function handleWifiMgrStatusMsg(msg) {
+  const p = String(msg || '').split(',');
+  const st = p[0], ssid = p[1] || '', ip = p[2] || '', rssi = p[3] || '';
+  if (st === 'CONNECTING') {
+    wmSetFeedback(`Đang kết nối ESP32 tới "${escapeWmHtml(ssid)}"...`);
+  } else if (st === 'CONNECTED') {
+    wmSetFeedback(`Đã kết nối "${escapeWmHtml(ssid)}" (${rssi} dBm)! IP mới: <b>http://${escapeWmHtml(ip)}</b> (hoặc <b>http://kinh-ir.local</b>). Nếu đang dùng AP "kinh-ir", hãy chuyển điện thoại sang cùng WiFi này.`, 'ok');
+    showToastAlert(`Đã nối WiFi ${ssid} (${ip})`, 4000);
+  } else if (st === 'FAILED') {
+    wmSetFeedback(`Không kết nối được tới "${escapeWmHtml(ssid)}". Kiểm tra lại mật khẩu hoặc băng tần 2.4GHz.`, 'err');
+  }
+}
+
 window.addEventListener('keydown', (e) => {
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   if (e.code === 'Space') { e.preventDefault(); sendCommand('SIMULATE_BLINK'); }
   else if (e.code === 'KeyZ' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); executeUndo('Ctrl+Z'); }
   else if (e.code === 'KeyI') { e.preventDefault(); toggleHybridTrack(); }
@@ -3597,7 +3959,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 3, title: '3. Lọc chớp <90ms (N=50)', target: 50, ok: 0, err: 0 },
     { id: 4, title: '4. Gật đầu IMU (N=50)', target: 50, ok: 0, err: 0 },
     { id: 5, title: '5. Đổi sáng AGC (N=20)', target: 20, ok: 0, err: 0 },
-    { id: 6, title: '6. Veto + Té ngã >=2.5g (N=50)', target: 50, ok: 0, err: 0 }
+    { id: 6, title: '6. Veto + Té ngã >=2.45g (N=50)', target: 50, ok: 0, err: 0 }
   ];
 
   let labState = {
@@ -3628,9 +3990,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.labStartTest = function(id) {
     if (labState.naturalBlinkIv && id !== 3) { clearInterval(labState.naturalBlinkIv); labState.naturalBlinkIv = null; }
-    window._labModeActive = true; sendCommand('DEV_MODE:ON');
-    if (id === 4) sendCommand('INPUT_HYBRID');
     const nextId = (labState.activeTestId === id) ? 0 : id;
+    window._labModeActive = (nextId > 0);
+    sendCommand(nextId > 0 ? 'DEV_MODE:ON' : 'DEV_MODE:OFF');
+    if (nextId === 1 || nextId === 2 || nextId === 3 || nextId === 5) sendCommand('INPUT_IR');
+    else if (nextId === 4) { sendCommand('INPUT_NOD'); sendCommand('LOCK_CONTROL_OFF'); }
+    else if (nextId === 6) { sendCommand('INPUT_HYBRID'); sendCommand('LOCK_CONTROL_OFF'); }
     labState.activeTestId = nextId;
     sendCommand(nextId === 5 ? 'IR_DEBUG:ON' : 'IR_DEBUG:OFF');
     labState.ambSmooth = -1; labState.lightState = 'INIT'; renderLabTrialsGrid();
@@ -3638,7 +4003,8 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   window.labStopActiveTest = function() {
     if (labState.naturalBlinkIv) { clearInterval(labState.naturalBlinkIv); labState.naturalBlinkIv = null; }
-    labState.activeTestId = 0; sendCommand('IR_DEBUG:OFF');
+    if (labState.swTimer) { clearInterval(labState.swTimer); labState.swTimer = null; labState.swMode = null; }
+    labState.activeTestId = 0; window._labModeActive = false; sendCommand('DEV_MODE:OFF'); sendCommand('IR_DEBUG:OFF');
     document.getElementById('lab-hud-bar').style.display = 'none'; renderLabTrialsGrid();
   };
   window.minimizeLabToHud = function() {
@@ -3732,12 +4098,26 @@ document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('lab-adv-pct')) document.getElementById('lab-adv-pct').innerText = advPct + '%';
     const udpMs = parseFloat(document.getElementById('lab-udp-ms')?.value) || 0;
     const fmtTrial = (id) => { const t = labState.trials.find(x => x.id === id), tot = t.ok + t.err, pct = tot > 0 ? ((t.ok / tot) * 100).toFixed(1) : '0.0'; return `${t.ok}/${tot} (${pct}%)`; };
-    const reportText = `1. Mắt chuẩn (N=50): ${fmtTrial(1)}\n2. Mắt sáng mạnh (N=50): ${fmtTrial(2)}\n3. Lọc chớp <90ms (N=50): ${fmtTrial(3)}\n4. Gật đầu IMU (N=50): ${fmtTrial(4)}\n5. Thích ứng AGC (N=20): ${fmtTrial(5)}\n6. Chặn sai số & Té ngã >=2.5g (N=50): ${fmtTrial(6)} (${labState.lastFallLatencySec}s)\n7. Thời lượng Pin (510mAh):\n   - Chuẩn: ${hrStd}h (${maStd}mA)\n   - Thực tế: ${hrReal}h (${maReal}mA)\n   - Cao: ${hrHigh}h (${maHigh}mA)\n   - Nghỉ: ${hrIdle}h (${maIdle}mA)\n8. Tốc độ câu: Thường ${tTrad}s | AAC ${tAac}s (Nhanh hơn ${advPct}%)\n9. Độ trễ UDP: ${udpMs} ms`;
+    const reportText = `1. Mắt chuẩn (N=50): ${fmtTrial(1)}\n2. Mắt sáng mạnh (N=50): ${fmtTrial(2)}\n3. Lọc chớp <90ms (N=50): ${fmtTrial(3)}\n4. Gật đầu IMU (N=50): ${fmtTrial(4)}\n5. Thích ứng AGC (N=20): ${fmtTrial(5)}\n6. Chặn sai số & Té ngã >=2.45g (N=50): ${fmtTrial(6)} (${labState.lastFallLatencySec}s)\n7. Thời lượng Pin (510mAh):\n   - Chuẩn: ${hrStd}h (${maStd}mA)\n   - Thực tế: ${hrReal}h (${maReal}mA)\n   - Cao: ${hrHigh}h (${maHigh}mA)\n   - Nghỉ: ${hrIdle}h (${maIdle}mA)\n8. Tốc độ câu: Thường ${tTrad}s | AAC ${tAac}s (Nhanh hơn ${advPct}%)\n9. Độ trễ UDP: ${udpMs} ms`;
     const area = document.getElementById('lab-report-area'); if (area) area.value = reportText;
   };
-  window.labCopyReport = function() { const area = document.getElementById('lab-report-area'); if (!area) return; area.select(); navigator.clipboard.writeText(area.value).then(() => showToastAlert('Đã copy')); };
-  window.openLabBenchmarkModal = function() { window._labModeActive = true; sendCommand('DEV_MODE:ON'); document.getElementById('dev-corner-drawer').style.display = 'none'; document.getElementById('lab-modal-overlay').style.display = 'flex'; renderLabTrialsGrid(); };
-  window.closeLabBenchmarkModal = function() { window._labModeActive = false; if (labState.activeTestId === 0) sendCommand('IR_DEBUG:OFF'); document.getElementById('lab-modal-overlay').style.display = 'none'; };
+  window.labCopyReport = function() {
+  const area = document.getElementById('lab-report-area');
+  if (!area) return;
+  area.focus();
+  area.select();
+  area.setSelectionRange(0, area.value.length);
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(area.value)
+      .then(() => showToastAlert('Đã copy'))
+      .catch(() => { document.execCommand('copy'); showToastAlert('Đã copy'); });
+  } else {
+    document.execCommand('copy');
+    showToastAlert('Đã copy');
+  }
+};
+  window.openLabBenchmarkModal = function() { window._labModeActive = true; isSettingsOpen = true; stopScannerTimer(); sendCommand('DEV_MODE:ON'); document.getElementById('dev-corner-drawer').style.display = 'none'; document.getElementById('dev-corner-trigger').classList.remove('active'); document.getElementById('lab-modal-overlay').style.display = 'flex'; renderLabTrialsGrid(); };
+  window.closeLabBenchmarkModal = function() { window._labModeActive = false; isSettingsOpen = false; if (labState.activeTestId === 0) sendCommand('IR_DEBUG:OFF'); document.getElementById('lab-modal-overlay').style.display = 'none'; if (!isSleeping && !isControlLocked) startScanning(); };
   window.labOnSendCmd = function(cmd) {
     if (cmd && cmd.startsWith('SENTENCE:') && labState.swTimer && labState.swMode === 'AAC') {
       clearInterval(labState.swTimer); labState.swTimer = null;
@@ -3763,7 +4143,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if ((st === 'TOO_SHORT' || st === 'GLANCE_REJ') && (now - labState.lastCountEpoch > 450)) { labState.lastCountEpoch = now; labManualAdd(3, 1, 0, `Lọc ${st}`); }
       }
     } else if (act === 4) {
-      if (data.startsWith('IMU_EVENT:') && (data.indexOf('NOD_LIGHT') >= 0 || data.indexOf('NOD_HEAVY') >= 0 || data.indexOf('IR_ONLY') >= 0) && (now - labState.lastCountEpoch > 1000)) {
+      if (data.startsWith('IMU_EVENT:') && (data.indexOf('NOD_LIGHT') >= 0 || data.indexOf('NOD_HEAVY') >= 0 || data.indexOf('IR_ONLY') >= 0) && (now - labState.lastCountEpoch > 650)) {
         labState.lastCountEpoch = now; playClickBeep('LIGHT'); labManualAdd(4, 1, 0, `Gật chuẩn`);
       }
     } else if (act === 5) {
@@ -3776,8 +4156,8 @@ document.addEventListener('DOMContentLoaded', () => {
         else if (labState.lightState === 'DARK' && labState.ambSmooth < labState.ambAnchor) labState.ambAnchor = labState.ambSmooth;
         const diff = labState.ambSmooth - labState.ambAnchor;
         if (now - labState.lastCountEpoch > 1000) {
-          if (diff >= 130 && labState.lightState !== 'BRIGHT') { labState.lightState = 'BRIGHT'; labState.ambAnchor = labState.ambSmooth; labState.lastCountEpoch = now; playClickBeep('LIGHT'); labManualAdd(5, 1, 0, `Sáng (${Math.round(labState.ambSmooth)})`); }
-          else if (diff <= -130 && labState.lightState !== 'DARK') { labState.lightState = 'DARK'; labState.ambAnchor = labState.ambSmooth; labState.lastCountEpoch = now; playClickBeep('LIGHT'); labManualAdd(5, 1, 0, `Tối (${Math.round(labState.ambSmooth)})`); }
+          if (diff >= 65 && labState.lightState !== 'BRIGHT') { labState.lightState = 'BRIGHT'; labState.ambAnchor = labState.ambSmooth; labState.lastCountEpoch = now; playClickBeep('LIGHT'); labManualAdd(5, 1, 0, `Sáng (${Math.round(labState.ambSmooth)})`); }
+          else if (diff <= -65 && labState.lightState !== 'DARK') { labState.lightState = 'DARK'; labState.ambAnchor = labState.ambSmooth; labState.lastCountEpoch = now; playClickBeep('LIGHT'); labManualAdd(5, 1, 0, `Tối (${Math.round(labState.ambSmooth)})`); }
         }
       }
     } else if (act === 6) {

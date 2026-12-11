@@ -2150,6 +2150,14 @@
         }
 
         let audioCtx = null;
+        function unlockBrowserAudioOnce() {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+            } catch (e) { }
+        }
+        window.addEventListener('pointerdown', unlockBrowserAudioOnce, { once: true, passive: true });
+        window.addEventListener('keydown', unlockBrowserAudioOnce, { once: true, passive: true });
         function playAlarmSiren(level = 'HIGH') {
             try {
                 if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -2792,7 +2800,9 @@
             const netMode = tData.netMode || (isRecent ? 'ROUTER' : '--');
             const netDot = document.getElementById('net-dot');
             if (netDot) netDot.className = (netMode === 'ROUTER') ? 'dot dot-green' : ((netMode === 'LOCAL_AP') ? 'dot dot-yellow' : 'dot dot-red');
-            setText('net-mode-text', t.net_prefix + (netMode === 'ROUTER' ? t.net_router : (netMode === 'LOCAL_AP' ? t.net_ap : netMode)));
+            const rssiTxt = (netMode === 'ROUTER' && tData.wifiRssi && Number(tData.wifiRssi) < 0)
+                ? ` (${tData.wifiSsid ? tData.wifiSsid + ' ' : ''}${tData.wifiRssi}dBm)` : '';
+            setText('net-mode-text', t.net_prefix + (netMode === 'ROUTER' ? t.net_router : (netMode === 'LOCAL_AP' ? t.net_ap : netMode)) + rssiTxt);
 
             const gwDot = document.getElementById('gw-dot'); if (gwDot) gwDot.className = gwOnline ? 'dot dot-green' : 'dot dot-red';
             setText('gw-status-text', gwOnline ? `${t.gw_on} (${gwLPct}%/${gwFPct}%)` : t.gw_off);
@@ -2899,19 +2909,41 @@
             runAiCareAssistant(getActiveLogs(), latestTelemetryState);
         }
 
+        let hasPolledLogsBaseline = false;
         function getLogKey(l) { return l ? String(l._id || `${l.timestamp}|${l.sentence}`) : ''; }
-        function checkIncomingEmergencyLogs(newLogs) {
-            if (!Array.isArray(newLogs) || newLogs.length === 0) return;
-            const nk = getLogKey(newLogs[0]);
-            if (lastLatestLogKey && nk !== lastLatestLogKey) {
-                const up = String(newLogs[0]?.sentence || '').toUpperCase();
-                if (up.includes('CO GIẬT') || up.includes('TÉ NGÃ')) showClinicalAlert('SPASM', newLogs[0].sentence, false);
-                else if (up.includes('QUÁ NHIỆT') || up.includes('70°C')) showClinicalAlert('OVERHEAT', newLogs[0].sentence, false);
-                else if (up.includes('SOS') || up.includes('CẤP CỨU')) showClinicalAlert('SOS', newLogs[0].sentence, false);
-                else if (up.includes('120 PHÚT') || up.includes('CHỐNG LOÉT')) showClinicalAlert('BEDSORE', newLogs[0].sentence, false);
-                else if (up.includes('MỎI CỔ') || up.includes('CFI=')) showClinicalAlert('CFI', newLogs[0].sentence, false);
+        function triggerAlertForSentence(sentence) {
+            const up = String(sentence || '').toUpperCase();
+            if (up.includes('CO GIẬT') || up.includes('TÉ NGÃ')) { showClinicalAlert('SPASM', sentence, false); return true; }
+            if (up.includes('QUÁ NHIỆT') || up.includes('70°C')) { showClinicalAlert('OVERHEAT', sentence, false); return true; }
+            if (up.includes('SOS') || up.includes('CẤP CỨU')) { showClinicalAlert('SOS', sentence, false); return true; }
+            if (up.includes('120 PHÚT') || up.includes('CHỐNG LOÉT')) { showClinicalAlert('BEDSORE', sentence, false); return true; }
+            if (up.includes('MỎI CỔ') || up.includes('CFI=')) { showClinicalAlert('CFI', sentence, false); return true; }
+            return false;
+        }
+        function checkIncomingEmergencyLogs(newLogs, serverNowMs) {
+            if (!Array.isArray(newLogs) || newLogs.length === 0) {
+                hasPolledLogsBaseline = true;
+                return;
             }
-            lastLatestLogKey = nk;
+            const nk = getLogKey(newLogs[0]);
+            if (!hasPolledLogsBaseline) {
+                hasPolledLogsBaseline = true;
+                lastLatestLogKey = nk;
+                const refNow = Number(serverNowMs) || Date.now();
+                const topTs = new Date(newLogs[0].timestamp).getTime();
+                if (!isNaN(topTs) && Math.abs(refNow - topTs) <= 20000) {
+                    triggerAlertForSentence(newLogs[0].sentence);
+                }
+                return;
+            }
+            if (nk !== lastLatestLogKey) {
+                for (let i = 0; i < Math.min(5, newLogs.length); i++) {
+                    const k = getLogKey(newLogs[i]);
+                    if (lastLatestLogKey && k === lastLatestLogKey) break;
+                    if (triggerAlertForSentence(newLogs[i].sentence)) break;
+                }
+                lastLatestLogKey = nk;
+            }
         }
 
         let demoPhase = 0;
@@ -2955,7 +2987,7 @@
                     const cd = document.getElementById('cloud-dot'); if (cd) cd.className = 'dot dot-green';
                     if (data.telemetry) updateUI(data.telemetry);
                     if (data.logs && Array.isArray(data.logs)) {
-                        checkIncomingEmergencyLogs(data.logs);
+                        checkIncomingEmergencyLogs(data.logs, data.serverNow);
                         const nk = data.logs.length > 0 ? getLogKey(data.logs[0]) : '';
                         const ver = data.logsVersion !== undefined ? data.logsVersion : -1;
                         if (ver !== lastLogsVersion || nk !== (allLogs[0] ? getLogKey(allLogs[0]) : '') || data.logs.length !== allLogs.length) {

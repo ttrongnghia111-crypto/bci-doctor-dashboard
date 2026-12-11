@@ -19,6 +19,7 @@
 #include <Update.h>
 
 volatile bool isOtaUpdating = false;
+volatile bool isOtaReady = false;
 void initArduinoOta();
 
 #if __has_include("web_ui.h")
@@ -35,8 +36,8 @@ void initArduinoOta();
 #if __has_include("secrets.h")
   #include "secrets.h"
 #else
-  const char* WIFI_SSID_1 = "2.0";
-  const char* WIFI_PASS_1 = "mat khau la so 8";
+  const char* WIFI_SSID_1 = "Bộ Môn 78";
+  const char* WIFI_PASS_1 = "77889900";
   const char* WIFI_SSID_2 = "Trong Nghia";
   const char* WIFI_PASS_2 = "109876543";
   const char* WIFI_SSID_3 = "Tuyet Nghia";
@@ -151,8 +152,41 @@ bool probeRouterRecovery();
 void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length);
 void handleRoot();
 void cloudSyncTask(void * parameter);
+String urlDecode(const String& in);
+void loadWifiSettings();
+void saveWifiSettingsToNvs();
+void saveOrUpdateWifiEntry(const char* ssid, const char* pass, bool setAsPreferred);
+void forgetWifiEntry(const char* ssid);
+bool lookupKnownWifiPassword(const char* ssid, char* passOut, size_t passSize);
+void rebuildWifiMulti();
+void sendWifiManagerSyncTo(uint8_t num);
+void broadcastWifiManagerSync();
+void enqueueCloudSentenceWithRetry(const String& sentence, bool highPriority, uint8_t retriesLeft);
 
-WiFiMulti wifiMulti;
+WiFiMulti* wifiMultiPtr = nullptr;
+
+#define MAX_SAVED_WIFIS 5
+struct SavedWifiEntry {
+  char ssid[33];
+  char pass[65];
+};
+Preferences wifiPrefs;
+SavedWifiEntry savedWifis[MAX_SAVED_WIFIS];
+uint8_t savedWifiCount = 0;
+char preferredWifiSsid[33] = "";
+char preferredWifiPass[65] = "";
+uint8_t forgetDefaultWifiMask = 0;
+
+volatile bool pendingWifiScan = false;
+volatile bool pendingWifiScanBroadcast = false;
+volatile bool pendingWifiRebuild = false;
+volatile bool pendingWifiConnectNow = false;
+volatile bool pendingWifiMgrStatusBroadcast = false;
+volatile bool pendingWifiListBroadcast = false;
+char connectTargetSsid[33] = "";
+char connectTargetPass[65] = "";
+char wifiScanJsonBuf[1400] = "[]";
+char wifiMgrStatusBuf[160] = "";
 WiFiClientSecure secureClient;
 WiFiUDP gwUdp;
 DNSServer dnsServer;
@@ -217,10 +251,11 @@ float walkingShockEnv = 0.0f;
 
 SemaphoreHandle_t cloudMutex = NULL;
 
-#define CLOUD_LOG_QUEUE_SIZE 6
+#define CLOUD_LOG_QUEUE_SIZE 8
 struct CloudLogItem {
   char sentence[200];
   bool highPriority;
+  uint8_t retriesLeft;
 };
 CloudLogItem cloudLogQueue[CLOUD_LOG_QUEUE_SIZE];
 uint8_t cloudLogHead = 0;
@@ -241,10 +276,10 @@ uint8_t cloudActCount = 0;
 String pendingCloudCommand = "";
 volatile bool pendingTelemetry = false;
 
-void enqueueCloudSentence(const String& sentence, bool highPriority) {
+void enqueueCloudSentenceWithRetry(const String& sentence, bool highPriority, uint8_t retriesLeft) {
   if (sentence.length() == 0 || !cloudMutex) return;
-  lastSentCommunication = sentence;
   if (xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(25)) == pdTRUE) {
+    lastSentCommunication = sentence;
     uint8_t slotIdx;
     if (cloudLogCount < CLOUD_LOG_QUEUE_SIZE) {
       slotIdx = (cloudLogHead + cloudLogCount) % CLOUD_LOG_QUEUE_SIZE;
@@ -262,8 +297,13 @@ void enqueueCloudSentence(const String& sentence, bool highPriority) {
     strncpy(cloudLogQueue[slotIdx].sentence, sentence.c_str(), sizeof(cloudLogQueue[slotIdx].sentence) - 1);
     cloudLogQueue[slotIdx].sentence[sizeof(cloudLogQueue[slotIdx].sentence) - 1] = '\0';
     cloudLogQueue[slotIdx].highPriority = highPriority;
+    cloudLogQueue[slotIdx].retriesLeft = retriesLeft;
     xSemaphoreGive(cloudMutex);
   }
+}
+
+void enqueueCloudSentence(const String& sentence, bool highPriority) {
+  enqueueCloudSentenceWithRetry(sentence, highPriority, highPriority ? 5 : 1);
 }
 
 void syncSentenceToCloud(const String& sentence) {
@@ -336,6 +376,7 @@ uint8_t LSM6DS3_ADDR = 0x6A;
 #define LSM6DS3_CTRL8_XL   0x17
 #define LSM6DS3_OUT_TEMP_L 0x20
 
+// GPIO 10, 11 chỉ giữ logic 3.3V dự phòng; tải công suất đã cách ly 100% sang Gateway ESP32-C3 (UDP 4210)
 #define RELAY1_PIN 10
 #define RELAY2_PIN 11
 #if USE_BATTERY_ADC
@@ -375,8 +416,8 @@ struct NodModeProfile {
   unsigned long cooldownMs;
 };
 
-const NodModeProfile PROFILE_LIGHT = { 10.5f, 13.0f, 1.15f, 0.35f, 5.5f, 0.62f, 0.25f, 20, 280, 200 };
-const NodModeProfile PROFILE_HEAVY = { 24.0f, 32.0f, 3.20f, 1.40f, 45.0f, 0.52f, 0.22f, 28, 340, 240 };
+const NodModeProfile PROFILE_LIGHT = { 9.5f, 12.0f, 1.05f, 0.25f, 3.8f, 0.78f, 0.30f, 18, 360, 180 };
+const NodModeProfile PROFILE_HEAVY = { 22.0f, 30.0f, 2.80f, 1.10f, 32.0f, 0.65f, 0.26f, 24, 380, 220 };
 
 volatile uint8_t currentNodMode = NOD_MODE_DUAL;
 volatile uint8_t currentScanSpeed = 1; // 0=SLOW, 1=MEDIUM, 2=FAST, 3=VFAST
@@ -459,7 +500,7 @@ unsigned long autoSleepTimeoutMs = 5UL * 60UL * 1000UL;
 const unsigned long ECO_DOZE_TIMEOUT_MS = 45000UL;
 unsigned long lastTelemetrySyncTime = 0;
 const unsigned long TELEMETRY_INTERVAL_ACTIVE = 5000UL;
-const unsigned long TELEMETRY_INTERVAL_DOZE   = 5000UL;
+const unsigned long TELEMETRY_INTERVAL_DOZE   = 15000UL;
 const unsigned long TELEMETRY_INTERVAL_SLEEP  = 30000UL;
 
 void applyPowerStage(PowerSaveStage newStage);
@@ -571,6 +612,10 @@ void broadcastInputMode() {
 
 void setInputMode(SensorInputMode mode) {
   currentInputMode = mode;
+  if (mode != INPUT_IR_ONLY) {
+    cfiScore = 12.0f;
+    ignoreLockUntil = millis() + 120000UL;
+  }
   saveSystemSettings();
   broadcastInputMode();
   syncTelemetryToCloud();
@@ -629,7 +674,7 @@ void setControlLock(bool lockState) {
 }
 
 bool checkTripleNodToUnlock(unsigned long nowMs) {
-  if (!isControlLocked) return false;
+  if (!isControlLocked && !isSleeping) return false;
   uint8_t validIdx = 0;
   for (uint8_t i = 0; i < unlockNodCount; i++) {
     if (nowMs - unlockNodTimestamps[i] <= UNLOCK_TRIPLE_WINDOW_MS) {
@@ -638,9 +683,10 @@ bool checkTripleNodToUnlock(unsigned long nowMs) {
   }
   unlockNodCount = validIdx;
   if (unlockNodCount < 3) unlockNodTimestamps[unlockNodCount++] = nowMs;
-  webSocket.broadcastTXT("UNLOCK_PROGRESS:" + String(unlockNodCount));
+  if (isControlLocked) webSocket.broadcastTXT("UNLOCK_PROGRESS:" + String(unlockNodCount));
   if (unlockNodCount >= 3 && (nowMs - unlockNodTimestamps[0] <= UNLOCK_TRIPLE_WINDOW_MS)) {
-    setControlLock(false);
+    unlockNodCount = 0;
+    if (isControlLocked) setControlLock(false);
     return true;
   }
   return false;
@@ -851,19 +897,18 @@ void fireInstantNodEvent(bool isHeavyNod, float angleDeg, float peakDps, float p
   delta = (unsigned long)(angleDeg * 100.0f);
   theta = (unsigned long)(peakTkeo);
 
-  if (peakDps < baselinePeakDps * 0.72f) cfiScore = constrain(cfiScore + 3.2f, 0.0f, 100.0f);
-  else {
-    baselinePeakDps = 0.95f * baselinePeakDps + 0.05f * peakDps;
-    cfiScore = constrain(cfiScore + 1.1f, 0.0f, 100.0f);
+  if (!enableDevSerial && currentInputMode != INPUT_IR_ONLY) {
+    if (peakDps < baselinePeakDps * 0.72f) cfiScore = constrain(cfiScore + 1.5f, 0.0f, 100.0f);
+    else {
+      baselinePeakDps = 0.95f * baselinePeakDps + 0.05f * peakDps;
+      cfiScore = constrain(cfiScore + 0.6f, 0.0f, 100.0f);
+    }
   }
 
-  // Chuẩn Bảng 3 Poster: Khi mỏi cổ CFI >= 75%, tự động chuyển sang CHỈ DÙNG MẮT và báo Cloud/Điện thoại
-  if (cfiScore >= 75.0f && millis() > ignoreLockUntil) {
-    if (currentInputMode != INPUT_IR_ONLY) {
-      setInputMode(INPUT_IR_ONLY);
-      webSocket.broadcastTXT("ALERT:CFI_SWITCH_IR," + String((int)cfiScore));
-      enqueueCloudSentence("CẢNH BÁO MỎI CỔ (CFI=" + String((int)cfiScore) + "%): Đã tự động chuyển sang chế độ Chỉ Dùng Mắt để bảo vệ cơ cổ", true);
-    }
+  if (!enableDevSerial && currentInputMode == INPUT_HYBRID_BOTH && cfiScore >= 75.0f && millis() > ignoreLockUntil) {
+    setInputMode(INPUT_IR_ONLY);
+    webSocket.broadcastTXT("ALERT:CFI_SWITCH_IR," + String((int)cfiScore));
+    enqueueCloudSentence("CẢNH BÁO MỎI CỔ (CFI=" + String((int)cfiScore) + "%): Đã tự động chuyển sang chế độ Chỉ Dùng Mắt để bảo vệ cơ cổ", true);
     if (enableAutoLock && !isFatigueLocked) {
       triggerLocalFatigueLock(1800, "CFI_OVER_75%");
       return;
@@ -914,7 +959,7 @@ void sendImuEvent(const char* status, float peakDps, float threshDps, float angl
 
 void loadImuSettings() {
   if (imuPrefs.begin("imu_cfg", true)) {
-    imuMinTriggerDps = constrain(imuPrefs.getFloat("minDps23", 13.0f), 9.0f, 45.0f);
+    imuMinTriggerDps = constrain(imuPrefs.getFloat("minDps24", 12.5f), 9.0f, 32.0f);
     imuNodSign = (int8_t)imuPrefs.getChar("nSign21", 0);
     if (imuNodSign < -1 || imuNodSign > 1) imuNodSign = 0;
     imuPrefs.end();
@@ -924,7 +969,7 @@ void loadImuSettings() {
 void saveImuMinDps(float val) {
   imuMinTriggerDps = constrain(val, 9.0f, 45.0f);
   if (imuPrefs.begin("imu_cfg", false)) {
-    imuPrefs.putFloat("minDps23", imuMinTriggerDps);
+    imuPrefs.putFloat("minDps24", imuMinTriggerDps);
     imuPrefs.putChar("nSign21", (int8_t)imuNodSign);
     imuPrefs.end();
   }
@@ -947,7 +992,7 @@ void recalibrateImuBaseline() {
 void autoTuneImuThreshold() {
   if (lastStrongNodDps >= 14.0f) {
     if (lastStrongNodSign != 0) imuNodSign = lastStrongNodSign;
-    float optimal = constrain(lastStrongNodDps * 0.60f, 12.0f, 42.0f);
+    float optimal = constrain(lastStrongNodDps * 0.52f, 11.5f, 28.0f);
     saveImuMinDps(roundf(optimal * 2.0f) / 2.0f);
     sendImuEvent("AUTO_TUNE", lastStrongNodDps, imuMinTriggerDps, 0.0f, 0);
   } else {
@@ -1004,15 +1049,31 @@ void processLSM6DS3() {
     return;
   }
 
-  if ((accMag >= 2.15f && totalRawGyro >= 140.0f) || accMag >= 2.45f) {
+  static unsigned long lastFreeFallMs = 0;
+  static float peakFallAcc = 0.0f;
+  if (accMag < 0.72f) lastFreeFallMs = now;
+
+  bool hasFallPrecursor = (now - lastFreeFallMs <= 450UL);
+  bool fallSampleHit = (accMag >= 2.45f) || (accMag >= 2.15f && totalRawGyro >= 140.0f) || (hasFallPrecursor && accMag >= 2.20f);
+
+  if (fallSampleHit) {
     spasmConfirmCount++;
-    if (spasmConfirmCount >= 1 && (now - lastSpasmAlertMs > 1500)) {
-      lastSpasmAlertMs = now; spasmConfirmCount = 0; triggerBuzzer(3);
-      webSocket.broadcastTXT("ALERT:SPASM_FALL," + String(accMag, 2) + "," + String(totalRawGyro, 0));
-      enqueueCloudSentence("CẢNH BÁO KHẨN CẤP: PHÁT HIỆN CO GIẬT / TÉ NGÃ (||A||=" + String(accMag, 1) + "g)", true);
+    if (accMag > peakFallAcc) peakFallAcc = accMag;
+    uint8_t reqSamples = (accMag >= 2.95f) ? 2 : 3;
+    if (spasmConfirmCount >= reqSamples && (now - lastSpasmAlertMs > 2000)) {
+      lastSpasmAlertMs = now;
+      spasmConfirmCount = 0;
+      float trigAcc = peakFallAcc;
+      peakFallAcc = 0.0f;
+      triggerBuzzer(3);
+      webSocket.broadcastTXT("ALERT:SPASM_FALL," + String(trigAcc, 2) + "," + String(totalRawGyro, 0));
+      enqueueCloudSentence("CẢNH BÁO KHẨN CẤP: PHÁT HIỆN CO GIẬT / TÉ NGÃ (||A||=" + String(trigAcc, 1) + "g)", true);
       syncTelemetryToCloud();
     }
-  } else if (spasmConfirmCount > 0) spasmConfirmCount--;
+  } else {
+    spasmConfirmCount = 0;
+    peakFallAcc = 0.0f;
+  }
 
   if (nodPhase == PHASE_IDLE && totalRawGyro < 8.5f && fabsf(accMag - 1.0f) < 0.10f && !nodHoldArmed) {
     baseGyroX = 0.992f * baseGyroX + 0.008f * gyroX;
@@ -1054,21 +1115,22 @@ void processLSM6DS3() {
 
   float verticalPurity = perpGyroMag / max(1.0f, totalNetGyroMag);
 
-  if (nodPhase == PHASE_IDLE && yawRate < 10.0f) {
+  if (nodPhase == PHASE_IDLE && yawRate < 14.0f) {
     int maxIdx = (fabsf(pVec[1]) > fabsf(pVec[0])) ? 1 : 0;
     if (fabsf(pVec[2]) > fabsf(pVec[maxIdx])) maxIdx = 2;
-    if (maxIdx != lockedAxisIdx && fabsf(pVec[maxIdx]) > 15.0f && fabsf(pVec[maxIdx]) > fabsf(pVec[lockedAxisIdx]) * 1.55f) {
-      lockedAxisIdx = maxIdx; prevRawPitch = pVec[lockedAxisIdx];
-      hpPitchState = 0.0f; lpStage1 = 0.0f; lpStage2 = 0.0f; omegaHist1 = 0.0f; omegaHist2 = 0.0f;
+    if (maxIdx != lockedAxisIdx && fabsf(pVec[maxIdx]) > 12.0f && fabsf(pVec[maxIdx]) > fabsf(pVec[lockedAxisIdx]) * 1.45f) {
+      lockedAxisIdx = maxIdx;
+      prevRawPitch = pVec[lockedAxisIdx];
     }
   }
 
-  float rawPitchRate = pVec[lockedAxisIdx];
+  float signPitch = (pVec[lockedAxisIdx] >= 0.0f) ? 1.0f : -1.0f;
+  float rawPitchRate = (fabsf(pVec[lockedAxisIdx]) >= perpGyroMag * 0.55f) ? (perpGyroMag * signPitch) : pVec[lockedAxisIdx];
   int rollAxisIdx = (lockedAxisIdx == 0) ? 1 : 0;
   float rawRollRate = pVec[rollAxisIdx];
   float secondaryRollRate = 0.0f;
   for (int i = 0; i < 3; i++) { if (i != lockedAxisIdx) secondaryRollRate += fabsf(pVec[i]); }
-  secondaryRollRate *= 0.65f;
+  secondaryRollRate *= 0.28f;
 
   float accPitchDeg = atan2f(accY, sqrtf(accX * accX + accZ * accZ)) * 57.29578f;
   float accRollDeg  = atan2f(-accX, accZ) * 57.29578f;
@@ -1087,7 +1149,7 @@ void processLSM6DS3() {
         nodHoldTriggered = true; nodHoldArmed = false;
         gravX = accX; gravY = accY; gravZ = accZ; headTiltFromRestDeg = 0.0f;
         if (currentInputMode != INPUT_IR_ONLY) {
-          if (isSleeping) applyPowerStage(PWR_STAGE_ACTIVE);
+          if (isSleeping) { applyPowerStage(PWR_STAGE_ACTIVE); if (isControlLocked) setControlLock(false); return; }
           sendImuEvent("HOLD_LOCK", headTiltFromRestDeg, 13.5f, headTiltFromRestDeg, now - nodHoldStartMs);
           setControlLock(!isControlLocked);
         }
@@ -1123,7 +1185,7 @@ void processLSM6DS3() {
 
   float highFreqTremor = fabsf(hpPitchState - cleanPitchRate);
   tremorBandEnergy = 0.95f * tremorBandEnergy + 0.05f * highFreqTremor;
-  if (tremorBandEnergy > 2.8f && !isSleeping) cfiScore = constrain(cfiScore + 0.015f, 0.0f, 100.0f);
+  if (!enableDevSerial && tremorBandEnergy > 4.5f && !isSleeping) cfiScore = constrain(cfiScore + 0.005f, 0.0f, 100.0f);
 
   float rawTkeo = (cleanPitchRate * cleanPitchRate) - (omegaHist1 * omegaHist2);
   currentTkeo = (rawTkeo > 0.0f) ? rawTkeo : 0.0f;
@@ -1134,32 +1196,32 @@ void processLSM6DS3() {
     baselineTkeo = constrain(0.992f * baselineTkeo + 0.008f * currentTkeo, 1.5f, 14.0f);
   }
 
-  yawRollNoiseEnv = 0.76f * yawRollNoiseEnv + 0.24f * (yawRate + 0.75f * secondaryRollRate);
+  yawRollNoiseEnv = 0.76f * yawRollNoiseEnv + 0.24f * (yawRate + 0.35f * secondaryRollRate);
   float instantLinearShock = fabsf(accMag - gNorm);
   linearShockEnv  = 0.72f * linearShockEnv  + 0.28f * instantLinearShock;
   walkingShockEnv = 0.96f * walkingShockEnv + 0.04f * instantLinearShock;
 
   const NodModeProfile& activeProf = (isSleeping || currentNodMode == NOD_MODE_HEAVY) ? PROFILE_HEAVY : PROFILE_LIGHT;
-  float userThreshScale = imuMinTriggerDps / 13.0f;
+  float userThreshScale = imuMinTriggerDps / 12.5f;
   float fatigueAssistScale = (!isSleeping && currentNodMode != NOD_MODE_HEAVY && cfiScore > 35.0f)
                              ? constrain(1.0f - ((cfiScore - 35.0f) / 160.0f), 0.80f, 1.0f) : 1.0f;
   float totalScale        = userThreshScale * fatigueAssistScale;
   float dynTriggerDps     = activeProf.triggerDps * totalScale;
   float dynCommitDps      = activeProf.commitDps * totalScale;
-  float dynCommitAngleDeg = activeProf.commitAngleDeg * constrain(totalScale, 0.80f, 1.60f);
-  float dynMinTkeo        = max(activeProf.minTkeo * totalScale * 0.80f, baselineTkeo * 2.5f);
+  float dynCommitAngleDeg = activeProf.commitAngleDeg * constrain(totalScale, 0.80f, 1.50f);
+  float dynMinTkeo        = min(activeProf.minTkeo * 2.2f, max(activeProf.minTkeo * totalScale * 0.75f, baselineTkeo * 1.8f));
 
   switch (nodPhase) {
     case PHASE_IDLE: {
-      if (now - lastValidNodEndMs < 550UL) break;
+      if (now - lastValidNodEndMs < 420UL) break;
       if (absPitchRate >= dynTriggerDps) {
         int8_t candidateSign = (cleanPitchRate >= 0.0f) ? 1 : -1;
-        bool isRecoilBounce = (lastValidNodSign != 0 && candidateSign != lastValidNodSign && (now - lastValidNodEndMs < 1250UL));
+        bool isRecoilBounce = (lastValidNodSign != 0 && candidateSign != lastValidNodSign && (now - lastValidNodEndMs < 620UL));
         if (isRecoilBounce) {
           sendImuEvent("RECOIL_VETO", absPitchRate, dynTriggerDps, 0.0f, 0);
           nodPhase = PHASE_IDLE; break;
         }
-        if (verticalPurity < 0.68f || yawRollNoiseEnv >= (absPitchRate * activeProf.yawVetoRatio)) {
+        if (verticalPurity < 0.52f || yawRollNoiseEnv >= (absPitchRate * activeProf.yawVetoRatio)) {
           sendImuEvent("YAW_VETO", absPitchRate, dynTriggerDps, 0.0f, 0);
           nodPhase = PHASE_IDLE; break;
         }
@@ -1193,7 +1255,7 @@ void processLSM6DS3() {
       }
 
       float meanPurity = nodAxialPuritySum / max((uint16_t)1, nodSampleCount);
-      if (meanPurity < 0.66f || yawRollNoiseEnv > (nodPeakDps * activeProf.yawVetoRatio)) {
+      if (meanPurity < 0.50f || yawRollNoiseEnv > (nodPeakDps * activeProf.yawVetoRatio)) {
         sendImuEvent("YAW_VETO", nodPeakDps, dynCommitDps, nodIntegratedAngle, elapsedMs);
         nodPhase = PHASE_IDLE; break;
       }
@@ -1201,7 +1263,7 @@ void processLSM6DS3() {
         sendImuEvent("SHOCK_VETO", nodPeakDps, dynCommitDps, nodIntegratedAngle, elapsedMs);
         nodPhase = PHASE_IDLE; break;
       }
-      if (nodIntegratedAngle > 16.0f) {
+      if (nodIntegratedAngle > 18.0f) {
         sendImuEvent("GAZE_SHIFT", nodPeakDps, dynCommitDps, nodIntegratedAngle, elapsedMs);
         nodPhase = PHASE_RECOIL_ABSORB; recoilQuietStartMs = 0; phaseStartMs = now;
         break;
@@ -1433,8 +1495,8 @@ static void broadcastIrConfig() {
 
 void loadIrSettings() {
   if (irPrefs.begin("ir_cfg", true)) {
-    irMinThreshold = constrain(irPrefs.getFloat("minTh22", 34.0f), 16.0f, 110.0f);
-    enableAutoLock = irPrefs.getBool("autoLck21", false);
+    irMinThreshold = constrain(irPrefs.getFloat("minTh24", 24.0f), 14.0f, 110.0f);
+    enableAutoLock = false;
     irPrefs.end();
   }
   irGazeDirMode = 1;
@@ -1442,8 +1504,8 @@ void loadIrSettings() {
 }
 
 void saveIrMinThreshold(float val) {
-  irMinThreshold = constrain(val, 16.0f, 110.0f);
-  if (irPrefs.begin("ir_cfg", false)) { irPrefs.putFloat("minTh22", irMinThreshold); irPrefs.end(); }
+  irMinThreshold = constrain(val, 14.0f, 110.0f);
+  if (irPrefs.begin("ir_cfg", false)) { irPrefs.putFloat("minTh24", irMinThreshold); irPrefs.end(); }
   broadcastIrConfig();
   syncTelemetryToCloud();
 }
@@ -1481,13 +1543,13 @@ void recalibrateIrBaseline() {
 }
 
 void autoTuneIrThreshold() {
-  if (lastStrongBlinkPeak >= 26.0f) {
-    float optimal = constrain(lastStrongBlinkPeak * 0.52f, 22.0f, 48.0f);
+  if (lastStrongBlinkPeak >= 24.0f) {
+    float optimal = constrain(lastStrongBlinkPeak * 0.45f, 18.0f, 36.0f);
     livePeakEnv = lastStrongBlinkPeak;
     saveIrMinThreshold(roundf(optimal * 2.0f) / 2.0f);
     sendIrEvent("AUTO_TUNE", lastStrongBlinkPeak, irMinThreshold, 0, false);
   } else {
-    saveIrMinThreshold(32.0f);
+    saveIrMinThreshold(24.0f);
     sendIrEvent("AUTO_TUNE", 0.0f, irMinThreshold, 0, false);
   }
 }
@@ -1598,7 +1660,7 @@ void processTCRT5000() {
 
   bool motionMovingNow = (netGyroMag > 16.5f) || (yawRollNoiseEnv > 11.5f) || (linearShockEnv > 0.20f);
   if (motionMovingNow) irImuVetoUntilMs = nowMs + 220UL;
-  bool imuVeto = (nowMs < irImuVetoUntilMs);
+  bool imuVeto = (nowMs < irImuVetoUntilMs) && !(irBlinkActive && irPeakDelta >= irMinThreshold * 1.8f);
 
   float dAmb = fabsf((float)adc_ambient - irAmbSlowA);
   bool ambJumpNow = (dAmb > max(150.0f, irAmbSlowA * 0.60f)) && (dAmb > raw_diff * 0.85f);
@@ -1637,7 +1699,7 @@ void processTCRT5000() {
   float effectiveMinThresh = max(min(irMinThreshold, 22.0f), 0.65f * agcThresh + 0.35f * envGuidedThresh);
 
   float snrMult = partialClip ? 2.8f : 2.3f;
-  float irThresholdOn  = max(effectiveMinThresh, min(effectiveMinThresh + 5.5f, irBaselineNoise * snrMult));
+  float irThresholdOn  = max(effectiveMinThresh, min(effectiveMinThresh + 4.0f, irBaselineNoise * snrMult));
   float irThresholdOff = irThresholdOn * 0.42f;
 
   float diffFromCenter = irEmaFast - centerBaseline;
@@ -1711,7 +1773,7 @@ void processTCRT5000() {
     if (!irBlinkActive) {
       if (!irUpGazeActive) {
         if (upDepth >= upThreshOn && (-signedStep) >= minUpFallSlope &&
-            !imuVeto && !ambVeto && (nowMs > irPostBlinkSettleUntilMs) && (nowMs - irLastBlinkEndMs >= 320UL)) {
+            !imuVeto && !ambVeto && (nowMs > irPostBlinkSettleUntilMs) && (nowMs - irLastBlinkEndMs >= 220UL)) {
           irUpGazeActive = true;
           irUpGazeStartMs = nowMs;
           irUpGazeSamples = 1;
@@ -1831,7 +1893,7 @@ void processTCRT5000() {
                 fireInstantNodEvent(true, 4.8f, 45.0f, irPeakDelta, pulseDurationMs);
               }
             }
-            else if (!enableAutoLock && !isControlLocked && pulseDurationMs > 680UL && irPeakDelta < (irThresholdOn * 1.45f)) {
+            else if (!isSleeping && !enableAutoLock && !isControlLocked && pulseDurationMs > 680UL) {
               centerBaseline = irEmaFast;
               irFrozenBaseAtOnset = centerBaseline;
               irBlinkActive = false;
@@ -1841,7 +1903,7 @@ void processTCRT5000() {
               sendIrEvent("GLANCE_HOLD", irPeakDelta, irThresholdOn, pulseDurationMs, false);
               return;
             }
-            else if (pulseDurationMs >= 2200UL && !irHoldLockTriggered) {
+            else if ((enableAutoLock || isControlLocked || isSleeping) && pulseDurationMs >= 2200UL && !irHoldLockTriggered) {
               if (currentInputMode != INPUT_NOD_ONLY &&
                   irPeakDelta >= max(46.0f, irThresholdOn * 1.45f) &&
                   dirDelta >= (irThresholdOn * 0.65f) && (nowMs - irLastHoldLockMs >= 4000UL)) {
@@ -1849,7 +1911,7 @@ void processTCRT5000() {
                 irClickCommitted = true;
                 irLastHoldLockMs = nowMs;
                 irLastBlinkEndMs = nowMs;
-                if (isSleeping) applyPowerStage(PWR_STAGE_ACTIVE);
+                if (isSleeping) { applyPowerStage(PWR_STAGE_ACTIVE); if (isControlLocked) setControlLock(false); return; }
                 sendIrEvent("HOLD_LOCK", irPeakDelta, irThresholdOn, pulseDurationMs, false);
                 setControlLock(!isControlLocked);
               }
@@ -1859,21 +1921,22 @@ void processTCRT5000() {
             float meanDelta  = (irConsecutiveAbove > 0) ? (irPulseEnergy / (float)irConsecutiveAbove) : 0.0f;
             float fillFactor = meanDelta / max(1.0f, irPeakDelta);
 
-            float reqWhipRise = max(3.0f, irThresholdOn * 0.14f);
-            float reqWhipFall = max(2.5f, irThresholdOn * 0.11f);
+            float reqWhipRise = max(2.0f, irThresholdOn * 0.08f);
+            float reqWhipFall = max(1.8f, irThresholdOn * 0.07f);
             bool isFastLeftPullBack = !isSleeping &&
-                                      (actualMs >= 45UL && actualMs <= 145UL) &&
-                                      (irPeakDelta >= irThresholdOn * 1.28f) &&
+                                      (actualMs >= 40UL && actualMs < 185UL) &&
+                                      (irPeakDelta >= irThresholdOn) &&
                                       (irMaxRiseSlope >= reqWhipRise) &&
                                       (irMaxFallSlope >= reqWhipFall) &&
-                                      (fillFactor >= 0.42f);
+                                      (fillFactor >= 0.32f);
 
-            float reqBlinkOpenSlope = max(1.8f, irThresholdOn * 0.08f);
+            float reqBlinkOpenSlope = max(1.5f, irThresholdOn * 0.06f);
+            bool isStrongPeak = (irPeakDelta >= irThresholdOn * 1.50f);
             bool isIntentionalSlowBlink = !isSleeping &&
-                                          (actualMs >= 185UL && actualMs <= 680UL) &&
-                                          (irPeakDelta >= irThresholdOn * 1.05f) &&
-                                          (irMesaSamples >= 26) &&
-                                          (fillFactor >= 0.50f) &&
+                                          (actualMs >= 185UL && actualMs <= 720UL) &&
+                                          (irPeakDelta >= irThresholdOn) &&
+                                          (irMesaSamples >= (isStrongPeak ? 8 : 12)) &&
+                                          (fillFactor >= (isStrongPeak ? 0.25f : 0.35f)) &&
                                           (irMaxFallSlope >= reqBlinkOpenSlope);
 
             float aiConfidence = tinyML_InferGestureConfidence(
@@ -1912,8 +1975,7 @@ void processTCRT5000() {
               irPostBlinkSettleUntilMs = nowMs + 280UL;
               irLastBlinkEndMs = nowMs;
             } else if (actualMs >= 20UL) {
-              const char* rejReason = (actualMs < 45UL) ? "TOO_SHORT" :
-                                      (actualMs > 145UL && actualMs < 185UL) ? "GLANCE_REJ" :
+              const char* rejReason = (actualMs < 40UL) ? "TOO_SHORT" :
                                       (irMaxFallSlope < reqWhipFall) ? "NO_PULLBACK" : "TOO_LOW";
               sendIrEvent(rejReason, irPeakDelta, irThresholdOn, actualMs, false);
             }
@@ -1978,11 +2040,11 @@ void initPowerMonitor() {
 }
 
 static int lipoVoltageToPercent(float v) {
-  if (v >= 4.15f) return 100;
-  if (v <= 3.42f) return 0;
-  // Bảng xả thực tế dưới tải hoạt động của kính (ESP32-S3 + TCRT5000 + LSM6DS3 + Wi-Fi)
-  static const float vPts[] = { 3.42f, 3.52f, 3.60f, 3.70f, 3.78f, 3.84f, 3.90f, 3.98f, 4.08f, 4.15f };
-  static const int   pPts[] = {     0,     3,     7,    15,    28,    44,    60,    76,    90,   100 };
+  if (v >= 4.12f) return 100;
+  if (v <= 3.38f) return 0;
+  // Bảng xả Li-Po 3.7V thực tế dưới tải ESP32-S3 + Wi-Fi (bù sụt áp nội trở)
+  static const float vPts[] = { 3.38f, 3.50f, 3.60f, 3.68f, 3.74f, 3.80f, 3.87f, 3.95f, 4.04f, 4.12f };
+  static const int   pPts[] = {     0,     5,    12,    22,    34,    48,    64,    78,    91,   100 };
   for (uint8_t i = 0; i < 9; i++) {
     if (v <= vPts[i + 1]) {
       float ratio = (v - vPts[i]) / (vPts[i + 1] - vPts[i]);
@@ -2039,7 +2101,7 @@ void readPowerMonitor() {
       lastOverheatAlertMs = nowMs;
       isThermalThrottled = true;
       setCpuFrequencyMhz(80);
-      WiFi.setTxPower(WIFI_POWER_15dBm);
+      WiFi.setTxPower(WIFI_POWER_8_5dBm);
       if (relay1State) applyRelayLocalAndGateway(1, false, false);
       if (relay2State) applyRelayLocalAndGateway(2, false, false);
       triggerBuzzer(3);
@@ -2079,18 +2141,18 @@ void readPowerMonitor() {
       batInitDone = true;
       latchedBatPercent = lipoVoltageToPercent(filteredVolt);
     } else {
-      // Tụt áp: bám nhanh (0.25); hồi áp giả: lọc rất chậm (0.02)
-      float alpha = (measuredVolt < filteredVolt) ? 0.25f : 0.02f;
+      // Lọc đối xứng chậm để gai dòng Wi-Fi 1-2 giây không kéo tụt % pin
+      float alpha = (millis() < 15000UL) ? 0.15f : 0.05f;
       filteredVolt = (1.0f - alpha) * filteredVolt + alpha * measuredVolt;
     }
 
     int currentCalcPct = lipoVoltageToPercent(filteredVolt);
-
-    // Nếu điện áp tăng thật sự >= 0.08V (trường hợp hiếm: vừa bật công tắc vừa cắm sạc)
-    // thì cho phép cập nhật tăng, còn bình thường chỉ cho GIẢM ĐƠN ĐIỆU (không nhảy lùi nhảy tới)
-    if (currentCalcPct < latchedBatPercent) {
+    // Trong 20 giây đầu khởi động Wi-Fi cho phép cập nhật 2 chiều; sau đó chỉ giảm nhẹ hoặc tăng khi hồi áp rõ (>= 4%)
+    if (millis() < 20000UL) {
       latchedBatPercent = currentCalcPct;
-    } else if (measuredVolt - filteredVolt >= 0.08f) {
+    } else if (currentCalcPct < latchedBatPercent) {
+      latchedBatPercent = currentCalcPct;
+    } else if (currentCalcPct - latchedBatPercent >= 4) {
       latchedBatPercent = currentCalcPct;
     }
 
@@ -2127,8 +2189,8 @@ void applyPowerStage(PowerSaveStage newStage) {
       writeI2CRegister(LSM6DS3_ADDR, LSM6DS3_CTRL2_G,  0x34);
     }
     setCpuFrequencyMhz(80);
-    WiFi.setSleep(false);
-    esp_wifi_set_ps(WIFI_PS_NONE);
+    WiFi.setSleep(true);
+    esp_wifi_set_ps(WIFI_PS_MIN_MODEM);
     readPowerMonitor();
     webSocket.broadcastTXT("SLEEPING");
     webSocket.broadcastTXT("PWR_STAGE:SLEEP");
@@ -2136,14 +2198,18 @@ void applyPowerStage(PowerSaveStage newStage) {
   } else {
     bool wasSleeping = isSleeping;
     isSleeping = false;
-    uint32_t targetMhz = 160;
-    setCpuFrequencyMhz(targetMhz);
+    // Khi chạy pin mà không bật Sóng Debug thì chạy 80MHz tiết kiệm ~20mA, khi cắm USB hoặc bật Debug thì chạy 160MHz
+    bool need160Mhz = (batPowerMode != 0) || enableIrDebug || enableImuDebug || isOtaUpdating;
+    if (newStage == PWR_STAGE_DOZE || isControlLocked || isThermalThrottled) need160Mhz = false;
+    setCpuFrequencyMhz(need160Mhz ? 160 : 80);
+
     if (hasLSM6DS3) {
       writeI2CRegister(LSM6DS3_ADDR, LSM6DS3_CTRL1_XL, 0x5B);
       writeI2CRegister(LSM6DS3_ADDR, LSM6DS3_CTRL2_G,  0x54);
     }
-    WiFi.setSleep(false);
-    esp_wifi_set_ps(WIFI_PS_NONE);
+    bool needFullWifi = (activeWsClientCount > 0) || enableIrDebug || enableImuDebug || isOtaUpdating;
+    WiFi.setSleep(!needFullWifi);
+    esp_wifi_set_ps(needFullWifi ? WIFI_PS_NONE : WIFI_PS_MIN_MODEM);
     readPowerMonitor();
     if (wasSleeping) { webSocket.broadcastTXT("WAKEUP"); syncTelemetryToCloud(); }
     webSocket.broadcastTXT(newStage == PWR_STAGE_DOZE ? "PWR_STAGE:DOZE" : "PWR_STAGE:ACTIVE");
@@ -2254,11 +2320,13 @@ void refreshGlassesMdns() {
   lastMdnsRefreshMs = now;
 
   if (currentNetMode == NET_ROUTER && WiFi.status() == WL_CONNECTED) {
-    WiFi.setSleep(false);
-    esp_wifi_set_ps(WIFI_PS_NONE);
+    // Giữ nguyên chế độ tiết kiệm pin WIFI_PS_MIN_MODEM khi đang Sleep/Doze/Khóa
+    bool fullPowerWifi = (currentPwrStage == PWR_STAGE_ACTIVE && !isControlLocked && activeWsClientCount > 0) || enableIrDebug || enableImuDebug;
+    WiFi.setSleep(!fullPowerWifi);
+    esp_wifi_set_ps(fullPowerWifi ? WIFI_PS_NONE : WIFI_PS_MIN_MODEM);
     if (!mdnsIsRunning) {
       startGlassesMdns();
-    } else {
+    } else if (!isSleeping) {
       char upBuf[16];
       snprintf(upBuf, sizeof(upBuf), "%lu", now / 1000UL);
       MDNS.addServiceTxt("http", "tcp", "up", (const char*)upBuf);
@@ -2268,13 +2336,274 @@ void refreshGlassesMdns() {
   }
 }
 
+String urlDecode(const String& in) {
+  String out;
+  out.reserve(in.length());
+  for (size_t i = 0; i < in.length(); i++) {
+    char c = in[i];
+    if (c == '%' && i + 2 < in.length()) {
+      auto hexVal = [](char h) -> int {
+        if (h >= '0' && h <= '9') return h - '0';
+        if (h >= 'A' && h <= 'F') return h - 'A' + 10;
+        if (h >= 'a' && h <= 'f') return h - 'a' + 10;
+        return -1;
+      };
+      int hi = hexVal(in[i + 1]), lo = hexVal(in[i + 2]);
+      if (hi >= 0 && lo >= 0) {
+        out += (char)((hi << 4) | lo);
+        i += 2;
+        continue;
+      }
+    }
+    out += c;
+  }
+  return out;
+}
+
+void saveWifiSettingsToNvs() {
+  if (wifiPrefs.begin("wifi_cfg", false)) {
+    wifiPrefs.putUChar("cnt", savedWifiCount);
+    for (uint8_t i = 0; i < MAX_SAVED_WIFIS; i++) {
+      char kS[6], kP[6];
+      snprintf(kS, sizeof(kS), "s%u", i);
+      snprintf(kP, sizeof(kP), "p%u", i);
+      if (i < savedWifiCount) {
+        wifiPrefs.putString(kS, savedWifis[i].ssid);
+        wifiPrefs.putString(kP, savedWifis[i].pass);
+      } else {
+        wifiPrefs.remove(kS);
+        wifiPrefs.remove(kP);
+      }
+    }
+    wifiPrefs.putString("prefS", preferredWifiSsid);
+    wifiPrefs.putString("prefP", preferredWifiPass);
+    wifiPrefs.putUChar("fgDef", forgetDefaultWifiMask);
+    wifiPrefs.end();
+  }
+}
+
+void loadWifiSettings() {
+  memset(savedWifis, 0, sizeof(savedWifis));
+  savedWifiCount = 0;
+  preferredWifiSsid[0] = '\0';
+  preferredWifiPass[0] = '\0';
+  forgetDefaultWifiMask = 0;
+
+  if (wifiPrefs.begin("wifi_cfg", true)) {
+    savedWifiCount = min((uint8_t)MAX_SAVED_WIFIS, wifiPrefs.getUChar("cnt", 0));
+    for (uint8_t i = 0; i < savedWifiCount; i++) {
+      char kS[6], kP[6];
+      snprintf(kS, sizeof(kS), "s%u", i);
+      snprintf(kP, sizeof(kP), "p%u", i);
+      String s = wifiPrefs.getString(kS, "");
+      String p = wifiPrefs.getString(kP, "");
+      strncpy(savedWifis[i].ssid, s.c_str(), sizeof(savedWifis[i].ssid) - 1);
+      strncpy(savedWifis[i].pass, p.c_str(), sizeof(savedWifis[i].pass) - 1);
+    }
+    String prefS = wifiPrefs.getString("prefS", "");
+    String prefP = wifiPrefs.getString("prefP", "");
+    strncpy(preferredWifiSsid, prefS.c_str(), sizeof(preferredWifiSsid) - 1);
+    strncpy(preferredWifiPass, prefP.c_str(), sizeof(preferredWifiPass) - 1);
+    forgetDefaultWifiMask = wifiPrefs.getUChar("fgDef", 0);
+    wifiPrefs.end();
+  }
+}
+
+void saveOrUpdateWifiEntry(const char* ssid, const char* pass, bool setAsPreferred) {
+  if (!ssid || ssid[0] == '\0') return;
+  if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(50)) == pdTRUE) {
+    int existingIdx = -1;
+    for (uint8_t i = 0; i < savedWifiCount; i++) {
+      if (strcmp(savedWifis[i].ssid, ssid) == 0) { existingIdx = i; break; }
+    }
+    if (existingIdx >= 0) {
+      for (int i = existingIdx; i > 0; i--) savedWifis[i] = savedWifis[i - 1];
+    } else {
+      uint8_t limit = (savedWifiCount < MAX_SAVED_WIFIS) ? savedWifiCount : (MAX_SAVED_WIFIS - 1);
+      for (int i = limit; i > 0; i--) savedWifis[i] = savedWifis[i - 1];
+      if (savedWifiCount < MAX_SAVED_WIFIS) savedWifiCount++;
+    }
+    memset(&savedWifis[0], 0, sizeof(SavedWifiEntry));
+    strncpy(savedWifis[0].ssid, ssid, sizeof(savedWifis[0].ssid) - 1);
+    if (pass) strncpy(savedWifis[0].pass, pass, sizeof(savedWifis[0].pass) - 1);
+
+    if (strcmp(ssid, WIFI_SSID_1) == 0) forgetDefaultWifiMask &= ~0x01;
+    if (strcmp(ssid, WIFI_SSID_2) == 0) forgetDefaultWifiMask &= ~0x02;
+    if (strcmp(ssid, WIFI_SSID_3) == 0) forgetDefaultWifiMask &= ~0x04;
+
+    if (setAsPreferred) {
+      memset(preferredWifiSsid, 0, sizeof(preferredWifiSsid));
+      memset(preferredWifiPass, 0, sizeof(preferredWifiPass));
+      strncpy(preferredWifiSsid, ssid, sizeof(preferredWifiSsid) - 1);
+      if (pass) strncpy(preferredWifiPass, pass, sizeof(preferredWifiPass) - 1);
+    }
+    saveWifiSettingsToNvs();
+    pendingWifiRebuild = true;
+    xSemaphoreGive(cloudMutex);
+  }
+}
+
+void forgetWifiEntry(const char* ssid) {
+  if (!ssid || ssid[0] == '\0') return;
+  if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(50)) == pdTRUE) {
+    for (uint8_t i = 0; i < savedWifiCount; i++) {
+      if (strcmp(savedWifis[i].ssid, ssid) == 0) {
+        for (uint8_t j = i; j + 1 < savedWifiCount; j++) savedWifis[j] = savedWifis[j + 1];
+        savedWifiCount--;
+        memset(&savedWifis[savedWifiCount], 0, sizeof(SavedWifiEntry));
+        break;
+      }
+    }
+    if (strcmp(ssid, WIFI_SSID_1) == 0) forgetDefaultWifiMask |= 0x01;
+    if (strcmp(ssid, WIFI_SSID_2) == 0) forgetDefaultWifiMask |= 0x02;
+    if (strcmp(ssid, WIFI_SSID_3) == 0) forgetDefaultWifiMask |= 0x04;
+    if (strcmp(preferredWifiSsid, ssid) == 0) {
+      preferredWifiSsid[0] = '\0';
+      preferredWifiPass[0] = '\0';
+    }
+    saveWifiSettingsToNvs();
+    pendingWifiRebuild = true;
+    pendingWifiListBroadcast = true;
+    xSemaphoreGive(cloudMutex);
+  }
+}
+
+bool lookupKnownWifiPassword(const char* ssid, char* passOut, size_t passSize) {
+  if (!ssid || !passOut || passSize == 0) return false;
+  passOut[0] = '\0';
+  bool found = false;
+  if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(30)) == pdTRUE) {
+    for (uint8_t i = 0; i < savedWifiCount; i++) {
+      if (strcmp(savedWifis[i].ssid, ssid) == 0) {
+        strncpy(passOut, savedWifis[i].pass, passSize - 1);
+        passOut[passSize - 1] = '\0';
+        found = true;
+        break;
+      }
+    }
+    if (!found) {
+      if (!(forgetDefaultWifiMask & 0x01) && strcmp(ssid, WIFI_SSID_1) == 0) { strncpy(passOut, WIFI_PASS_1, passSize - 1); found = true; }
+      else if (!(forgetDefaultWifiMask & 0x02) && strcmp(ssid, WIFI_SSID_2) == 0) { strncpy(passOut, WIFI_PASS_2, passSize - 1); found = true; }
+      else if (!(forgetDefaultWifiMask & 0x04) && strcmp(ssid, WIFI_SSID_3) == 0) { strncpy(passOut, WIFI_PASS_3, passSize - 1); found = true; }
+    }
+    xSemaphoreGive(cloudMutex);
+  }
+  return found;
+}
+
+void rebuildWifiMulti() {
+  if (wifiMultiPtr) { delete wifiMultiPtr; wifiMultiPtr = nullptr; }
+  wifiMultiPtr = new WiFiMulti();
+
+  SavedWifiEntry localSaved[MAX_SAVED_WIFIS];
+  uint8_t localCnt = 0, localFgMask = 0;
+  if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(50)) == pdTRUE) {
+    localCnt = savedWifiCount;
+    memcpy(localSaved, savedWifis, sizeof(localSaved));
+    localFgMask = forgetDefaultWifiMask;
+    xSemaphoreGive(cloudMutex);
+  }
+
+  auto inSaved = [&](const char* defSsid) -> bool {
+    for (uint8_t i = 0; i < localCnt; i++) {
+      if (strcmp(localSaved[i].ssid, defSsid) == 0) return true;
+    }
+    return false;
+  };
+
+  for (uint8_t i = 0; i < localCnt; i++) {
+    if (localSaved[i].ssid[0] != '\0') wifiMultiPtr->addAP(localSaved[i].ssid, localSaved[i].pass);
+  }
+  if (!(localFgMask & 0x01) && strlen(WIFI_SSID_1) > 0 && !inSaved(WIFI_SSID_1)) wifiMultiPtr->addAP(WIFI_SSID_1, WIFI_PASS_1);
+  if (!(localFgMask & 0x02) && strlen(WIFI_SSID_2) > 0 && !inSaved(WIFI_SSID_2)) wifiMultiPtr->addAP(WIFI_SSID_2, WIFI_PASS_2);
+  if (!(localFgMask & 0x04) && strlen(WIFI_SSID_3) > 0 && !inSaved(WIFI_SSID_3)) wifiMultiPtr->addAP(WIFI_SSID_3, WIFI_PASS_3);
+}
+
+static bool isKnownWifiSsid(const String& ssid, const SavedWifiEntry* localSaved, uint8_t localCnt, uint8_t localFgMask) {
+  for (uint8_t i = 0; i < localCnt; i++) {
+    if (ssid == localSaved[i].ssid) return true;
+  }
+  if (!(localFgMask & 0x01) && ssid == WIFI_SSID_1) return true;
+  if (!(localFgMask & 0x02) && ssid == WIFI_SSID_2) return true;
+  if (!(localFgMask & 0x04) && ssid == WIFI_SSID_3) return true;
+  return false;
+}
+
+static void buildWifiCurStatusJson(char* out, size_t outSize) {
+  char ipCopy[24] = "0.0.0.0", prefCopy[33] = "";
+  if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(15)) == pdTRUE) {
+    strncpy(ipCopy, currentNetIpBuf, sizeof(ipCopy) - 1);
+    strncpy(prefCopy, preferredWifiSsid, sizeof(prefCopy) - 1);
+    xSemaphoreGive(cloudMutex);
+  }
+  const char* modeStr = (currentNetMode == NET_ROUTER) ? "ROUTER" : (currentNetMode == NET_LOCAL_AP) ? "LOCAL_AP" : "CONNECTING";
+  String curSsid = (currentNetMode == NET_ROUTER && WiFi.status() == WL_CONNECTED) ? WiFi.SSID() : String(AP_SSID);
+  int curRssi = (currentNetMode == NET_ROUTER && WiFi.status() == WL_CONNECTED) ? WiFi.RSSI() : 0;
+  char safeSsid[80], safePref[80];
+  sanitizeJsonString(curSsid, safeSsid, sizeof(safeSsid));
+  sanitizeJsonString(String(prefCopy), safePref, sizeof(safePref));
+  snprintf(out, outSize, "{\"mode\":\"%s\",\"ssid\":\"%s\",\"ip\":\"%s\",\"rssi\":%d,\"pref\":\"%s\"}",
+           modeStr, safeSsid, ipCopy, curRssi, safePref);
+}
+
+static void buildWifiSavedListJson(char* out, size_t outSize) {
+  SavedWifiEntry localSaved[MAX_SAVED_WIFIS];
+  uint8_t localCnt = 0, localFgMask = 0;
+  char prefCopy[33] = "";
+  if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(20)) == pdTRUE) {
+    localCnt = savedWifiCount;
+    memcpy(localSaved, savedWifis, sizeof(localSaved));
+    localFgMask = forgetDefaultWifiMask;
+    strncpy(prefCopy, preferredWifiSsid, sizeof(prefCopy) - 1);
+    xSemaphoreGive(cloudMutex);
+  }
+  char safePref[80];
+  sanitizeJsonString(String(prefCopy), safePref, sizeof(safePref));
+  size_t pos = snprintf(out, outSize, "{\"pref\":\"%s\",\"saved\":[", safePref);
+  bool first = true;
+  auto appendItem = [&](const char* s, const char* src) {
+    if (!s || s[0] == '\0' || pos + 96 >= outSize) return;
+    char safeS[80];
+    sanitizeJsonString(String(s), safeS, sizeof(safeS));
+    pos += snprintf(out + pos, outSize - pos, "%s{\"s\":\"%s\",\"src\":\"%s\"}", first ? "" : ",", safeS, src);
+    first = false;
+  };
+  auto inSaved = [&](const char* defS) -> bool {
+    for (uint8_t i = 0; i < localCnt; i++) {
+      if (strcmp(localSaved[i].ssid, defS) == 0) return true;
+    }
+    return false;
+  };
+  for (uint8_t i = 0; i < localCnt; i++) appendItem(localSaved[i].ssid, "nvs");
+  if (!(localFgMask & 0x01) && strlen(WIFI_SSID_1) > 0 && !inSaved(WIFI_SSID_1)) appendItem(WIFI_SSID_1, "def");
+  if (!(localFgMask & 0x02) && strlen(WIFI_SSID_2) > 0 && !inSaved(WIFI_SSID_2)) appendItem(WIFI_SSID_2, "def");
+  if (!(localFgMask & 0x04) && strlen(WIFI_SSID_3) > 0 && !inSaved(WIFI_SSID_3)) appendItem(WIFI_SSID_3, "def");
+  snprintf(out + pos, outSize - pos, "]}");
+}
+
+void sendWifiManagerSyncTo(uint8_t num) {
+  char curBuf[320], listBuf[1024];
+  buildWifiCurStatusJson(curBuf, sizeof(curBuf));
+  buildWifiSavedListJson(listBuf, sizeof(listBuf));
+  webSocket.sendTXT(num, "WIFI_CUR_STATUS:" + String(curBuf));
+  webSocket.sendTXT(num, "WIFI_SAVED_LIST:" + String(listBuf));
+}
+
+void broadcastWifiManagerSync() {
+  char curBuf[320], listBuf[1024];
+  buildWifiCurStatusJson(curBuf, sizeof(curBuf));
+  buildWifiSavedListJson(listBuf, sizeof(listBuf));
+  webSocket.broadcastTXT("WIFI_CUR_STATUS:" + String(curBuf));
+  webSocket.broadcastTXT("WIFI_SAVED_LIST:" + String(listBuf));
+}
+
 void activateLocalApFallback() {
   WiFi.disconnect(false);
   WiFi.mode(WIFI_AP_STA);
   WiFi.setHostname("kinh-ir");
   WiFi.setSleep(false);
   esp_wifi_set_ps(WIFI_PS_NONE);
-  WiFi.setTxPower(WIFI_POWER_13dBm);
+  if (!isThermalThrottled) WiFi.setTxPower(WIFI_POWER_19_5dBm);
   WiFi.softAP(AP_SSID, AP_PASS, AP_FIXED_CHANNEL);
   IPAddress apIp = WiFi.softAPIP();
   if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(20)) == pdTRUE) {
@@ -2287,37 +2616,61 @@ void activateLocalApFallback() {
   pendingLanAnnounce = true;
 }
 
-bool probeRouterRecovery() {
+static bool connectToPreferredOrMulti(uint32_t multiTimeoutMs) {
+  SavedWifiEntry localSaved[MAX_SAVED_WIFIS];
+  uint8_t localCnt = 0, localFgMask = 0;
+  char prefS[33] = "", prefP[65] = "";
+  if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(30)) == pdTRUE) {
+    localCnt = savedWifiCount;
+    memcpy(localSaved, savedWifis, sizeof(localSaved));
+    localFgMask = forgetDefaultWifiMask;
+    strncpy(prefS, preferredWifiSsid, sizeof(prefS) - 1);
+    strncpy(prefP, preferredWifiPass, sizeof(prefP) - 1);
+    xSemaphoreGive(cloudMutex);
+  }
+
   WiFi.setHostname("kinh-ir");
   WiFi.setSleep(false);
   esp_wifi_set_ps(WIFI_PS_NONE);
-  WiFi.setTxPower(WIFI_POWER_13dBm);
+  if (!isThermalThrottled) WiFi.setTxPower(WIFI_POWER_19_5dBm);
 
-  int n = WiFi.scanNetworks(false, false, false, 180);
-  bool foundKnownRouter = false;
+  int n = WiFi.scanNetworks(false, false, false, 140);
+  bool foundPref = false, foundAnyKnown = false;
   for (int i = 0; i < n; i++) {
-    String ssid = WiFi.SSID(i);
-    if (ssid == WIFI_SSID_1 || ssid == WIFI_SSID_2 || ssid == WIFI_SSID_3) { foundKnownRouter = true; break; }
+    String s = WiFi.SSID(i);
+    if (prefS[0] != '\0' && s == prefS) foundPref = true;
+    if (isKnownWifiSsid(s, localSaved, localCnt, localFgMask)) foundAnyKnown = true;
   }
   WiFi.scanDelete();
-  if (!foundKnownRouter) return false;
 
-  if (wifiMulti.run(10000) == WL_CONNECTED) {
+  if (foundPref) {
+    WiFi.begin(prefS, prefP);
+    unsigned long st = millis();
+    while (WiFi.status() != WL_CONNECTED && (millis() - st < 8500UL)) {
+      vTaskDelay(pdMS_TO_TICKS(150));
+    }
+    if (WiFi.status() == WL_CONNECTED) return true;
+  }
+  if (!foundAnyKnown) return false;
+  if (!wifiMultiPtr) rebuildWifiMulti();
+  return (wifiMultiPtr && wifiMultiPtr->run(multiTimeoutMs) == WL_CONNECTED);
+}
+
+bool probeRouterRecovery() {
+  if (connectToPreferredOrMulti(10000)) {
     WiFi.setSleep(false);
     esp_wifi_set_ps(WIFI_PS_NONE);
-    WiFi.setTxPower(WIFI_POWER_13dBm);
+    if (!isThermalThrottled) WiFi.setTxPower(WIFI_POWER_19_5dBm);
     WiFi.setAutoReconnect(true);
 
-    sendRejoinRouterToGateway();
-    vTaskDelay(pdMS_TO_TICKS(300));
-    sendRejoinRouterToGateway();
-    vTaskDelay(pdMS_TO_TICKS(300));
+    pendingRejoinRepeats = 2;
+    vTaskDelay(pdMS_TO_TICKS(600));
     WiFi.softAPdisconnect(true);
     WiFi.mode(WIFI_STA);
     WiFi.setHostname("kinh-ir");
     WiFi.setSleep(false);
     esp_wifi_set_ps(WIFI_PS_NONE);
-    WiFi.setTxPower(WIFI_POWER_13dBm);
+    if (!isThermalThrottled) WiFi.setTxPower(WIFI_POWER_19_5dBm);
 
     if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(20)) == pdTRUE) {
       snprintf(currentNetIpBuf, sizeof(currentNetIpBuf), "%s", WiFi.localIP().toString().c_str());
@@ -2337,21 +2690,23 @@ bool probeRouterRecovery() {
 volatile int lastCloudHttpCode = 0;
 void cloudSyncTask(void * parameter) {
   vTaskDelay(pdMS_TO_TICKS(500));
+  rebuildWifiMulti();
 
   WiFi.setHostname("kinh-ir");
   WiFi.setSleep(false);
   esp_wifi_set_ps(WIFI_PS_NONE);
-  WiFi.setTxPower(WIFI_POWER_13dBm);
+  if (!isThermalThrottled) WiFi.setTxPower(WIFI_POWER_19_5dBm);
   WiFi.setAutoReconnect(true);
 
   unsigned long routerBootStartMs = millis(), routerLostStartMs = 0, lastRecoveryProbeMs = 0;
   unsigned long routerConnectedAtMs = 0;
 
   while (millis() - routerBootStartMs < 25000UL) {
-    if (wifiMulti.run(10000) == WL_CONNECTED) {
+    if (pendingWifiConnectNow || pendingWifiScan) break;
+    if (connectToPreferredOrMulti(10000)) {
       WiFi.setSleep(false);
       esp_wifi_set_ps(WIFI_PS_NONE);
-      WiFi.setTxPower(WIFI_POWER_13dBm);
+      if (!isThermalThrottled) WiFi.setTxPower(WIFI_POWER_19_5dBm);
       WiFi.setAutoReconnect(true);
 
       if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(20)) == pdTRUE) {
@@ -2378,6 +2733,142 @@ void cloudSyncTask(void * parameter) {
     vTaskDelay(pdMS_TO_TICKS(120));
     if (isOtaUpdating) continue;
     unsigned long now = millis();
+
+    if (pendingWifiRebuild) {
+      pendingWifiRebuild = false;
+      rebuildWifiMulti();
+    }
+
+    if (pendingWifiScan) {
+      pendingWifiScan = false;
+      int n = WiFi.scanNetworks(false, false, false, 120);
+      struct ScanRow { String ssid; int rssi; bool enc; };
+      ScanRow rows[14];
+      uint8_t rCnt = 0;
+      for (int i = 0; i < n; i++) {
+        String s = WiFi.SSID(i);
+        if (s.length() == 0) continue;
+        int r = WiFi.RSSI(i);
+        bool enc = (WiFi.encryptionType(i) != WIFI_AUTH_OPEN);
+        int dup = -1;
+        for (uint8_t k = 0; k < rCnt; k++) {
+          if (rows[k].ssid == s) { dup = k; break; }
+        }
+        if (dup >= 0) {
+          if (r > rows[dup].rssi) { rows[dup].rssi = r; rows[dup].enc = enc; }
+        } else if (rCnt < 14) {
+          rows[rCnt++] = { s, r, enc };
+        }
+      }
+      WiFi.scanDelete();
+      for (uint8_t i = 0; i < rCnt; i++) {
+        for (uint8_t j = i + 1; j < rCnt; j++) {
+          if (rows[j].rssi > rows[i].rssi) { ScanRow tmp = rows[i]; rows[i] = rows[j]; rows[j] = tmp; }
+        }
+      }
+      if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(40)) == pdTRUE) {
+        size_t pos = 0;
+        pos += snprintf(wifiScanJsonBuf + pos, sizeof(wifiScanJsonBuf) - pos, "[");
+        for (uint8_t i = 0; i < rCnt && pos + 96 < sizeof(wifiScanJsonBuf); i++) {
+          char safeS[80];
+          sanitizeJsonString(rows[i].ssid, safeS, sizeof(safeS));
+          pos += snprintf(wifiScanJsonBuf + pos, sizeof(wifiScanJsonBuf) - pos,
+                          "%s{\"s\":\"%s\",\"r\":%d,\"e\":%d}",
+                          i == 0 ? "" : ",", safeS, rows[i].rssi, rows[i].enc ? 1 : 0);
+        }
+        snprintf(wifiScanJsonBuf + pos, sizeof(wifiScanJsonBuf) - pos, "]");
+        xSemaphoreGive(cloudMutex);
+      }
+      pendingWifiScanBroadcast = true;
+    }
+
+    if (pendingWifiConnectNow) {
+      pendingWifiConnectNow = false;
+      char tSsid[33] = "", tPass[65] = "";
+      if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(30)) == pdTRUE) {
+        strncpy(tSsid, connectTargetSsid, sizeof(tSsid) - 1);
+        strncpy(tPass, connectTargetPass, sizeof(tPass) - 1);
+        xSemaphoreGive(cloudMutex);
+      }
+      if (tSsid[0] != '\0') {
+        if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(20)) == pdTRUE) {
+          snprintf(wifiMgrStatusBuf, sizeof(wifiMgrStatusBuf), "CONNECTING,%s", tSsid);
+          xSemaphoreGive(cloudMutex);
+        }
+        pendingWifiMgrStatusBroadcast = true;
+        vTaskDelay(pdMS_TO_TICKS(150));
+
+        bool wasApMode = (currentNetMode == NET_LOCAL_AP) || (WiFi.getMode() == WIFI_AP_STA);
+        WiFi.mode(wasApMode ? WIFI_AP_STA : WIFI_STA);
+        WiFi.setHostname("kinh-ir");
+        WiFi.setSleep(false);
+        esp_wifi_set_ps(WIFI_PS_NONE);
+        if (!isThermalThrottled) WiFi.setTxPower(WIFI_POWER_19_5dBm);
+        WiFi.disconnect(false);
+        vTaskDelay(pdMS_TO_TICKS(180));
+        WiFi.begin(tSsid, tPass);
+
+        unsigned long waitStart = millis();
+        while (WiFi.status() != WL_CONNECTED && (millis() - waitStart < 12000UL)) {
+          vTaskDelay(pdMS_TO_TICKS(250));
+        }
+
+        if (WiFi.status() == WL_CONNECTED) {
+          String newIp = WiFi.localIP().toString();
+          int rssi = WiFi.RSSI();
+          if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(20)) == pdTRUE) {
+            snprintf(currentNetIpBuf, sizeof(currentNetIpBuf), "%s", newIp.c_str());
+            snprintf(wifiMgrStatusBuf, sizeof(wifiMgrStatusBuf), "CONNECTED,%s,%s,%d", tSsid, newIp.c_str(), rssi);
+            xSemaphoreGive(cloudMutex);
+          }
+          pendingWifiMgrStatusBroadcast = true;
+          vTaskDelay(pdMS_TO_TICKS(2500));
+
+          if (WiFi.getMode() == WIFI_AP_STA) {
+            pendingRejoinRepeats = 2;
+            vTaskDelay(pdMS_TO_TICKS(400));
+            WiFi.softAPdisconnect(true);
+            WiFi.mode(WIFI_STA);
+            WiFi.setHostname("kinh-ir");
+            WiFi.setSleep(false);
+            esp_wifi_set_ps(WIFI_PS_NONE);
+            if (!isThermalThrottled) WiFi.setTxPower(WIFI_POWER_19_5dBm);
+          }
+          currentNetMode = NET_ROUTER;
+          routerConnectedAtMs = millis();
+          routerLostStartMs = 0;
+          pendingUdpRebind = true;
+          pendingNetBroadcast = true;
+          pendingLanAnnounce = true;
+          pendingRouterBuzzer = true;
+          pendingWifiListBroadcast = true;
+          syncTelemetryToCloud();
+        } else {
+          WiFi.disconnect(false);
+          if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(20)) == pdTRUE) {
+            snprintf(wifiMgrStatusBuf, sizeof(wifiMgrStatusBuf), "FAILED,%s", tSsid);
+            xSemaphoreGive(cloudMutex);
+          }
+          pendingWifiMgrStatusBroadcast = true;
+          pendingWifiListBroadcast = true;
+          if (!wasApMode) {
+            if (!connectToPreferredOrMulti(7000)) {
+              activateLocalApFallback();
+              lastRecoveryProbeMs = millis();
+            } else {
+              if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(20)) == pdTRUE) {
+                snprintf(currentNetIpBuf, sizeof(currentNetIpBuf), "%s", WiFi.localIP().toString().c_str());
+                xSemaphoreGive(cloudMutex);
+              }
+              currentNetMode = NET_ROUTER;
+              pendingNetBroadcast = true;
+            }
+          }
+        }
+      }
+      continue;
+    }
+
     if (currentNetMode == NET_LOCAL_AP) {
       if (forceRouterRetry || ((activeWsClientCount == 0) && (now - lastRecoveryProbeMs >= 12000UL))) {
         forceRouterRetry = false;
@@ -2391,12 +2882,12 @@ void cloudSyncTask(void * parameter) {
 
     if (WiFi.status() != WL_CONNECTED) {
       if (routerLostStartMs == 0) routerLostStartMs = now;
-      if (wifiMulti.run(8000) == WL_CONNECTED) {
+      if (connectToPreferredOrMulti(8000)) {
         routerLostStartMs = 0;
         routerConnectedAtMs = millis();
         WiFi.setSleep(false);
         esp_wifi_set_ps(WIFI_PS_NONE);
-        WiFi.setTxPower(WIFI_POWER_13dBm);
+        if (!isThermalThrottled) WiFi.setTxPower(WIFI_POWER_19_5dBm);
         if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(20)) == pdTRUE) {
           snprintf(currentNetIpBuf, sizeof(currentNetIpBuf), "%s", WiFi.localIP().toString().c_str());
           xSemaphoreGive(cloudMutex);
@@ -2404,7 +2895,7 @@ void cloudSyncTask(void * parameter) {
         pendingUdpRebind = true;
         pendingNetBroadcast = true;
         pendingLanAnnounce = true;
-      } else if (now - routerLostStartMs >= 14000UL) {
+      } else if (now - routerLostStartMs >= 18000UL) {
         routerLostStartMs = 0;
         activateLocalApFallback();
         lastRecoveryProbeMs = now;
@@ -2412,14 +2903,15 @@ void cloudSyncTask(void * parameter) {
       continue;
     } else {
       routerLostStartMs = 0;
+      if (!isThermalThrottled && WiFi.RSSI() < -65) WiFi.setTxPower(WIFI_POWER_19_5dBm);
       if (WiFi.getMode() == WIFI_AP_STA) {
-        sendRejoinRouterToGateway();
+        pendingRejoinRepeats = 2;
         WiFi.softAPdisconnect(true);
         WiFi.mode(WIFI_STA);
         WiFi.setHostname("kinh-ir");
         WiFi.setSleep(false);
         esp_wifi_set_ps(WIFI_PS_NONE);
-        WiFi.setTxPower(WIFI_POWER_13dBm);
+        if (!isThermalThrottled) WiFi.setTxPower(WIFI_POWER_19_5dBm);
         pendingUdpRebind = true;
       }
     }
@@ -2431,12 +2923,16 @@ void cloudSyncTask(void * parameter) {
     String localCmd = "";
     char localSentence[200] = "";
     bool hasSentence = false;
+    bool localHighPriority = false;
+    uint8_t localRetriesLeft = 0;
 
     if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(20)) == pdTRUE) {
       if (pendingCloudCommand.length() > 0) { localCmd = pendingCloudCommand; pendingCloudCommand = ""; }
       if (cloudLogCount > 0) {
         strncpy(localSentence, cloudLogQueue[cloudLogHead].sentence, sizeof(localSentence) - 1);
         localSentence[sizeof(localSentence) - 1] = '\0';
+        localHighPriority = cloudLogQueue[cloudLogHead].highPriority;
+        localRetriesLeft = cloudLogQueue[cloudLogHead].retriesLeft;
         cloudLogHead = (cloudLogHead + 1) % CLOUD_LOG_QUEUE_SIZE;
         cloudLogCount--;
         hasSentence = true;
@@ -2445,52 +2941,64 @@ void cloudSyncTask(void * parameter) {
     }
 
     if (localCmd.length() > 0) {
-      WiFiClientSecure client;
-      client.setInsecure();
-      client.setHandshakeTimeout(8);
+      secureClient.setInsecure();
+      secureClient.setHandshakeTimeout(8);
       HTTPClient cmdPost;
       cmdPost.setConnectTimeout(5000);
-      cmdPost.setReuse(false);
-      cmdPost.begin(client, CLOUD_COMMAND_URL);
+      cmdPost.setReuse(true);
+      cmdPost.begin(secureClient, CLOUD_COMMAND_URL);
       cmdPost.addHeader("Content-Type", "application/json");
       cmdPost.setTimeout(6000);
       static char cmdJson[96], safeCmd[64];
       sanitizeJsonString(localCmd, safeCmd, sizeof(safeCmd));
       snprintf(cmdJson, sizeof(cmdJson), "{\"command\":\"%s\"}", safeCmd);
-      cmdPost.POST((uint8_t*)cmdJson, strlen(cmdJson));
+      int cCode = cmdPost.POST((uint8_t*)cmdJson, strlen(cmdJson));
+      if (cCode < 200 || cCode >= 300) secureClient.stop();
       cmdPost.end();
-      client.stop();
     }
 
     if (hasSentence) {
-      WiFiClientSecure client;
-      client.setInsecure();
-      client.setHandshakeTimeout(8);
-      HTTPClient http;
-      http.setConnectTimeout(5000);
-      http.setReuse(false);
-      http.begin(client, CLOUD_SERVER_URL);
-      http.addHeader("Content-Type", "application/json");
-      http.setTimeout(6000);
-      static char safeSentence[240], jsonPayload[380];
-      sanitizeJsonString(String(localSentence), safeSentence, sizeof(safeSentence));
-      snprintf(jsonPayload, sizeof(jsonPayload),
-               "{\"sentence\":\"%s\",\"attention\":%d,\"meditation\":%d,\"signalQuality\":%d,\"cfi\":%d}",
-               safeSentence, (int)attention, (int)meditation, (int)signalQuality, (int)cfiScore);
-      http.POST((uint8_t*)jsonPayload, strlen(jsonPayload));
-      http.end();
-      client.stop();
+      bool postedOk = false;
+      uint8_t maxAttempts = localHighPriority ? 2 : 1;
+      for (uint8_t attempt = 0; attempt < maxAttempts && !postedOk; attempt++) {
+        if (localHighPriority || attempt > 0) secureClient.stop();
+        secureClient.setInsecure();
+        secureClient.setHandshakeTimeout(8);
+        HTTPClient http;
+        http.setConnectTimeout(5000);
+        http.setReuse(!localHighPriority);
+        http.begin(secureClient, CLOUD_SERVER_URL);
+        http.addHeader("Content-Type", "application/json");
+        http.setTimeout(6000);
+        static char safeSentence[240], jsonPayload[380];
+        sanitizeJsonString(String(localSentence), safeSentence, sizeof(safeSentence));
+        snprintf(jsonPayload, sizeof(jsonPayload),
+                 "{\"sentence\":\"%s\",\"attention\":%d,\"meditation\":%d,\"signalQuality\":%d,\"cfi\":%d}",
+                 safeSentence, (int)attention, (int)meditation, (int)signalQuality, (int)cfiScore);
+        int logCode = http.POST((uint8_t*)jsonPayload, strlen(jsonPayload));
+        if (logCode >= 200 && logCode < 300) {
+          postedOk = true;
+        } else {
+          secureClient.stop();
+          Serial.printf("[CLOUD LOG ERR] HTTP=%d attempt=%u\n", logCode, (unsigned)(attempt + 1));
+          if (attempt + 1 < maxAttempts) vTaskDelay(pdMS_TO_TICKS(250));
+        }
+        http.end();
+      }
+      if (!postedOk && localRetriesLeft > 0) {
+        enqueueCloudSentenceWithRetry(String(localSentence), localHighPriority, localRetriesLeft - 1);
+        vTaskDelay(pdMS_TO_TICKS(500));
+      }
     }
 
     if (pendingTelemetry) {
       pendingTelemetry = false;
-      WiFiClientSecure client;
-      client.setInsecure();
-      client.setHandshakeTimeout(8);
+      secureClient.setInsecure();
+      secureClient.setHandshakeTimeout(8);
       HTTPClient http;
       http.setConnectTimeout(5000);
-      http.setReuse(false);
-      http.begin(client, CLOUD_TELEMETRY_URL);
+      http.setReuse(true);
+      http.begin(secureClient, CLOUD_TELEMETRY_URL);
       http.addHeader("Content-Type", "application/json");
       http.setTimeout(6000);
 
@@ -2513,10 +3021,11 @@ void cloudSyncTask(void * parameter) {
         sentCopy = lastSentCommunication;
         xSemaphoreGive(cloudMutex);
       }
-      static char safeLastSentence[240];
+      static char safeLastSentence[240], safeWifiSsid[80];
       sanitizeJsonString(sentCopy, safeLastSentence, sizeof(safeLastSentence));
+      sanitizeJsonString(WiFi.SSID(), safeWifiSsid, sizeof(safeWifiSsid));
 
-      static char payload[1280];
+      static char payload[1536];
       snprintf(payload, sizeof(payload),
                "{\"isSleeping\":%s,\"isControlLocked\":%s,\"signalQuality\":%d,"
                "\"isFatigueLocked\":%s,\"fatigueSecLeft\":%lu,\"cfi\":%d,"
@@ -2530,6 +3039,7 @@ void cloudSyncTask(void * parameter) {
                "\"relay1\":%s,\"relay2\":%s,\"rgbLed\":%s,"
                "\"gwLightPct\":%u,\"gwFanPct\":%u,\"gwTimerSec\":%lu,\"gwTemp\":%.1f,\"gwRssi\":%d,"
                "\"gatewayOnline\":%s,\"gatewayIp\":\"%s\",\"netMode\":\"%s\",\"localIp\":\"%s\","
+               "\"wifiSsid\":\"%s\",\"wifiRssi\":%d,"
                "\"staticMinutes\":%u,\"lastSentence\":\"%s\",\"uptime\":%lu}",
                isSleeping ? "true" : "false", isControlLocked ? "true" : "false", (int)signalQuality,
                isFatigueLocked ? "true" : "false", fatigueSecLeft, (int)cfiScore,
@@ -2543,6 +3053,7 @@ void cloudSyncTask(void * parameter) {
                rgbLedEnabled ? "true" : "false",
                (unsigned)gwLightPct, (unsigned)gwFanPct, gwTimerSec, gwC3Temp, gwC3Rssi,
                gatewayOnline ? "true" : "false", gatewayIP.toString().c_str(), netModeStr, currentNetIpBuf,
+               safeWifiSsid, (int)WiFi.RSSI(),
                (unsigned int)staticPostureMinutes, safeLastSentence, millis() / 1000UL);
 
       int code = http.POST((uint8_t*)payload, strlen(payload));
@@ -2550,10 +3061,10 @@ void cloudSyncTask(void * parameter) {
       if (code == 200) {
         parseTelemetryResponseForCmd(http.getString());
       } else {
+        secureClient.stop();
         Serial.printf("[CLOUD ERR] Telemetry HTTP code=%d\n", code);
       }
       http.end();
-      client.stop();
     }
   }
 }
@@ -2566,6 +3077,10 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
 
     case WStype_CONNECTED: {
       activeWsClientCount = webSocket.connectedClients();
+      if (!isSleeping && !isControlLocked) {
+        WiFi.setSleep(false);
+        esp_wifi_set_ps(WIFI_PS_NONE);
+      }
       if (isFatigueLocked && enableAutoLock) {
         unsigned long elapsed = millis() - fatigueLockStartTime;
         unsigned long secLeft = (elapsed < fatigueLockDurationMs) ? (fatigueLockDurationMs - elapsed) / 1000 : 0;
@@ -2598,6 +3113,7 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
 
       sendNetStatusTo(num);
       sendGatewayStatusTo(num);
+      sendWifiManagerSyncTo(num);
       snprintf(buf, sizeof(buf), "IR_CFG:%.1f,%d,%d,%u",
                irMinThreshold, enableIrDebug ? 1 : 0, enableAutoLock ? 1 : 0, (unsigned)irGazeDirMode);
       webSocket.sendTXT(num, buf);
@@ -2715,10 +3231,62 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
       else if (msg == "IMU_AUTO_TUNE")   autoTuneImuThreshold();
       else if (msg == "IMU_RECAL")       recalibrateImuBaseline();
       else if (msg == "DEV_MODE:ON")     { enableDevSerial = true; webSocket.sendTXT(num, "DEV_LOG:Serial Console V23 Ready."); }
-      else if (msg == "DEV_MODE:OFF")    { enableDevSerial = false; enableImuDebug = false; }
-      else if (msg.startsWith("SERIAL_CMD:") && msg.length() >= 12) {
-        enableDevSerial = true; executeDevSerialCommand(msg[11]);
+      else if (msg == "DEV_MODE:OFF") { enableDevSerial = false; } else if (msg.startsWith("SERIAL_CMD:") && msg.length() >= 12) { enableDevSerial = true; executeDevSerialCommand(msg[11]); }
+      else if (msg == "WIFI_GET_LIST") { sendWifiManagerSyncTo(num); }
+      else if (msg == "WIFI_SCAN")     { pendingWifiScan = true; }
+      else if (msg.startsWith("WIFI_SAVE:")) {
+        String raw = msg.substring(10);
+        int sep = raw.indexOf('\n');
+        String sDec = urlDecode((sep >= 0) ? raw.substring(0, sep) : raw);
+        String pDec = (sep >= 0) ? urlDecode(raw.substring(sep + 1)) : "";
+        sDec.trim();
+        if (sDec.length() > 0 && sDec.length() <= 32 && pDec.length() <= 64) {
+          saveOrUpdateWifiEntry(sDec.c_str(), pDec.c_str(), true);
+          if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(30)) == pdTRUE) {
+            strncpy(connectTargetSsid, sDec.c_str(), sizeof(connectTargetSsid) - 1);
+            connectTargetSsid[sizeof(connectTargetSsid) - 1] = '\0';
+            strncpy(connectTargetPass, pDec.c_str(), sizeof(connectTargetPass) - 1);
+            connectTargetPass[sizeof(connectTargetPass) - 1] = '\0';
+            xSemaphoreGive(cloudMutex);
+          }
+          pendingWifiConnectNow = true;
+          sendWifiManagerSyncTo(num);
+        }
       }
+      else if (msg.startsWith("WIFI_CONNECT_SAVED:")) {
+        String sDec = urlDecode(msg.substring(19));
+        sDec.trim();
+        char pBuf[65] = "";
+        if (sDec.length() > 0 && lookupKnownWifiPassword(sDec.c_str(), pBuf, sizeof(pBuf))) {
+          if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(30)) == pdTRUE) {
+            strncpy(preferredWifiSsid, sDec.c_str(), sizeof(preferredWifiSsid) - 1);
+            preferredWifiSsid[sizeof(preferredWifiSsid) - 1] = '\0';
+            strncpy(preferredWifiPass, pBuf, sizeof(preferredWifiPass) - 1);
+            preferredWifiPass[sizeof(preferredWifiPass) - 1] = '\0';
+            saveWifiSettingsToNvs();
+            strncpy(connectTargetSsid, sDec.c_str(), sizeof(connectTargetSsid) - 1);
+            connectTargetSsid[sizeof(connectTargetSsid) - 1] = '\0';
+            strncpy(connectTargetPass, pBuf, sizeof(connectTargetPass) - 1);
+            connectTargetPass[sizeof(connectTargetPass) - 1] = '\0';
+            xSemaphoreGive(cloudMutex);
+          }
+          pendingWifiConnectNow = true;
+          sendWifiManagerSyncTo(num);
+        }
+      }
+      else if (msg.startsWith("WIFI_FORGET:")) {
+        String sDec = urlDecode(msg.substring(12));
+        sDec.trim();
+        forgetWifiEntry(sDec.c_str());
+      }
+else if (msg == "IMU_DEBUG:OFF") {
+  enableImuDebug = false;
+  setCpuFrequencyMhz((enableIrDebug || enableImuDebug) ? 160 : 80);
+  webSocket.broadcastTXT("IMU_DEBUG:OFF");
+  char cfgBuf[36];
+  snprintf(cfgBuf, sizeof(cfgBuf), "IMU_CFG:%.1f,0", imuMinTriggerDps);
+  webSocket.broadcastTXT(cfgBuf);
+}
       break;
     }
     default: break;
@@ -2826,6 +3394,7 @@ void initArduinoOta() {
   });
 
   ArduinoOTA.begin();
+  isOtaReady = true;
 }
 void setup() {
   #ifdef RTC_CNTL_BROWN_OUT_ENA
@@ -2872,19 +3441,17 @@ void setup() {
   loadIrSettings();
   loadImuSettings();
   loadSystemSettings();
+  loadWifiSettings();
   updateStatusLed();
   initPowerMonitor();
   readPowerMonitor();
 
   secureClient.setInsecure();
-  wifiMulti.addAP(WIFI_SSID_1, WIFI_PASS_1);
-  wifiMulti.addAP(WIFI_SSID_2, WIFI_PASS_2);
-  wifiMulti.addAP(WIFI_SSID_3, WIFI_PASS_3);
 
   WiFi.persistent(false);
   WiFi.setHostname("kinh-ir");
   WiFi.mode(WIFI_STA);
-  WiFi.setTxPower(WIFI_POWER_11dBm);
+  WiFi.setTxPower(WIFI_POWER_17dBm);
   WiFi.setHostname("kinh-ir");
   WiFi.setAutoReconnect(true);
   WiFi.setSleep(false);
@@ -2910,15 +3477,15 @@ void setup() {
       digitalWrite(IR_LED_PULSE_PIN, HIGH);
       Update.begin(UPDATE_SIZE_UNKNOWN);
     } else if (upload.status == UPLOAD_FILE_WRITE) {
-      if (Update.write(upload.buf, upload.currentSize) != upload.currentSize) {
+      if (Update.isRunning() && Update.write(upload.buf, upload.currentSize) != upload.currentSize) {
         Update.printError(Serial);
       }
     } else if (upload.status == UPLOAD_FILE_END) {
-      if (!Update.end(true)) {
+      if (Update.isRunning() && !Update.end(true)) {
         Update.printError(Serial);
       }
     } else if (upload.status == UPLOAD_FILE_ABORTED) {
-      Update.end();
+      if (Update.isRunning()) Update.end();
       isOtaUpdating = false;
     }
   });
@@ -2938,7 +3505,7 @@ void setup() {
 }
 
 void loop() {
-  ArduinoOTA.handle();
+  if (isOtaReady) ArduinoOTA.handle();
   if (isOtaUpdating) {
     server.handleClient();
     yield();
@@ -3064,7 +3631,33 @@ void loop() {
     gatewayIP = IPAddress(0, 0, 0, 0);
     broadcastNetStatus();
     broadcastGatewayStatus();
+    broadcastWifiManagerSync();
     if (currentNetMode == NET_LOCAL_AP) flashStatusLedOnce(8, 4, 0, 350);
+  }
+
+  if (pendingWifiScanBroadcast) {
+    pendingWifiScanBroadcast = false;
+    char scanCopy[1400] = "[]";
+    if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(20)) == pdTRUE) {
+      strncpy(scanCopy, wifiScanJsonBuf, sizeof(scanCopy) - 1);
+      xSemaphoreGive(cloudMutex);
+    }
+    webSocket.broadcastTXT("WIFI_SCAN_RES:" + String(scanCopy));
+  }
+
+  if (pendingWifiMgrStatusBroadcast) {
+    pendingWifiMgrStatusBroadcast = false;
+    char stCopy[160] = "";
+    if (cloudMutex && xSemaphoreTake(cloudMutex, pdMS_TO_TICKS(20)) == pdTRUE) {
+      strncpy(stCopy, wifiMgrStatusBuf, sizeof(stCopy) - 1);
+      xSemaphoreGive(cloudMutex);
+    }
+    webSocket.broadcastTXT("WIFI_MGR_STATUS:" + String(stCopy));
+  }
+
+  if (pendingWifiListBroadcast) {
+    pendingWifiListBroadcast = false;
+    broadcastWifiManagerSync();
   }
 
   if (pendingLanAnnounce) {

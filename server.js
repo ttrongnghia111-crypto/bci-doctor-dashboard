@@ -144,6 +144,8 @@ let telemetryData = {
     localIp: '0.0.0.0',
     staticMinutes: 0,
     lastSentence: '',
+    wifiSsid: '',
+    wifiRssi: 0,
     uptime: 0,
     lastUpdate: 0
 };
@@ -265,6 +267,8 @@ app.post('/api/telemetry', (req, res) => {
         localIp: str(b.localIp, telemetryData.localIp, 32),
         staticMinutes: num(b.staticMinutes, telemetryData.staticMinutes),
         lastSentence: typeof b.lastSentence === 'string' && b.lastSentence.trim() ? b.lastSentence.trim().slice(0, 220) : telemetryData.lastSentence,
+        wifiSsid: typeof b.wifiSsid === 'string' ? b.wifiSsid.slice(0, 36) : telemetryData.wifiSsid,
+        wifiRssi: num(b.wifiRssi, telemetryData.wifiRssi),
         uptime: num(b.uptime, telemetryData.uptime),
         lastUpdate: Date.now()
     };
@@ -337,16 +341,20 @@ app.post('/api/logs', async (req, res) => {
         };
 
         if (mongoose.connection.readyState === 1) {
-            const newLog = new Log({
-                sentence: rawSentence,
-                attention,
-                meditation,
-                cfi,
-                category,
-                severity
-            });
-            const doc = await newLog.save();
-            savedDoc = doc.toObject();
+            try {
+                const newLog = new Log({
+                    sentence: rawSentence,
+                    attention,
+                    meditation,
+                    cfi,
+                    category,
+                    severity
+                });
+                const doc = await newLog.save();
+                savedDoc = doc.toObject();
+            } catch (dbErr) {
+                console.error("Lỗi MongoDB (giữ RAM Cache):", dbErr.message);
+            }
         }
 
         cachedLogs.unshift(savedDoc);
